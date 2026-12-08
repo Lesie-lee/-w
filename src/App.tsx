@@ -1,0 +1,77 @@
+import { useEffect, useState } from 'react'
+import { Layout } from './components/Layout'
+import { MoodView } from './components/MoodView'
+import { HistoryView } from './components/HistoryView'
+import { CompanionView } from './components/CompanionView'
+import { AuthorInboxView } from './components/AuthorInboxView'
+import { AuthorAdminView } from './components/AuthorAdminView'
+import { PrivacyView } from './components/PrivacyView'
+import { loadEntries, saveEntry } from './lib/storage'
+import type { MoodEntry, Route, SaveResult } from './types'
+
+const ROUTES: Route[] = ['mood', 'history', 'companion', 'voice', 'author', 'author-admin', 'privacy']
+
+function routeFromHash(): Route {
+  const raw = window.location.hash.replace(/^#\/?/, '')
+  return ROUTES.includes(raw as Route) ? (raw as Route) : 'mood'
+}
+
+export default function App() {
+  const [route, setRoute] = useState<Route>(routeFromHash)
+  const [entries, setEntries] = useState<MoodEntry[]>(loadEntries)
+  const [notice, setNotice] = useState<string | null>(null)
+
+  useEffect(() => {
+    const onHashChange = () => setRoute(routeFromHash())
+    window.addEventListener('hashchange', onHashChange)
+    return () => window.removeEventListener('hashchange', onHashChange)
+  }, [])
+
+  const navigate = (next: Route) => {
+    if (next !== 'history') setNotice(null)
+    window.location.hash = `#/${next}`
+    setRoute(next)
+  }
+
+  const handleSave = (content: string, sticker?: string, blocks?: string[]): SaveResult => {
+    try {
+      const entry = saveEntry(content, new Date(), window.localStorage, sticker, blocks)
+      setEntries((prev) => [...prev, entry])
+      setNotice('保存成功，已记录今天的心情。')
+      return { ok: true, message: '保存成功，已记录今天的心情。' }
+    } catch (error) {
+      const detail = error instanceof Error ? error.message : ''
+      if (detail.startsWith('请先') || detail.startsWith('单次')) {
+        return { ok: false, message: detail }
+      }
+      return { ok: false, message: '保存失败，浏览器存储空间可能不足。' }
+    }
+  }
+
+  if (route === 'author-admin') return <AuthorAdminView />
+
+  return (
+    <Layout route={route} onNavigate={navigate}>
+      {route === 'mood' && (
+        <MoodView entries={entries} onSave={handleSave} onNavigate={navigate} />
+      )}
+      {route === 'history' && (
+        <HistoryView
+          entries={entries}
+          onNavigate={navigate}
+          notice={notice}
+          onNoticeConsumed={() => setNotice(null)}
+        />
+      )}
+      {(route === 'companion' || route === 'voice') && (
+        <CompanionView
+          voiceActive={route === 'voice'}
+          onVoiceEnter={() => navigate('voice')}
+          onVoiceExit={() => navigate('companion')}
+        />
+      )}
+      {route === 'author' && <AuthorInboxView />}
+      {route === 'privacy' && <PrivacyView />}
+    </Layout>
+  )
+}

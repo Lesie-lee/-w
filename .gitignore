@@ -1,0 +1,44 @@
+# Dependencies / build output
+node_modules/
+dist/
+dist-ssr/
+
+# Visitor privacy: local author inbox data must never be committed
+server/data/
+*.sqlite
+*.db
+
+# Local environment and secrets
+.env
+.env.*
+!.env.example
+!.env.production
+*.local
+*.pem
+*.key
+
+# Logs, test output and local evidence
+*.log
+*.tmp
+*.bak
+playwright-report/
+test-results/
+coverage/
+tests/evidence/
+tests/REAL_AI_SMOKE_RESULT.txt
+voice-samples/
+
+# Internal working documents and local-only visual probes
+SHA256_CHANGES.md
+VOICE_COMPANION_ASSESSMENT.md
+UI_REFERENCE_COMPARISON.md
+overview.md
+tests/action-visual.mjs
+tests/crop-ref.mjs
+tests/history-shot.mjs
+tests/sticker-visual.mjs
+
+# OS / editor files
+.DS_Store
+Thumbs.db
+.vscode/
