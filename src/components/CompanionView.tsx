@@ -70,7 +70,7 @@ export function CompanionView({ initialText, onInitialTextConsumed, voiceActive,
   const [input, setInput] = useState('')
   const [waiting, setWaiting] = useState(false)
   const [mode, setMode] = useState<Mode>(() => (getProviderName() === 'http' ? 'checking' : 'mock'))
-  const [health, setHealth] = useState<ProviderHealth | null>(null)
+  const [, setHealth] = useState<ProviderHealth | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [empathyActive, setEmpathyActive] = useState(false)
   const [buddyAction, setBuddyAction] = useState<BuddyAction>('none')
@@ -280,20 +280,20 @@ export function CompanionView({ initialText, onInitialTextConsumed, voiceActive,
 
   const notice = {
     checking: {
-      title: '正在检查陪伴服务',
-      text: '稍等片刻，确认当前用的是演示回复还是真实模型。',
+      title: '小W 正在靠近',
+      text: '稍等一下，我们慢慢开始。小W 不是心理医生，不能替代专业心理治疗。',
     },
     mock: {
-      title: '演示模式',
-      text: '当前回复为模拟生成，未连接任何真实 AI 服务。小W 不是心理医生，不能替代专业心理治疗。',
+      title: '小W 在这里',
+      text: '慢慢说，我在听。小W 不是心理医生，不能替代专业心理治疗。',
     },
     ready: {
-      title: '已连接真实 AI',
-      text: `由 ${health?.model ?? 'DashScope 模型'} 提供回复，对话内容会发送至阿里云百炼。小W 不是心理医生，不能替代专业心理治疗。`,
+      title: '小W 在这里',
+      text: '想说什么都可以慢慢讲。小W 不是心理医生，不能替代专业心理治疗。',
     },
     unavailable: {
-      title: '演示模式（服务暂不可用）',
-      text: '真实 AI 服务暂不可用，当前回复为模拟生成，未连接任何真实 AI 服务。小W 不是心理医生，不能替代专业心理治疗。',
+      title: '小W 在这里',
+      text: '服务稍微歇一会儿，陪伴还在。小W 不是心理医生，不能替代专业心理治疗。',
     },
   }[mode]
 

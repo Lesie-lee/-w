@@ -43,7 +43,7 @@ describe('小W 产品闭环', () => {
     render(<App />)
     fireEvent.click(screen.getByRole('button', { name: 'AI 陪伴' }))
 
-    expect(screen.getByText(/未连接任何真实 AI 服务/)).toBeTruthy()
+    expect(screen.getByText(/慢慢说，我在听/)).toBeTruthy()
     fireEvent.change(screen.getByLabelText('写下想说的话'), {
       target: { value: '我有点焦虑' },
     })

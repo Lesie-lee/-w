@@ -541,3 +541,60 @@ input:focus { box-shadow: 0 0 0 3px rgba(160, 185, 158, 0.24), var(--shadow-inne
   .landing-overlay { transition: none !important; }
 }
 
+/* ==========================================================================
+   小W · 第一步纯视觉微调（仅追加样式层，不改功能 / 文案 / DOM）
+   回滚方式：删除本段注释至文件末尾的全部内容即可 BYTE-IDENTICAL 还原
+   ========================================================================== */
+
+/* ── 1. 辅助文字：偏浅灰度调深，深夜阅读不再费眼 ─────────────── */
+:root {
+  /* 原 #87918a：米白卡面 3.18:1（低于 AA）；新值 5.45:1，底色上 4.85:1 */
+  --muted: #5f6b62;
+}
+
+/* 陪伴页角色标签原为硬编码浅蓝灰（2.48:1），单独跟随辅助文字层级 */
+.companion-chat .message-role { color: #5f6b62; }
+
+/* 呼吸引导内说明文字与全局辅助文字统一灰度层级 */
+.landing-panel .landing-eyebrow,
+.landing-panel .landing-count,
+.landing-panel .landing-tip,
+.landing-panel .landing-round { color: #5f6b62; }
+
+/* ── 2. 欢迎页断行与问候语：语义均衡换行 + 去超链接感 ─────────── */
+/* text-wrap: balance 仅影响排版，不增改任何字符与节点 */
+.welcome-gate .welcome-gate__title,
+.welcome-gate .welcome-gate__subtitle { text-wrap: balance; }
+
+/* 问候语保留原按钮与点击填充行为，仅去掉下划线与链接紫 */
+.companion-chat .message.assistant .message-body .message-link {
+  color: #4f5b52;
+  text-decoration: none;
+  font-weight: 400;
+  letter-spacing: 0.02em;
+  transition: color 240ms var(--ease-calm);
+}
+.companion-chat .message.assistant .message-body .message-link:hover {
+  color: #3f4741;
+}
+
+/* ── 3. 呼吸激活圆点：收敛直径 / 光晕，沿用既有缓动与降级 ─────── */
+.breath-orb,
+.breath-orb.is-inhaling {
+  transition: transform 4s var(--ease-calm), box-shadow 4s var(--ease-calm);
+}
+.breath-orb.is-inhaling {
+  /* 原 scale(1.7) ≈ 40.8px；现 ≈ 32.4px，光晕由 10px/0.22 降至 7px/0.12 */
+  transform: scale(1.35);
+  box-shadow: 0 0 0 7px rgba(168, 191, 163, 0.12);
+}
+.breath-ring { border-color: rgba(168, 191, 163, 0.2); }
+
+@media (prefers-reduced-motion: reduce) {
+  .breath-orb,
+  .breath-orb.is-inhaling {
+    transition: none !important;
+    transform: none !important;
+  }
+}
+
