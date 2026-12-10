@@ -1,3 +1,4 @@
+import { apiUrl } from './apiBase'
 import { createMockReply } from './mockProvider'
 import { parseChatStickers } from './chatStickers'
 import type {
@@ -369,10 +370,10 @@ export interface CloudVoiceAdapterOptions {
 }
 
 const CLOUD_ENDPOINTS = {
-  health: '/health',
-  stt: '/api/speech/stt',
-  chat: '/api/chat',
-  tts: '/api/speech/tts',
+  health: apiUrl('/health'),
+  stt: apiUrl('/speech/stt'),
+  chat: apiUrl('/chat'),
+  tts: apiUrl('/speech/tts'),
 }
 
 function randomId(prefix: string): string {

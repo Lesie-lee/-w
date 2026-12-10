@@ -8,6 +8,7 @@ import {
   type AuthorSessionDetail,
   type AuthorSessionSummary,
 } from '../lib/authorInbox'
+import { generateEmpathyDraft } from '../lib/empathyDraft'
 
 const TOKEN_KEY = 'xiaow.authorAdminToken.v1'
 
@@ -40,8 +41,11 @@ export function AuthorAdminView() {
   const [loading, setLoading] = useState(false)
   const [detailLoading, setDetailLoading] = useState(false)
   const [sending, setSending] = useState(false)
+  const [drafting, setDrafting] = useState(false)
+  const [draftError, setDraftError] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
   const messagesRef = useRef<HTMLDivElement | null>(null)
+  const draftAbortRef = useRef<AbortController | null>(null)
   const autoLoginTried = useRef(false)
   const [isMobile, setIsMobile] = useState(() =>
     typeof window !== 'undefined' && window.matchMedia?.('(max-width: 720px)').matches)
@@ -184,7 +188,30 @@ export function AuthorAdminView() {
     }
   }
 
+  // 生成共情草稿：只把结果填入输入框供作者审阅，绝不在此发送。
+  // 发送仍由 handleReply 在作者手动点击「发送回复」时完成。
+  const handleGenerateDraft = async () => {
+    if (!detail || drafting || sending) return
+    setDrafting(true)
+    setDraftError(null)
+    draftAbortRef.current?.abort()
+    const controller = new AbortController()
+    draftAbortRef.current = controller
+    try {
+      const draft = await generateEmpathyDraft(detail.messages, controller.signal)
+      if (controller.signal.aborted) return
+      setReply(draft.text)
+    } catch (reason) {
+      if (reason instanceof DOMException && reason.name === 'AbortError') return
+      setDraftError('草稿暂时没生成出来，不影响你手动书写回复，请稍后再试。')
+    } finally {
+      if (draftAbortRef.current === controller) draftAbortRef.current = null
+      setDrafting(false)
+    }
+  }
+
   const logout = () => {
+    draftAbortRef.current?.abort()
     saveToken('')
     setToken('')
     setRemember(true)
@@ -193,6 +220,7 @@ export function AuthorAdminView() {
     setSelectedId(null)
     setDetail(null)
     setReply('')
+    setDraftError(null)
     setError(null)
     setMobileView('list')
   }
@@ -235,8 +263,10 @@ export function AuthorAdminView() {
   }
 
   const openConversation = (sessionId: string) => {
+    draftAbortRef.current?.abort()
     setSelectedId(sessionId)
     setReply('')
+    setDraftError(null)
     if (isMobile) setMobileView('detail')
   }
 
@@ -339,15 +369,29 @@ export function AuthorAdminView() {
                 ))}
               </div>
               <form className="admin-reply-form" onSubmit={handleReply}>
-                <label htmlFor="admin-reply">回复这位访客</label>
+                <div className="admin-reply-heading">
+                  <label htmlFor="admin-reply">回复这位访客</label>
+                  <button
+                    type="button"
+                    className="admin-draft-btn"
+                    onClick={() => void handleGenerateDraft()}
+                    disabled={drafting || sending}
+                  >
+                    {drafting ? '正在构思草稿…' : '生成共情草稿'}
+                  </button>
+                </div>
                 <textarea
                   id="admin-reply"
                   value={reply}
-                  onChange={(event) => setReply(event.target.value)}
+                  onChange={(event) => {
+                    setReply(event.target.value)
+                    if (draftError) setDraftError(null)
+                  }}
                   maxLength={1000}
                   rows={3}
-                  placeholder="写下真诚、简短的回复……"
+                  placeholder="写下真诚、简短的回复……也可以先生成一份草稿再修改。"
                 />
+                {draftError && <p className="admin-draft-error" role="status">{draftError}</p>}
                 <div>
                   <span>{reply.length}/1000</span>
                   <button type="submit" className="primary-btn" disabled={sending || !reply.trim()}>

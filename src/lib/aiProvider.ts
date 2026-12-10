@@ -1,5 +1,7 @@
 import type { ChatMessage } from '../types'
+import { apiUrl } from './apiBase'
 import { createMockReply } from './mockProvider'
+import { chatModeInstruction, type ChatMode } from './chatModes'
 
 export type ProviderName = 'mock' | 'http'
 
@@ -37,15 +39,24 @@ function sessionId(): string {
   }
 }
 
-function wireMessages(messages: ChatMessage[]) {
-  return messages
+function wireMessages(messages: ChatMessage[], chatMode?: ChatMode) {
+  const wired = messages
     .filter((message) => message.role === 'user' || message.role === 'assistant')
     .slice(-10)
     .map(({ role, content }) => ({ role, content }))
+  // 只在发送给后端的副本上注入风格指令；本地对话记录与历史不受影响。
+  // 未传 chatMode 时行为与改动前完全一致。
+  if (chatMode) {
+    const last = wired[wired.length - 1]
+    if (last && last.role === 'user') {
+      last.content = `${chatModeInstruction(chatMode)}\n\n${last.content}`
+    }
+  }
+  return wired
 }
 
 export async function fetchProviderHealth(signal?: AbortSignal): Promise<ProviderHealth> {
-  const response = await fetch('/health', { signal })
+  const response = await fetch(apiUrl('/health'), { signal })
   if (!response.ok) throw new Error('暂时无法获取服务状态。')
   const data: unknown = await response.json()
   if (!data || typeof data !== 'object') throw new Error('服务状态格式异常。')
@@ -63,7 +74,11 @@ function friendlyError(status: number, payload: unknown): Error {
   return new Error('发送失败，请稍后再试。')
 }
 
-export async function sendChat(messages: ChatMessage[], signal?: AbortSignal): Promise<ChatResult> {
+export async function sendChat(
+  messages: ChatMessage[],
+  signal?: AbortSignal,
+  chatMode?: ChatMode,
+): Promise<ChatResult> {
   if (getProviderName() === 'mock') {
     const lastUser = [...messages].reverse().find((message) => message.role === 'user')
     return { reply: createMockReply(lastUser?.content ?? ''), source: 'mock' }
@@ -71,13 +86,17 @@ export async function sendChat(messages: ChatMessage[], signal?: AbortSignal): P
 
   let response: Response
   try {
-    response = await fetch('/api/chat', {
+    response = await fetch(apiUrl('/chat'), {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
         'X-Session-Id': sessionId(),
       },
-      body: JSON.stringify({ messages: wireMessages(messages) }),
+      body: JSON.stringify({
+        messages: wireMessages(messages, chatMode),
+        // 非 'voice' 值在云函数侧安全忽略，仅作请求上下文的模式标识。
+        ...(chatMode ? { mode: chatMode } : {}),
+      }),
       signal,
     })
   } catch (error) {

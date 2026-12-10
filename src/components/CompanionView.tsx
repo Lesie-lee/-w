@@ -10,6 +10,19 @@ import { ChatSticker } from './ChatSticker'
 import { BreathingCard } from './BreathingCard'
 import { WMonster } from './WMonster'
 import { VoiceCallView } from './VoiceCallView'
+import { ChatModeSwitch } from './ChatModeSwitch'
+import { SafetyCareCard } from './SafetyCareCard'
+import { StickerBubble } from './StickerBubble'
+import { QUICK_STICKERS, type QuickSticker } from '../lib/quickStickers'
+import { DEFAULT_CHAT_MODE, type ChatMode } from '../lib/chatModes'
+import { detectHighRisk, isLateNight, shouldHintAfterTurns } from '../lib/safetyCare'
+import {
+  clearCapsule,
+  greetingWithMemory,
+  loadCapsule,
+  saveCapsule,
+  type MemoryCapsule,
+} from '../lib/memoryCapsule'
 
 const WELCOME: ChatMessage = {
   id: 'welcome',
@@ -23,12 +36,6 @@ const QUICK_MOODS = [
   { label: '求抱抱', text: '想求个抱抱，可以吗？' },
   { label: '想吐槽', text: '想吐槽一下今天的事……' },
   { label: '小确幸', text: '想分享一个小确幸：' },
-] as const
-
-const QUICK_STICKERS = [
-  { label: '求抱抱', text: '求抱抱，可以吗？' },
-  { label: '电量耗尽', text: '电量耗尽了，想先歇一会儿。' },
-  { label: '委屈巴巴', text: '有点委屈，想被摸摸头。' },
 ] as const
 
 function timeGreeting(): string {
@@ -58,7 +65,7 @@ function localId(): string {
 
 export function CompanionView({ initialText, onInitialTextConsumed, voiceActive, onVoiceEnter, onVoiceExit }: CompanionViewProps) {
   const [messages, setMessages] = useState<ChatMessage[]>([
-    { ...WELCOME, content: timeGreeting() },
+    { ...WELCOME, content: greetingWithMemory(loadCapsule()) ?? timeGreeting() },
   ])
   const [input, setInput] = useState('')
   const [waiting, setWaiting] = useState(false)
@@ -71,11 +78,17 @@ export function CompanionView({ initialText, onInitialTextConsumed, voiceActive,
   const [warmMoments, setWarmMoments] = useState<WarmMoment[]>(() => loadWarmMoments())
   const [showWarm, setShowWarm] = useState(false)
   const [hugHintFor, setHugHintFor] = useState<string | null>(null)
+  const [chatMode, setChatMode] = useState<ChatMode>(DEFAULT_CHAT_MODE)
+  const [safetyCardOpen, setSafetyCardOpen] = useState(false)
+  const [restHintOpen, setRestHintOpen] = useState(false)
+  const [memoryCapsule, setMemoryCapsule] = useState<MemoryCapsule | null>(() => loadCapsule())
   const abortRef = useRef<AbortController | null>(null)
   const empathyTimer = useRef<number | null>(null)
   const actionTimer = useRef<number | null>(null)
   const hugTimer = useRef<number | null>(null)
   const sentInitial = useRef<string | null>(null)
+  const restHintShown = useRef(false)
+  const stickerReplyTimer = useRef<number | null>(null)
 
   const buddyState = waiting
     ? 'thinking'
@@ -100,10 +113,18 @@ export function CompanionView({ initialText, onInitialTextConsumed, voiceActive,
     return () => controller.abort()
   }, [])
 
+  // 深夜进入陪伴时给一次温和作息提醒（可关闭，不打断使用）
+  useEffect(() => {
+    if (isLateNight()) {
+      setRestHintOpen(true)
+      restHintShown.current = true
+    }
+  }, [])
+
   useEffect(() => {
     return () => {
       abortRef.current?.abort()
-      for (const timer of [empathyTimer, actionTimer, hugTimer]) {
+      for (const timer of [empathyTimer, actionTimer, hugTimer, stickerReplyTimer]) {
         if (timer.current !== null) window.clearTimeout(timer.current)
       }
     }
@@ -127,8 +148,19 @@ export function CompanionView({ initialText, onInitialTextConsumed, voiceActive,
     triggerBuddyAction(classifyBuddyAction(userText, parsed.stickers[0] ?? null))
   }
 
+  // ≥2 轮有效对话后写入本地记忆胶囊（纯 localStorage，失败静默降级）
+  const rememberIfDue = (all: ChatMessage[]) => {
+    const userTexts = all.filter((item) => item.role === 'user').map((item) => item.content)
+    if (userTexts.length < 2) return
+    const saved = saveCapsule(userTexts)
+    if (saved) setMemoryCapsule(saved)
+  }
+
   const sendText = async (text: string) => {
     if (!text || waiting) return
+
+    // 本地轻量检测：命中高危表达时在对话区呈现关怀资源，不阻断发送。
+    if (detectHighRisk(text)) setSafetyCardOpen(true)
 
     const userMessage: ChatMessage = {
       id: localId(),
@@ -142,40 +174,44 @@ export function CompanionView({ initialText, onInitialTextConsumed, voiceActive,
     setError(null)
     setEmpathyActive(false)
 
+    if (!restHintShown.current &&
+        shouldHintAfterTurns([...messages, userMessage].filter((m) => m.role === 'user').length)) {
+      restHintShown.current = true
+      setRestHintOpen(true)
+    }
+
     if (mode === 'mock' || mode === 'unavailable') {
       const reply = createMockReply(text)
-      setMessages((prev) => [
-        ...prev,
-        {
-          id: localId(),
-          role: 'assistant',
-          content: reply,
-          createdAt: new Date().toISOString(),
-          source: 'mock',
-        },
-      ])
+      const replyMessage: ChatMessage = {
+        id: localId(),
+        role: 'assistant',
+        content: reply,
+        createdAt: new Date().toISOString(),
+        source: 'mock',
+      }
+      setMessages((prev) => [...prev, replyMessage])
       setWaiting(false)
       showEmpathy()
       reactToReply(reply, text)
+      rememberIfDue([...messages, userMessage, replyMessage])
       return
     }
 
     const controller = new AbortController()
     abortRef.current = controller
     try {
-      const result = await sendChat([...messages, userMessage], controller.signal)
-      setMessages((prev) => [
-        ...prev,
-        {
-          id: localId(),
-          role: 'assistant',
-          content: result.reply,
-          createdAt: new Date().toISOString(),
-          source: result.source,
-        },
-      ])
+      const result = await sendChat([...messages, userMessage], controller.signal, chatMode)
+      const replyMessage: ChatMessage = {
+        id: localId(),
+        role: 'assistant',
+        content: result.reply,
+        createdAt: new Date().toISOString(),
+        source: result.source,
+      }
+      setMessages((prev) => [...prev, replyMessage])
       showEmpathy()
       reactToReply(result.reply, text)
+      rememberIfDue([...messages, userMessage, replyMessage])
     } catch (reason) {
       if (reason instanceof DOMException && reason.name === 'AbortError') return
       setError(reason instanceof Error ? reason.message : '发送失败，请稍后再试。')
@@ -197,6 +233,37 @@ export function CompanionView({ initialText, onInitialTextConsumed, voiceActive,
   const handleSend = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
     void sendText(input.trim())
+  }
+
+  // 发个小表情：独立贴纸通道，不触碰 sendText 文字主流程 / AI / 记忆胶囊 / 安全检测。
+  const sendQuickSticker = (sticker: QuickSticker) => {
+    if (waiting) return
+    setStickerPanelOpen(false)
+    const userSticker: ChatMessage = {
+      id: localId(),
+      role: 'user',
+      content: sticker.text,
+      createdAt: new Date().toISOString(),
+      sticker: { key: sticker.key, emoji: sticker.emoji, label: sticker.label },
+    }
+    setMessages((prev) => [...prev, userSticker])
+    triggerBuddyAction(sticker.key === 'hug' || sticker.key === 'thanks' ? 'hug' : 'pat')
+
+    if (stickerReplyTimer.current !== null) window.clearTimeout(stickerReplyTimer.current)
+    stickerReplyTimer.current = window.setTimeout(() => {
+      setMessages((prev) => [
+        ...prev,
+        {
+          id: localId(),
+          role: 'assistant',
+          content: sticker.reply,
+          createdAt: new Date().toISOString(),
+          echoEmoji: sticker.emoji,
+        },
+      ])
+      showEmpathy()
+      stickerReplyTimer.current = null
+    }, 420)
   }
 
   const toggleWarm = (moment: { id: string; content: string; createdAt: string }) => {
@@ -273,17 +340,32 @@ export function CompanionView({ initialText, onInitialTextConsumed, voiceActive,
                 )}
                 <div className="message-body">
                   <span className="message-role">{message.role === 'user' ? '我' : '小W'}</span>
-                  <p>
-                    {message.id === 'welcome' ? (
-                      <button
-                        type="button"
-                        className="message-link"
-                        onClick={() => setInput(QUICK_MOODS[0].text)}
-                      >
-                        {parsed.text}
-                      </button>
-                    ) : parsed.text}
-                  </p>
+                  {message.sticker ? (
+                    <StickerBubble
+                      emoji={message.sticker.emoji}
+                      label={message.sticker.label}
+                      text={parsed.text}
+                    />
+                  ) : (
+                    <p>
+                      {message.id === 'welcome' ? (
+                        <button
+                          type="button"
+                          className="message-link"
+                          onClick={() => setInput(QUICK_MOODS[0].text)}
+                        >
+                          {parsed.text}
+                        </button>
+                      ) : (
+                        <>
+                          {message.echoEmoji && (
+                            <span className="sticker-echo" aria-hidden="true">{message.echoEmoji}</span>
+                          )}
+                          {parsed.text}
+                        </>
+                      )}
+                    </p>
+                  )}
                   {message.id === 'welcome' && (
                     <div className="suggest-chips">
                       {QUICK_MOODS.map((item) => (
@@ -296,6 +378,21 @@ export function CompanionView({ initialText, onInitialTextConsumed, voiceActive,
                           {item.label}
                         </button>
                       ))}
+                    </div>
+                  )}
+                  {message.id === 'welcome' && memoryCapsule && (
+                    <div className="memory-capsule-note">
+                      <span>小W 记得你上次的心事</span>
+                      <button
+                        type="button"
+                        className="memory-clear-btn"
+                        onClick={() => {
+                          clearCapsule()
+                          setMemoryCapsule(null)
+                        }}
+                      >
+                        清除记忆
+                      </button>
                     </div>
                   )}
                   {parsed.stickers.length > 0 && (
@@ -335,6 +432,13 @@ export function CompanionView({ initialText, onInitialTextConsumed, voiceActive,
             )
           })}
         </ul>
+        <SafetyCareCard open={safetyCardOpen} onClose={() => setSafetyCardOpen(false)} />
+        {restHintOpen && (
+          <div className="rest-hint" role="note">
+            <span>已经聊了好一会儿啦。若不是紧急的事，今晚先让自己好好睡一觉，明天我还在。</span>
+            <button type="button" onClick={() => setRestHintOpen(false)}>知道了</button>
+          </div>
+        )}
         {waiting && <p className="typing" aria-live="polite">小W 正在认真听……</p>}
         {error && <p className="chat-error" role="alert">{error}</p>}
 
@@ -373,6 +477,7 @@ export function CompanionView({ initialText, onInitialTextConsumed, voiceActive,
       </section>
 
       <form className="chat-form chat-form--immersive" onSubmit={handleSend}>
+        <ChatModeSwitch value={chatMode} onChange={setChatMode} disabled={waiting} />
         <div className="chat-tools">
           <button
             type="button"
@@ -397,19 +502,18 @@ export function CompanionView({ initialText, onInitialTextConsumed, voiceActive,
               发个小表情
             </button>
             {stickerPanelOpen && (
-              <div className="sticker-send-panel">
+              <div className="sticker-send-panel" role="group" aria-label="小表情面板">
                 {QUICK_STICKERS.map((item) => (
                   <button
-                    key={item.label}
+                    key={item.key}
                     type="button"
+                    className="sticker-choice"
                     aria-label={`发送表情：${item.label}`}
                     disabled={waiting}
-                    onClick={() => {
-                      setStickerPanelOpen(false)
-                      void sendText(item.text)
-                    }}
+                    onClick={() => sendQuickSticker(item)}
                   >
-                    {item.label}
+                    <span className="sticker-choice__emoji" aria-hidden="true">{item.emoji}</span>
+                    <span className="sticker-choice__label">{item.label}</span>
                   </button>
                 ))}
               </div>

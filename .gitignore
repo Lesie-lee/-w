@@ -42,3 +42,9 @@ tests/sticker-visual.mjs
 .DS_Store
 Thumbs.db
 .vscode/
+
+# CloudBase local deploy config (contains injected secrets; never commit)
+cloudbaserc.json
+
+# Cloud function dependencies are installed at deploy time; never commit them
+cloudfunctions/**/node_modules/

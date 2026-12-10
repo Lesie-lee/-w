@@ -1,0 +1,543 @@
+/* ==========================================================================
+   小W · 低压力治愈感优化层 (calm layer)
+   --------------------------------------------------------------------------
+   范围：仅视觉、排版留白、微动效节奏、移动端触控体验。
+   禁止：业务流程 / 对话逻辑 / TTS 播放 / 信箱提交 / #/author-admin 后台逻辑 /
+         后端接口 / 数据库 —— 本文件不含任何此类改动。
+   回滚：删除 src/main.tsx 中本文件的 import 一行即可，原 styles.css 未改动。
+   ========================================================================== */
+
+:root {
+  --ease-calm: cubic-bezier(0.22, 0.61, 0.36, 1);
+  --ease-soft: cubic-bezier(0.33, 0.8, 0.35, 1);
+}
+
+/* ── 1. 统一柔和缓动节奏 ───────────────────────────────────── */
+.nav-item {
+  transition: color 240ms var(--ease-calm), background-color 240ms var(--ease-calm),
+    transform 240ms var(--ease-calm);
+}
+.wave-option { transition: transform 260ms var(--ease-calm); }
+.wave-option .wave-face { transition: transform 280ms var(--ease-soft); }
+.mood-chip { transition: transform 220ms var(--ease-calm), box-shadow 220ms var(--ease-calm); }
+.pick-option {
+  transition: transform 240ms var(--ease-calm), background-color 240ms var(--ease-calm);
+}
+.suggest-chip { transition: transform 220ms var(--ease-calm), box-shadow 220ms var(--ease-calm); }
+.primary-btn,
+.companion-chat .primary-btn {
+  transition: transform 220ms var(--ease-calm), opacity 220ms var(--ease-calm),
+    box-shadow 220ms var(--ease-calm);
+}
+.home-save-btn { transition: transform 220ms var(--ease-calm), box-shadow 220ms var(--ease-calm); }
+.fab-add { transition: transform 260ms var(--ease-calm); }
+.voice-entry { transition: transform 220ms var(--ease-calm), background-color 220ms var(--ease-calm); }
+.breath-toggle { transition: transform 220ms var(--ease-calm), box-shadow 220ms var(--ease-calm); }
+.history-entry {
+  transition: transform 240ms var(--ease-calm), box-shadow 240ms var(--ease-calm);
+}
+textarea,
+input { transition: box-shadow 240ms var(--ease-calm), background-color 240ms var(--ease-calm); }
+.voice-btn--round,
+.voice-btn--hangup,
+.voice-btn--interrupt { transition: transform 220ms var(--ease-calm), box-shadow 220ms var(--ease-calm); }
+
+/* 呼吸与漂浮类动效统一放缓，减少视觉躁动 */
+.buddy-aura { animation-timing-function: var(--ease-calm); }
+.buddy-spark { animation-timing-function: var(--ease-calm); }
+.mood-buddy .wmonster { animation-timing-function: var(--ease-calm); }
+.scene-cloud { animation-timing-function: var(--ease-calm); }
+
+/* ── 2. 视觉层级与留白 ─────────────────────────────────────── */
+.view-header { margin-bottom: 30px; }
+.home-card { padding: 20px 18px; }
+.home-card-head { margin-bottom: 16px; }
+.companion-chat .message-list { gap: 16px; }
+.companion-chat .chat-form--immersive { padding: 12px 16px 18px; }
+.companion-chat .chat-tools { margin-bottom: 12px; }
+
+/* 对话气泡：AI 与用户输入主次分明，弱化高对比阴影 */
+.companion-chat .message-body {
+  padding: 12px 16px;
+  border-radius: 20px;
+  box-shadow: 0 8px 20px -16px rgba(80, 100, 150, 0.32);
+}
+.companion-chat .message.user .message-body {
+  background: rgba(255, 255, 255, 0.9);
+}
+.companion-chat .message.assistant .message-body,
+.companion-chat .message.assistant.bubble--soothing .message-body,
+.companion-chat .message.assistant.bubble--daily .message-body {
+  background: rgba(255, 253, 248, 0.97);
+}
+.companion-chat .message p {
+  font-size: 13.5px;
+  line-height: 1.75;
+  letter-spacing: 0.005em;
+}
+.companion-chat .message-role {
+  font-size: 10.5px;
+  letter-spacing: 0.04em;
+}
+.message-list .message {
+  animation: calm-message-in 340ms var(--ease-calm) both;
+}
+@keyframes calm-message-in {
+  from { opacity: 0; transform: translateY(7px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* 情绪标签：选中态降低饱和与跳变，保持柔和 */
+.pick-option.is-selected {
+  background: linear-gradient(180deg, #f3eeff, #ebe3ff);
+  color: #6b56bd;
+}
+.pick-option.is-selected .pick-face { transform: scale(1.05); }
+.wave-option.is-selected .wave-face {
+  background: #eaf2e7;
+  box-shadow: 0 6px 14px -8px rgba(80, 110, 84, 0.45);
+}
+.status-tag { font-weight: 600; }
+
+/* 输入区：更大呼吸空间与更柔聚焦态 */
+.companion-chat .chat-controls input {
+  padding: 12px 16px;
+  border-radius: 22px;
+  background: rgba(255, 255, 255, 0.96);
+}
+textarea:focus,
+input:focus { box-shadow: 0 0 0 3px rgba(160, 185, 158, 0.24), var(--shadow-inner); }
+
+/* 高对比色块柔化，避免刺眼 */
+.suggest-chip {
+  padding: 8px 15px;
+  background: linear-gradient(135deg, #9a8ee0, #b79ad6);
+  box-shadow: 0 6px 14px -9px rgba(125, 100, 210, 0.55);
+}
+.companion-chat .primary-btn {
+  background: linear-gradient(135deg, #9a8ee0, #b394d4);
+  box-shadow: 0 8px 16px -10px rgba(125, 100, 210, 0.55);
+}
+.home-save-btn {
+  background: linear-gradient(135deg, #9581e6, #8b74dc);
+  box-shadow: 0 10px 20px -14px rgba(124, 92, 255, 0.5);
+}
+
+/* ── 3. 微动效与状态视觉反馈 ───────────────────────────────── */
+/* AI 思考中：文字柔和呼吸，角色摆动放缓 */
+.typing { animation: calm-typing 1800ms var(--ease-calm) infinite; }
+@keyframes calm-typing {
+  0%, 100% { opacity: 0.55; }
+  50% { opacity: 1; }
+}
+.buddy--thinking .wmonster-body { animation: buddy-tilt 2400ms var(--ease-calm) infinite; }
+
+/* 语音通话：连接中 / 说话中 / 思考中提供克制清晰的视觉反馈 */
+.voice-view[data-call-state="connecting"] .voice-avatar {
+  animation: calm-connect 2000ms var(--ease-calm) infinite;
+}
+@keyframes calm-connect {
+  0%, 100% { box-shadow: 0 0 0 4px rgba(168, 148, 240, 0.08), 0 20px 40px -24px rgba(109, 82, 190, 0.55); }
+  50% { box-shadow: 0 0 0 12px rgba(168, 148, 240, 0.16), 0 20px 40px -24px rgba(109, 82, 190, 0.55); }
+}
+.voice-view[data-call-state="speaking"] .voice-live--on {
+  animation: calm-live 1400ms var(--ease-calm) infinite;
+}
+@keyframes calm-live {
+  0%, 100% { box-shadow: 0 0 0 3px rgba(124, 92, 255, 0.12); }
+  50% { box-shadow: 0 0 0 7px rgba(124, 92, 255, 0.04); }
+}
+.voice-avatar--speaking svg { animation: voice-breathe 2000ms var(--ease-calm) infinite; }
+.voice-avatar--thinking svg { animation: voice-breathe 3600ms var(--ease-calm) infinite; }
+.voice-wave { transition: opacity 260ms var(--ease-calm); }
+.voice-line--latest { transition: box-shadow 260ms var(--ease-calm); }
+
+/* ── 4. 移动端可读性与触控热区 ─────────────────────────────── */
+.nav-item { min-height: 48px; padding: 10px 4px 8px; }
+.nav-label { font-size: 11px; }
+.suggest-chip { min-height: 40px; padding: 10px 16px; }
+.voice-entry { min-height: 40px; padding: 10px 15px; }
+.pick-option { min-height: 64px; padding: 10px 4px 9px; }
+.wave-option { padding: 8px 6px; }
+.breath-toggle { min-height: 44px; padding: 11px 17px; }
+.breath-close { min-height: 36px; padding: 8px 12px; }
+.history-month-btn { width: 40px; height: 40px; border-radius: 12px; }
+.history-detail-close { width: 40px; height: 40px; }
+.voice-back { width: 44px; height: 44px; }
+.voice-btn--interrupt { min-height: 40px; padding: 11px 20px; }
+.voice-text-btn { padding: 8px 10px; }
+.hug-again,
+.warm-toggle { min-height: 34px; padding: 8px 13px; }
+.warm-panel-toggle { padding: 8px 2px; }
+.message-link { padding: 6px 2px; }
+.sticker-send-panel button { min-height: 40px; padding: 10px 12px; }
+.privacy-corner { padding: 8px 6px; }
+.recent-more { display: inline-block; padding: 6px 4px; }
+
+/* 正文与辅助文字行高，单手阅读不拥挤 */
+.entry p,
+.history-entry-summary,
+.author-notice,
+.voice-hint { line-height: 1.7; }
+.voice-line { font-size: 12.5px; line-height: 1.6; }
+.voice-privacy-note { font-size: 10px; line-height: 1.6; }
+
+/* ── 5. 全屏 PWA / 安全区域适配 ────────────────────────────── */
+@media (display-mode: standalone) {
+  .app-shell { padding-top: env(safe-area-inset-top, 0px); }
+  .app-bar { padding-top: calc(14px + env(safe-area-inset-top, 0px)); }
+  .phone-frame { border-radius: 0; }
+  .bottom-nav { padding-bottom: calc(11px + env(safe-area-inset-bottom, 0px)); }
+  .main--voice { padding-top: env(safe-area-inset-top, 0px); }
+}
+
+/* ── 6. 对话模式胶囊（新增功能，仅样式） ─────────────────── */
+.chat-mode-switch {
+  display: flex;
+  gap: 7px;
+  margin-bottom: 12px;
+  padding: 4px;
+  border-radius: 999px;
+  background: rgba(232, 224, 244, 0.5);
+}
+.chat-mode-pill {
+  flex: 1;
+  min-height: 40px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: #72697e;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 260ms var(--ease-calm), color 260ms var(--ease-calm),
+    box-shadow 260ms var(--ease-calm), transform 260ms var(--ease-calm);
+}
+.chat-mode-pill:disabled { opacity: 0.6; cursor: default; }
+.chat-mode-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: 0.42;
+  transition: opacity 260ms var(--ease-calm);
+}
+.chat-mode-pill:hover:not(:disabled) { transform: translateY(-1px); }
+.chat-mode-pill.is-active {
+  background: rgba(255, 255, 255, 0.94);
+  color: #6f5b8e;
+  box-shadow: 0 4px 14px -8px rgba(120, 94, 160, 0.5);
+}
+.chat-mode-pill.is-active .chat-mode-dot { opacity: 1; }
+
+/* ── 7. 安全关怀卡与作息提醒（内联呈现，不打断对话） ─────── */
+.safety-care-card {
+  margin: 12px 2px;
+  padding: 15px 16px;
+  border-radius: 18px;
+  border: 1px solid rgba(196, 174, 216, 0.32);
+  background: linear-gradient(135deg, rgba(255, 253, 249, 0.98), rgba(248, 239, 251, 0.96));
+  box-shadow: 0 10px 26px -20px rgba(90, 70, 120, 0.5);
+  color: #51495c;
+  animation: care-card-in 340ms var(--ease-calm) both;
+}
+@keyframes care-card-in {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.safety-care-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: #6d5b82;
+}
+.safety-care-head strong { flex: 1; font-weight: 700; }
+.safety-care-icon { font-size: 16px; color: #c79fc8; }
+.safety-care-close {
+  width: 30px;
+  height: 30px;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.7);
+  color: #9a8da6;
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+}
+.safety-care-lead { margin: 10px 0 8px; font-size: 12.5px; line-height: 1.7; }
+.safety-care-hotlines { margin: 0 0 8px; padding-left: 18px; font-size: 12.5px; line-height: 1.8; }
+.safety-care-hotlines a { color: #8067a4; text-decoration: underline; text-underline-offset: 2px; }
+.safety-care-foot { margin: 0; font-size: 12px; line-height: 1.7; color: #8a7e96; }
+.rest-hint {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 10px 2px;
+  padding: 11px 14px;
+  border-radius: 14px;
+  border: 1px solid rgba(214, 190, 160, 0.32);
+  background: rgba(255, 250, 241, 0.9);
+  color: #7b6b55;
+  font-size: 12px;
+  line-height: 1.65;
+}
+.rest-hint span { flex: 1; }
+.rest-hint button {
+  flex: 0 0 auto;
+  min-height: 36px;
+  padding: 6px 12px;
+  border: 0;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.8);
+  color: #8a755e;
+  font-size: 11.5px;
+  cursor: pointer;
+}
+
+/* ── 8. 记忆胶囊提示（仅样式） ────────────────────────────── */
+.memory-capsule-note {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 9px;
+  padding: 7px 10px;
+  border-radius: 10px;
+  background: rgba(238, 228, 246, 0.5);
+  color: #9a8ca9;
+  font-size: 11px;
+}
+.memory-clear-btn {
+  min-height: 30px;
+  padding: 4px 10px;
+  border: 0;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.82);
+  color: #87759a;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+/* ===== 作者后台 AI 共情草稿（仅后台，前台无此结构） ===== */
+.admin-reply-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.admin-reply-heading label {
+  margin: 0;
+}
+
+.admin-draft-btn {
+  flex: 0 0 auto;
+  min-height: 36px;
+  padding: 7px 14px;
+  border: 1px solid rgba(150, 122, 176, 0.32);
+  border-radius: 999px;
+  background: linear-gradient(135deg, rgba(247, 239, 252, 0.96), rgba(255, 244, 249, 0.96));
+  color: #7a6394;
+  font-size: 12.5px;
+  line-height: 1.4;
+  cursor: pointer;
+  transition: background var(--ease-calm, 240ms) ease, transform 240ms var(--ease-calm, ease), opacity 240ms ease;
+}
+
+.admin-draft-btn:hover:not(:disabled) {
+  background: linear-gradient(135deg, rgba(240, 227, 250, 0.98), rgba(255, 234, 244, 0.98));
+  transform: translateY(-1px);
+}
+
+.admin-draft-btn:active:not(:disabled) {
+  transform: translateY(0);
+}
+
+.admin-draft-btn:disabled {
+  opacity: 0.62;
+  cursor: default;
+}
+
+.admin-draft-error {
+  margin: 6px 0 0;
+  color: #a4736a;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+/* ── 发个小表情：真实 Emoji 视觉面板 + 轻贴纸气泡（最小侵入覆盖层） ── */
+.sticker-send-panel {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  min-width: 232px;
+  padding: 9px;
+}
+
+.sticker-choice {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  min-height: 62px;
+  padding: 8px 4px;
+  border-radius: 13px;
+  background: rgba(255, 255, 255, 0.72);
+  color: #6f6390;
+  text-align: center;
+  transition: background 240ms cubic-bezier(0.22, 1, 0.36, 1), transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.sticker-choice:hover { background: #fff; transform: translateY(-2px); }
+.sticker-choice:active { transform: scale(0.96); }
+.sticker-choice:disabled { opacity: 0.5; cursor: not-allowed; }
+
+.sticker-choice__emoji {
+  font-size: 26px;
+  line-height: 1.1;
+  letter-spacing: 0;
+  font-family: 'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji', sans-serif;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+.sticker-choice__label {
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.25;
+  white-space: nowrap;
+}
+
+/* 用户贴纸气泡：带表情图标的轻卡片 */
+.quick-sticker-bubble {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  max-width: 100%;
+  margin: 2px 0;
+  padding: 9px 13px 9px 10px;
+  border-radius: 18px 18px 18px 6px;
+  background: linear-gradient(135deg, #fff5ec, #f6efff);
+  box-shadow: 0 10px 22px -16px rgba(150, 120, 190, 0.8);
+  animation: sticker-in 0.42s cubic-bezier(0.2, 0.9, 0.3, 1.2);
+}
+
+.quick-sticker-bubble__emoji {
+  flex: 0 0 auto;
+  font-size: 32px;
+  line-height: 1;
+  font-family: 'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji', sans-serif;
+  filter: drop-shadow(0 2px 2px rgba(120, 90, 150, 0.14));
+}
+
+.quick-sticker-bubble__meta { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.quick-sticker-bubble__label { font-size: 12px; font-weight: 700; color: #7d6aa0; }
+.quick-sticker-bubble__text { font-size: 12px; line-height: 1.5; color: #716477; }
+
+/* 小W接纳回应里的呼应 Emoji */
+.sticker-echo {
+  display: inline-block;
+  margin-right: 6px;
+  font-size: 18px;
+  vertical-align: -2px;
+  font-family: 'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji', sans-serif;
+  animation: sticker-in 0.42s cubic-bezier(0.2, 0.9, 0.3, 1.2);
+}
+
+@media (max-width: 420px) {
+  .sticker-send-panel { min-width: 216px; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; padding: 8px; }
+  .sticker-choice { min-height: 58px; padding: 7px 3px; }
+  .sticker-choice__emoji { font-size: 24px; }
+  .sticker-choice__label { font-size: 10.5px; }
+  .quick-sticker-bubble__emoji { font-size: 30px; }
+}
+
+/* ==========================================================================
+   治愈系微动效精修层（追加，不修改上面任何既有规则）
+   PWA 沉浸 + 低打扰质感：慢呼吸光晕 / 暖色反馈 / 弹性贴纸 / 阅读节奏 / 呼吸联动
+   ========================================================================== */
+
+/* ── A. 小W 慢呼吸光晕（5.4s 柔和循环） ─────────────────── */
+.companion-view .buddy-aura,
+.buddy-strip .buddy-aura {
+  animation: calm-aura-breathe 5.4s ease-in-out infinite;
+}
+@keyframes calm-aura-breathe {
+  0%, 100% { opacity: 0.58; transform: translate(-50%, -50%) scale(0.98); }
+  50% { opacity: 0.9; transform: translate(-50%, -50%) scale(1.1); }
+}
+
+/* 发小表情 / 切换模式时的一次性暖色光圈扩散（由 CalmMotionHost 触发 is-warm-pulse） */
+.buddy-aura.is-warm-pulse::after {
+  content: '';
+  position: absolute;
+  inset: 12%;
+  border-radius: 50%;
+  border: 1px solid rgba(232, 176, 138, 0.55);
+  background: radial-gradient(circle, rgba(255, 224, 196, 0.3), rgba(255, 224, 196, 0) 70%);
+  pointer-events: none;
+  animation: warm-pulse-spread 1100ms var(--ease-calm) both;
+}
+@keyframes warm-pulse-spread {
+  0% { opacity: 0; transform: scale(0.7); }
+  22% { opacity: 1; }
+  100% { opacity: 0; transform: scale(1.42); }
+}
+
+/* ── B. 贴纸气泡：弹性入场 + 细腻微阴影 ─────────────────── */
+.companion-chat .quick-sticker-bubble {
+  animation: sticker-spring-in 520ms cubic-bezier(0.2, 0.95, 0.28, 1.2) both;
+  box-shadow: 0 10px 24px -16px rgba(140, 105, 165, 0.5), 0 2px 6px -4px rgba(120, 90, 150, 0.18);
+}
+@keyframes sticker-spring-in {
+  0% { opacity: 0; transform: translateY(8px) scale(0.9); }
+  62% { opacity: 1; transform: translateY(-2px) scale(1.025); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+/* ── C. 长文本气泡：行高/段距/圆角对比度，降低深夜压迫感 ──── */
+.companion-chat .message p {
+  line-height: 1.85;
+  letter-spacing: 0.008em;
+}
+.companion-chat .message-body p + p { margin-top: 0.7em; }
+.companion-chat .message.user .message-body { border-radius: 20px 20px 7px 20px; }
+.companion-chat .message.assistant .message-body,
+.companion-chat .message.assistant.bubble--soothing .message-body,
+.companion-chat .message.assistant.bubble--daily .message-body {
+  border-radius: 20px 20px 20px 7px;
+}
+
+/* ── D. 呼吸着陆：遮罩光晕随吸气—屏息—呼气柔和明暗 ───────── */
+.landing-overlay { transition: background 900ms linear; }
+.landing-overlay[data-phase='inhale'] {
+  background: radial-gradient(120% 90% at 50% 20%, rgba(252, 244, 252, 0.62), rgba(96, 74, 130, 0.18));
+}
+.landing-overlay[data-phase='hold'] {
+  background: radial-gradient(120% 90% at 50% 20%, rgba(250, 242, 250, 0.55), rgba(80, 62, 112, 0.22));
+}
+.landing-overlay[data-phase='exhale'] {
+  background: radial-gradient(120% 90% at 50% 20%, rgba(244, 236, 246, 0.46), rgba(68, 52, 96, 0.26));
+}
+
+/* ── E. PWA 底部安全区补回（calm 层覆盖 styles.css 的 padding 简写） ── */
+.companion-chat .chat-form--immersive {
+  padding-bottom: calc(18px + env(safe-area-inset-bottom, 0px));
+}
+
+/* ── F. 无障碍：尊重系统减弱动效偏好 ─────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  .companion-view .buddy-aura,
+  .buddy-strip .buddy-aura,
+  .buddy-aura.is-warm-pulse::after,
+  .companion-chat .quick-sticker-bubble { animation: none !important; transition: none !important; }
+  .landing-overlay { transition: none !important; }
+}
+

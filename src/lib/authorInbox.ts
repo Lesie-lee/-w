@@ -1,3 +1,5 @@
+import { apiUrl } from './apiBase'
+
 export interface AuthorInboxMessage {
   id: string
   role: 'user' | 'author'
@@ -50,7 +52,7 @@ async function readResponse<T>(response: Response): Promise<T> {
 }
 
 export async function fetchAuthorMessages(sessionId: string, signal?: AbortSignal): Promise<AuthorInboxMessage[]> {
-  const response = await fetch(`/api/author-inbox?sessionId=${encodeURIComponent(sessionId)}`, {
+  const response = await fetch(apiUrl(`/author-inbox?sessionId=${encodeURIComponent(sessionId)}`), {
     headers: { Accept: 'application/json' },
     cache: 'no-store',
     signal,
@@ -60,7 +62,7 @@ export async function fetchAuthorMessages(sessionId: string, signal?: AbortSigna
 }
 
 export async function sendAuthorMessage(sessionId: string, content: string): Promise<AuthorInboxMessage> {
-  const response = await fetch('/api/author-inbox', {
+  const response = await fetch(apiUrl('/author-inbox'), {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
     body: JSON.stringify({ sessionId, content }),
@@ -70,7 +72,7 @@ export async function sendAuthorMessage(sessionId: string, content: string): Pro
 }
 
 export async function loginAuthorAdmin(token: string): Promise<void> {
-  const response = await fetch('/api/author-admin/login', {
+  const response = await fetch(apiUrl('/author-admin/login'), {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
     body: JSON.stringify({ token }),
@@ -79,7 +81,7 @@ export async function loginAuthorAdmin(token: string): Promise<void> {
 }
 
 async function adminRequest<T>(token: string, path: string, init: RequestInit = {}): Promise<T> {
-  const response = await fetch(path, {
+  const response = await fetch(apiUrl(path), {
     ...init,
     headers: {
       Accept: 'application/json',
@@ -93,14 +95,14 @@ async function adminRequest<T>(token: string, path: string, init: RequestInit = 
 }
 
 export function fetchAuthorSessions(token: string, signal?: AbortSignal): Promise<AuthorSessionSummary[]> {
-  return adminRequest<{ sessions: AuthorSessionSummary[] }>(token, '/api/author-admin/sessions', { signal })
+  return adminRequest<{ sessions: AuthorSessionSummary[] }>(token, '/author-admin/sessions', { signal })
     .then((data) => data.sessions)
 }
 
 export function fetchAuthorSession(token: string, sessionId: string, signal?: AbortSignal): Promise<AuthorSessionDetail> {
   return adminRequest<{ session: AuthorSessionDetail }>(
     token,
-    `/api/author-admin/sessions/${encodeURIComponent(sessionId)}`,
+    `/author-admin/sessions/${encodeURIComponent(sessionId)}`,
     { signal },
   ).then((data) => data.session)
 }
@@ -108,7 +110,7 @@ export function fetchAuthorSession(token: string, sessionId: string, signal?: Ab
 export function replyAuthorSession(token: string, sessionId: string, content: string): Promise<AuthorInboxMessage> {
   return adminRequest<{ message: AuthorInboxMessage }>(
     token,
-    `/api/author-admin/sessions/${encodeURIComponent(sessionId)}/replies`,
+    `/author-admin/sessions/${encodeURIComponent(sessionId)}/replies`,
     { method: 'POST', body: JSON.stringify({ content }) },
   ).then((data) => data.message)
 }
