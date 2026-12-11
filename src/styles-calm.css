@@ -1026,3 +1026,96 @@ input:focus { box-shadow: 0 0 0 3px rgba(160, 185, 158, 0.24), var(--shadow-inne
   .author-inbox-view .author-message { max-width: 96%; }
 }
 
+/* ==========================================================================
+   小W · 第六步：「找作者聊聊吧」一屏弹性布局 + 寄语卡片可折叠横幅
+   范围：仅调整该页面内部元素的空间排布与折叠交互状态（纯视觉），
+         不改任何业务逻辑 / 事件处理 / 状态管理 / 轮询 / 接口 / 后端。
+   回滚：删除本段注释至文件末尾即可回到第五步-B 状态。
+   ========================================================================== */
+
+/* ── 一屏弹性布局：仅对话消息区可独立上下滚动 ────────────────── */
+.author-inbox-view {
+  flex: 1 1 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.author-inbox-view .author-notice { flex-shrink: 0; }
+.author-inbox-view .author-chat { flex: 1 1 0; min-height: 0; overflow: hidden; }
+.author-inbox-view .author-chat .message-list { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+.author-inbox-view .author-form { flex-shrink: 0; }
+.author-inbox-view .author-chat-status {
+  flex-shrink: 0;
+  height: 28px;
+  padding: 0 2px;
+  align-items: center;
+}
+
+/* ── 顶部寄语卡片：折叠为单行精简横幅（约 40px） ─────────────── */
+.author-inbox-view .author-notice {
+  transition: min-height 260ms var(--ease-calm), padding 260ms var(--ease-calm);
+}
+.author-inbox-view .author-notice.is-collapsed {
+  padding: 7px 12px 6px 14px;
+  min-height: 40px;
+}
+/* 折叠时隐藏装饰与完整正文，只留标题 + 展开按钮；紧急提示保留为一行轻量常驻提示 */
+.author-inbox-view .author-notice.is-collapsed .letter-plum,
+.author-inbox-view .author-notice.is-collapsed .letter-petals,
+.author-inbox-view .author-notice.is-collapsed .author-postmark,
+.author-inbox-view .author-notice.is-collapsed .page-buddy--author,
+.author-inbox-view .author-notice.is-collapsed .author-notice-title > div > p {
+  display: none;
+}
+.author-inbox-view .author-notice.is-collapsed .author-notice-help {
+  margin: 2px 0 0;
+  padding-top: 0;
+  border-top: 0;
+  font-size: 9px;
+  line-height: 1.4;
+}
+.author-inbox-view .author-notice.is-collapsed .author-notice-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-right: 64px;
+}
+.author-inbox-view .author-notice.is-collapsed .author-notice-title > div {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+.author-inbox-view .author-notice.is-collapsed .author-notice-title strong {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ── 折叠切换按钮（新增纯 UI，不触碰现有 onClick） ───────────── */
+.author-inbox-view .author-notice-toggle {
+  flex: 0 0 auto;
+  border: 1px solid rgba(192, 75, 75, 0.32);
+  border-radius: 999px;
+  padding: 3px 10px;
+  background: rgba(192, 75, 75, 0.08);
+  color: var(--letter-seal);
+  font-family: "STKaiti", "KaiTi", "楷体", serif;
+  font-size: 10px;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  transition: background 160ms ease, transform 160ms ease;
+}
+.author-inbox-view .author-notice-toggle:hover { background: rgba(192, 75, 75, 0.16); }
+.author-inbox-view .author-notice-toggle:active { transform: scale(0.96); }
+
+/* ── 隐藏寄语卡片左上角重复的「刷新」文字（保留状态栏刷新） ──── */
+.author-inbox-view .author-notice-refresh { display: none; }
+
+/* ── 响应式：手机端折叠横幅留白收紧 ──────────────────────────── */
+@media (max-width: 420px) {
+  .author-inbox-view .author-notice.is-collapsed { padding: 7px 10px 6px 12px; }
+  .author-inbox-view .author-notice.is-collapsed .author-notice-title strong { font-size: 13px; }
+}
+

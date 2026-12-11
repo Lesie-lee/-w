@@ -29,6 +29,8 @@ export function AuthorInboxView() {
   const [sending, setSending] = useState(false)
   const [refreshing, setRefreshing] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  // 寄语卡可折叠：默认收起为单行横幅，聚焦输入/发送后自动收起，可随时展开（纯视觉排布状态）
+  const [noticeOpen, setNoticeOpen] = useState(false)
   const messageListRef = useRef<HTMLUListElement | null>(null)
   const inputRef = useRef<HTMLInputElement | null>(null)
   // 首次载入用即时定位，之后的新消息用平滑滚动，避免打开信箱时出现一次突兀动画。
@@ -109,6 +111,7 @@ export function AuthorInboxView() {
     setInput('')
     setSending(true)
     setError(null)
+    setNoticeOpen(false) // 发送后收起寄语卡，释放对话空间（纯视觉排布状态）
     try {
       const saved = await sendAuthorMessage(sessionId, content)
       setMessages((current) => mergeMessages(
@@ -128,7 +131,7 @@ export function AuthorInboxView() {
 
   return (
     <div className="view author-inbox-view companion-chat">
-      <section className="author-notice" aria-label="信箱说明">
+      <section className={`author-notice ${noticeOpen ? 'is-open' : 'is-collapsed'}`} aria-label="信箱说明">
         <svg className="letter-plum" viewBox="0 0 120 120" aria-hidden="true" focusable="false">
           <path d="M8 112 C22 96 30 78 34 58 C37 44 42 32 52 22" fill="none" stroke="#6B4A3A" strokeWidth="4" strokeLinecap="round" />
           <path d="M24 78 C34 74 42 72 50 74" fill="none" stroke="#6B4A3A" strokeWidth="2.6" strokeLinecap="round" />
@@ -174,8 +177,17 @@ export function AuthorInboxView() {
           </span>
           <div>
             <strong>给作者留一封温暖小信</strong>
-            <p>嗨，欢迎来到我的树洞角落。这里不是冰冷的自动回复，每一句倾诉或想法，我都会在忙完手头事后亲自来看、认真回你。如果此刻心里实在太难受，记得先拨打 12356 心理援助热线，让专业的人第一时间抱抱你。</p>
+            <p id="author-notice-detail">嗨，欢迎来到我的树洞角落。这里不是冰冷的自动回复，每一句倾诉或想法，我都会在忙完手头事后亲自来看、认真回你。如果此刻心里实在太难受，记得先拨打 12356 心理援助热线，让专业的人第一时间抱抱你。</p>
           </div>
+          <button
+            type="button"
+            className="author-notice-toggle"
+            onClick={() => setNoticeOpen((open) => !open)}
+            aria-expanded={noticeOpen}
+            aria-controls="author-notice-detail"
+          >
+            {noticeOpen ? '收起' : '查看详情'}
+          </button>
         </div>
         <p className="author-notice-help">如有紧急危险，请立即拨打 120 / 110。</p>
       </section>
@@ -224,6 +236,7 @@ export function AuthorInboxView() {
             id="author-input"
             value={input}
             onChange={(event) => setInput(event.target.value)}
+            onFocus={() => setNoticeOpen(false)}
             placeholder="写给作者……"
             autoComplete="off"
             enterKeyHint="send"
