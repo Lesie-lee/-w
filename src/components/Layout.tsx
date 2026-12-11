@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import type { Route } from '../types'
 import { XiaoWAvatar } from './XiaoWAvatar'
+import { FloatingMascot } from './FloatingMascot'
 
 type NavItem = { key: Route; label: string; aria: string; icon: ReactNode }
 
@@ -24,8 +25,10 @@ interface LayoutProps {
 }
 
 export function Layout({ route, onNavigate, children }: LayoutProps) {
+  const MASCOT_ROUTES: Route[] = ['mood', 'history', 'companion', 'author']
   return (
     <div className="app-shell">
+      {MASCOT_ROUTES.includes(route) && <FloatingMascot route={route} />}
       <div className={`phone-frame ${route === 'author' ? 'phone-frame--author' : ''}`}>
         {route === 'voice' || route === 'mood' || route === 'history' ? null : route === 'companion' || route === 'author' ? (
           <header className="app-bar chat-app-bar">

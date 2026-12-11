@@ -1119,3 +1119,82 @@ input:focus { box-shadow: 0 0 0 3px rgba(160, 185, 158, 0.24), var(--shadow-inne
   .author-inbox-view .author-notice.is-collapsed .author-notice-title strong { font-size: 13px; }
 }
 
+/* ── 全局悬浮卡通伙伴 FloatingMascot ─────────────────────────── */
+.floating-mascot {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 70;
+  pointer-events: auto;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.35s ease;
+  will-change: transform;
+}
+.floating-mascot.is-dragging {
+  cursor: grabbing;
+  transition: none;
+}
+.floating-mascot.is-dormant {
+  opacity: 0.65;
+}
+.floating-mascot__body {
+  width: 64px;
+  height: 64px;
+  animation: floatMascotBreathe 3.4s ease-in-out infinite;
+  filter: drop-shadow(0 8px 12px rgba(48, 56, 52, 0.16));
+}
+.floating-mascot__body.is-pop {
+  animation: floatMascotPop 0.42s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+@keyframes floatMascotBreathe {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-6px); }
+}
+@keyframes floatMascotPop {
+  0% { transform: scale(1); }
+  40% { transform: scale(1.18); }
+  70% { transform: scale(0.94); }
+  100% { transform: scale(1); }
+}
+.floating-mascot__bubble {
+  position: absolute;
+  top: 4px;
+  max-width: 190px;
+  padding: 9px 12px;
+  background: rgba(255, 248, 240, 0.97);
+  border: 1px solid rgba(176, 138, 94, 0.28);
+  border-radius: 12px;
+  color: #5A4A3A;
+  font-family: "STKaiti", "KaiTi", "楷体", "STSong", "SimSun", serif;
+  font-size: 12px;
+  line-height: 1.6;
+  box-shadow: 0 8px 20px -10px rgba(120, 90, 60, 0.5);
+  opacity: 0;
+  transform: translateY(4px) scale(0.96);
+  animation: floatMascotBubbleIn 0.28s ease forwards;
+  pointer-events: none;
+  white-space: normal;
+}
+.floating-mascot__bubble.is-right {
+  right: calc(100% + 10px);
+}
+.floating-mascot__bubble.is-left {
+  left: calc(100% + 10px);
+}
+@keyframes floatMascotBubbleIn {
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .floating-mascot__body,
+  .floating-mascot__body.is-pop,
+  .floating-mascot__bubble {
+    animation: none !important;
+  }
+  .floating-mascot {
+    transition: none !important;
+  }
+}
+
