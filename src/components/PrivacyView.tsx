@@ -1,7 +1,12 @@
+import { XiaoWAvatar } from './XiaoWAvatar'
+
 export function PrivacyView() {
   return (
     <div className="view privacy-view">
-      <header className="view-header">
+      <header className="view-header privacy-header">
+        <span className="page-buddy page-buddy--privacy" aria-hidden="true">
+          <XiaoWAvatar size={64} mood="idle" variant="inline" />
+        </span>
         <p className="eyebrow">边界</p>
         <h1>隐私说明</h1>
         <p className="intro-copy">关于你的记录去了哪里，以及小W 目前不能做什么。</p>

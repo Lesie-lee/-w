@@ -8,7 +8,7 @@ import { loadWarmMoments, toggleWarmMoment, type WarmMoment } from '../lib/warmM
 import { CompanionBuddy } from './CompanionBuddy'
 import { ChatSticker } from './ChatSticker'
 import { BreathingCard } from './BreathingCard'
-import { WMonster } from './WMonster'
+import { XiaoWAvatar } from './XiaoWAvatar'
 import { VoiceCallView } from './VoiceCallView'
 import { ChatModeSwitch } from './ChatModeSwitch'
 import { SafetyCareCard } from './SafetyCareCard'
@@ -335,7 +335,7 @@ export function CompanionView({ initialText, onInitialTextConsumed, voiceActive,
               <li key={message.id} className={bubbleClass}>
                 {message.role === 'assistant' && (
                   <span className="message-avatar" aria-hidden="true">
-                    <WMonster mood={avatarMood} size={38} />
+                    <XiaoWAvatar mood={avatarMood} size={38} />
                   </span>
                 )}
                 <div className="message-body">

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { WMonster, type MonsterMood } from './WMonster'
+import { XiaoWAvatar, type XiaoWMood } from './XiaoWAvatar'
 import { createAutoVoiceAdapter } from '../lib/voiceAdapter'
 import {
   CALL_HINT,
@@ -17,7 +17,7 @@ interface VoiceCallViewProps {
   adapterFactory?: (events: VoiceAdapterEvents) => VoiceAdapter
 }
 
-const MOOD_BY_STATE: Record<CallState, MonsterMood> = {
+const MOOD_BY_STATE: Record<CallState, XiaoWMood> = {
   idle: 'idle',
   connecting: 'thinking',
   listening: 'listening',
@@ -137,7 +137,7 @@ export function VoiceCallView({ onBack, adapterFactory }: VoiceCallViewProps) {
       <section className="voice-stage" aria-label="通话状态">
         <div className="voice-glow" aria-hidden="true" />
         <div className={`voice-avatar ${activityClass(state)}`}>
-          <WMonster mood={MOOD_BY_STATE[state]} size={180} title="小W · 语音陪伴形象" />
+          <XiaoWAvatar mood={MOOD_BY_STATE[state]} size={180} title="小W · 语音陪伴形象" />
           <div className="voice-wave" aria-hidden="true">
             <i />
             <i />

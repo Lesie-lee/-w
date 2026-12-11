@@ -1,5 +1,5 @@
 import { useEffect, useState, type ReactNode } from 'react'
-import { WMonster } from './WMonster'
+import { XiaoWAvatar } from './XiaoWAvatar'
 import './WelcomeGate.css'
 
 const SESSION_KEY = 'xiaow:welcome-entered'
@@ -70,7 +70,7 @@ export function WelcomeGate({ children }: WelcomeGateProps) {
           <div className="welcome-gate__content">
             <div className="welcome-gate__halo" aria-hidden="true" />
             <div className="welcome-gate__mascot">
-              <WMonster size={172} mood="happy" title="小W" />
+              <XiaoWAvatar size={172} mood="happy" title="小W" />
             </div>
 
             <h1 className="welcome-gate__title">你好，我是小W。今天过得怎么样？</h1>

@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 import type { Route } from '../types'
+import { XiaoWAvatar } from './XiaoWAvatar'
 
 type NavItem = { key: Route; label: string; aria: string; icon: ReactNode }
 
@@ -97,6 +98,10 @@ export function Layout({ route, onNavigate, children }: LayoutProps) {
         >
           {children}
         </main>
+
+        <div className={`global-pet global-pet--${route}`} aria-hidden="true">
+          <XiaoWAvatar size={46} mood="idle" variant="pet" />
+        </div>
 
         {route === 'voice' || route === 'author' ? null : (
           <button

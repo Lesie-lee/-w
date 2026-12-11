@@ -598,3 +598,169 @@ input:focus { box-shadow: 0 0 0 3px rgba(160, 185, 158, 0.24), var(--shadow-inne
   }
 }
 
+/* ==========================================================================
+   小W · 第四步：全站视觉统一 / 中性云朵精灵同源层
+   范围：仅设计 token、卡片质感、排版节奏、形象动画与悬浮宠物避让。
+   回滚：删除本段注释至文件末尾即可恢复第三步状态。
+   ========================================================================== */
+
+:root {
+  --xw-paper: #FCFBF8;
+  --xw-ink: #2F353B;
+  --xw-muted: #5F6B62;
+  --xw-mist: #8E88A6;
+  --xw-mist-soft: #EEEBF3;
+  --xw-sage: #7E9B86;
+  --xw-sage-soft: #E8EFE8;
+  --xw-line: rgba(96, 104, 98, 0.14);
+  --xw-radius: 20px;
+  --xw-shadow: 0 18px 40px -26px rgba(48, 56, 52, 0.28), 0 4px 14px -10px rgba(48, 56, 52, 0.16);
+  --muted: #5F6B62;
+  --ink: #2F353B;
+}
+
+.app-shell {
+  background:
+    radial-gradient(80% 50% at 15% 0%, rgba(142, 136, 166, 0.16), transparent 62%),
+    radial-gradient(70% 50% at 90% 100%, rgba(126, 155, 134, 0.18), transparent 62%),
+    var(--bg);
+}
+.phone-frame { background: var(--xw-paper); }
+
+/* ── 同源形象：尺寸变体与状态动效 ───────────────────────────── */
+.xiaow-avatar { display: block; overflow: visible; }
+.xiaow-avatar__body { transform-box: fill-box; transform-origin: 50% 84%; }
+.xiaow-avatar__antennae {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: xw-antenna-sway 3.5s var(--ease-calm) infinite;
+}
+.xiaow-avatar--hero { animation: xw-float 3.5s var(--ease-calm) infinite; }
+.xiaow-avatar--pet { animation: xw-float 3.5s var(--ease-calm) infinite; }
+.xiaow-avatar--chat { animation: none; }
+.xiaow-avatar__eyes ellipse { transform-box: fill-box; transform-origin: center; animation: xw-blink 6.4s var(--ease-calm) infinite; }
+
+@keyframes xw-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+@keyframes xw-antenna-sway { 0%, 100% { transform: rotate(-2.2deg); } 50% { transform: rotate(2.2deg); } }
+@keyframes xw-blink { 0%, 92%, 100% { transform: scaleY(1); } 95% { transform: scaleY(0.16); } }
+@keyframes xw-squish {
+  0% { transform: scale(1, 1); }
+  22% { transform: scale(1.1, 0.86) translateY(5px); }
+  48% { transform: scale(0.94, 1.08) translateY(-4px); }
+  72% { transform: scale(1.03, 0.97); }
+  100% { transform: scale(1, 1); }
+}
+@keyframes xw-ripple {
+  0% { opacity: 0; transform: translate(-50%, -50%) scale(0.72); }
+  28% { opacity: 0.62; }
+  100% { opacity: 0; transform: translate(-50%, -50%) scale(1.16); }
+}
+@keyframes xw-spark {
+  0% { opacity: 0; transform: translateY(6px) scale(0.5); }
+  32% { opacity: 0.7; }
+  100% { opacity: 0; transform: translateY(-14px) scale(0.9); }
+}
+
+/* ── 陪伴页主互动区：轻压回弹 + 微光涟漪（1.2s） ────────────── */
+.buddy-button { animation: none; }
+.buddy-strip { margin: 2px 16px 4px; padding: 2px 10px 4px; }
+.buddy-strip .buddy { width: 180px; }
+.buddy-strip .buddy-stage { height: 72px; }
+.buddy-strip .buddy-button { width: 72px; height: 72px; }
+.buddy-strip .buddy-aura { width: 108px; height: 100px; }
+.buddy-strip .buddy-caption { margin-top: 0; color: var(--xw-muted); font-size: 10px; letter-spacing: 0.01em; }
+.buddy-caption { color: var(--xw-muted); }
+.buddy-aura { background: radial-gradient(circle, rgba(252, 251, 248, 0.72), rgba(232, 239, 232, 0.34) 48%, transparent 74%); }
+.buddy--petting .xiaow-avatar__body { animation: xw-squish 1200ms var(--ease-calm) both; }
+.buddy--petting .buddy-aura { animation: xw-ripple 1200ms var(--ease-calm) both; }
+.buddy-sparks .buddy-spark { animation: none; opacity: 0; fill: #E8D9C8; }
+.buddy--petting .buddy-spark--1 { animation: xw-spark 1200ms var(--ease-calm) both; }
+.buddy--petting .buddy-spark--2 { animation: xw-spark 1200ms 140ms var(--ease-calm) both; }
+.buddy-heart path { fill: rgba(232, 199, 184, 0.62); }
+.buddy-hug-heart { fill: rgba(232, 199, 184, 0.62); }
+.buddy-overlay circle[fill="#fffaf0"] { fill: var(--xw-paper); }
+
+.companion-chat .chat-notice {
+  margin: 4px 16px 2px;
+  padding: 6px 12px;
+  font-size: 10px;
+  line-height: 1.45;
+  border: 1px solid var(--xw-line);
+  border-radius: 14px;
+  background: rgba(252, 251, 248, 0.86);
+  color: var(--xw-muted);
+}
+.companion-chat .chat-notice strong { color: var(--xw-ink); font-weight: 600; }
+
+/* ── 全站卡片/排版节奏对齐 ─────────────────────────────────── */
+.home-card,
+.author-notice,
+.privacy-sections section,
+.history-stat,
+.chat-notice {
+  border: 1px solid var(--xw-line);
+  border-radius: var(--xw-radius, 20px);
+  box-shadow: var(--xw-shadow);
+  background: var(--xw-paper);
+}
+.view-header,
+.privacy-header { margin-bottom: 24px; }
+.view-header h1,
+.history-hero h1,
+.home-heading { color: var(--xw-ink); letter-spacing: 0.01em; }
+.intro-copy,
+.view-header p,
+.history-hero p,
+.home-date,
+.privacy-sections p { color: var(--xw-muted); }
+.author-notice { color: var(--xw-muted); }
+.author-notice strong { color: var(--xw-ink); }
+.page-buddy { display: inline-flex; pointer-events: none; opacity: 0.86; }
+.page-buddy--author { position: absolute; top: 8px; right: 48px; width: 56px; height: 56px; }
+.page-buddy--privacy { position: absolute; top: 0; right: 0; width: 56px; height: 56px; }
+.privacy-header { position: relative; padding-right: 62px; }
+.author-avatar { overflow: visible; background: transparent !important; }
+.author-avatar .xiaow-avatar { width: 100%; height: 100%; }
+
+/* ── 常驻装饰宠物：不接收事件，避开顶部胶囊/输入/工具栏 ─────── */
+.global-pet {
+  position: fixed;
+  left: 12px;
+  bottom: calc(76px + env(safe-area-inset-bottom, 0px));
+  z-index: 18;
+  width: 46px;
+  height: 46px;
+  pointer-events: none;
+  opacity: 0.82;
+  filter: drop-shadow(0 8px 12px rgba(48, 56, 52, 0.14));
+}
+.global-pet .xiaow-avatar { width: 100%; height: 100%; }
+.global-pet--companion,
+.global-pet--author {
+  width: 32px;
+  height: 32px;
+  bottom: calc(78px + env(safe-area-inset-bottom, 0px));
+  opacity: 0.72;
+}
+.global-pet--author { width: 26px; height: 26px; opacity: 0.66; }
+.global-pet--voice,
+.global-pet--privacy { display: none; }
+@media (min-width: 720px) {
+  .global-pet { left: calc(50% - 230px + 14px); bottom: calc(82px + env(safe-area-inset-bottom, 0px)); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .xiaow-avatar,
+  .xiaow-avatar--hero,
+  .xiaow-avatar--pet,
+  .xiaow-avatar__antennae,
+  .xiaow-avatar__eyes ellipse,
+  .buddy--petting .xiaow-avatar__body,
+  .buddy--petting .buddy-aura,
+  .buddy--petting .buddy-spark,
+  .global-pet {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+

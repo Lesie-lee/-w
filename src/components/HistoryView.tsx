@@ -3,7 +3,7 @@ import type { MoodEntry, Route } from '../types'
 import { formatTime, groupByDate, localDateKey, todayKey } from '../lib/date'
 import { blockLabels, representativeSticker } from '../lib/moodBlocks'
 import { isStickerKey, type StickerKey } from '../lib/stickers'
-import { WMonster, type MonsterMood } from './WMonster'
+import { XiaoWAvatar, type XiaoWMood } from './XiaoWAvatar'
 
 interface HistoryViewProps {
   entries: MoodEntry[]
@@ -20,7 +20,7 @@ const SCORE: Record<StickerKey, number> = { sun: 5, heart: 5, star: 4, leaf: 3, 
 interface StickerView {
   label: string
   emoji: string
-  mood: MonsterMood
+  mood: XiaoWMood
   color: string
   dot: string
 }
@@ -161,7 +161,7 @@ export function HistoryView({ entries, onNavigate, notice, onNoticeConsumed }: H
           <p>回顾每一天的心情，<br />看见更完整的自己 ♥</p>
         </div>
         <div className="history-hero-buddy" aria-hidden="true">
-          <WMonster mood="happy" size={112} />
+          <XiaoWAvatar mood="happy" size={112} />
           <span className="history-hero-heart">♥</span>
         </div>
       </header>
@@ -239,7 +239,7 @@ export function HistoryView({ entries, onNavigate, notice, onNoticeConsumed }: H
 
       {groups.length === 0 ? (
         <div className="history-empty">
-          <WMonster mood="empathy" size={96} />
+          <XiaoWAvatar mood="empathy" size={96} />
           <p>这里还空着，从今天开始写第一笔吧。</p>
           <button type="button" className="history-empty-btn" onClick={() => onNavigate('mood')}>
             去记录今天的心情
@@ -267,7 +267,7 @@ export function HistoryView({ entries, onNavigate, notice, onNoticeConsumed }: H
                         onClick={() => setDetailEntry(entry)}
                       >
                         <span className="history-entry-avatar" style={{ background: view.color }} aria-hidden="true">
-                          <WMonster mood={view.mood} size={44} />
+                          <XiaoWAvatar mood={view.mood} size={44} />
                         </span>
                         <span className="history-entry-main">
                           <span className="history-entry-title">
@@ -322,7 +322,7 @@ export function HistoryView({ entries, onNavigate, notice, onNoticeConsumed }: H
             </button>
             <div className="history-detail-head">
               <span className="history-detail-avatar" style={{ background: detailView.color }} aria-hidden="true">
-                <WMonster mood={detailView.mood} size={56} />
+                <XiaoWAvatar mood={detailView.mood} size={56} />
               </span>
               <div>
                 <h3>{detailView.label} <span aria-hidden="true">{detailView.emoji}</span></h3>

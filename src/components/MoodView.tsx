@@ -5,7 +5,7 @@ import { MAX_CONTENT_LENGTH } from '../lib/storage'
 import type { StickerKey } from '../lib/stickers'
 import { blockLabels, normalizeBlocks } from '../lib/moodBlocks'
 import { MoodSticker } from './MoodSticker'
-import { WMonster } from './WMonster'
+import { XiaoWAvatar } from './XiaoWAvatar'
 
 interface MoodViewProps {
   entries: MoodEntry[]
@@ -162,7 +162,7 @@ export function MoodView({ entries, onSave, onNavigate }: MoodViewProps) {
         <div className="home-hero-buddy" aria-hidden="true">
           <span className="home-spark home-spark--one" />
           <span className="home-spark home-spark--two" />
-          <WMonster mood="happy" size={132} className="home-buddy--resting" />
+          <XiaoWAvatar mood="happy" size={132} className="home-buddy--resting" />
           <span className="home-heart">♥</span>
         </div>
       </header>
@@ -216,7 +216,7 @@ export function MoodView({ entries, onSave, onNavigate }: MoodViewProps) {
 
       <section className="home-buddy-card" aria-label="小W陪伴">
         <div className="home-buddy-illustration" aria-hidden="true">
-          <WMonster mood="happy" size={104} className="home-buddy--hug" />
+          <XiaoWAvatar mood="happy" size={104} className="home-buddy--hug" />
           <span className="hug-heart">♥</span>
         </div>
         <div className="home-buddy-copy">

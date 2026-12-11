@@ -6,6 +6,7 @@ import {
   sendAuthorMessage,
   type AuthorInboxMessage,
 } from '../lib/authorInbox'
+import { XiaoWAvatar } from './XiaoWAvatar'
 
 function localMessageId(): string {
   return `local-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`
@@ -128,6 +129,9 @@ export function AuthorInboxView() {
   return (
     <div className="view author-inbox-view companion-chat">
       <section className="author-notice" aria-label="信箱说明">
+        <span className="page-buddy page-buddy--author" aria-hidden="true">
+          <XiaoWAvatar size={64} mood="idle" variant="inline" />
+        </span>
         <button
           type="button"
           className="author-notice-refresh"
@@ -168,7 +172,9 @@ export function AuthorInboxView() {
             {messages.map((message) => (
               <li key={message.id} className={`message ${message.role === 'user' ? 'user' : 'assistant'} author-message`}>
                 {message.role === 'author' && (
-                  <span className="message-avatar author-avatar" aria-hidden="true">W</span>
+                  <span className="message-avatar author-avatar" aria-hidden="true">
+                    <XiaoWAvatar size={32} mood="idle" variant="chat" />
+                  </span>
                 )}
                 <div className="message-body">
                   <span className="message-role">{message.role === 'user' ? '我' : '作者'}</span>

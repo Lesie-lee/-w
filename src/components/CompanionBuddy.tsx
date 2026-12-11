@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import type { BuddyAction } from '../lib/buddyActions'
-import { WMonster, type MonsterMood } from './WMonster'
+import { XiaoWAvatar, type XiaoWMood } from './XiaoWAvatar'
 
 export type BuddyState = 'idle' | 'listening' | 'thinking' | 'empathy'
 
@@ -20,7 +20,7 @@ interface CompanionBuddyProps {
   onPet?: (line: string) => void
 }
 
-const MOOD_BY_STATE: Record<BuddyState, MonsterMood> = {
+const MOOD_BY_STATE: Record<BuddyState, XiaoWMood> = {
   idle: 'idle',
   listening: 'listening',
   thinking: 'thinking',
@@ -63,9 +63,8 @@ export function CompanionBuddy({ state, action = 'none', onPet }: CompanionBuddy
       <div className="buddy-stage">
         <span className="buddy-aura" aria-hidden="true" />
         <span className="buddy-sparks" aria-hidden="true">
-          <svg className="buddy-spark buddy-spark--1" viewBox="0 0 12 12"><path d="M6 0 L7.4 4.6 L12 6 L7.4 7.4 L6 12 L4.6 7.4 L0 6 L4.6 4.6 Z" /></svg>
-          <svg className="buddy-spark buddy-spark--2" viewBox="0 0 12 12"><path d="M6 0 L7.4 4.6 L12 6 L7.4 7.4 L6 12 L4.6 7.4 L0 6 L4.6 4.6 Z" /></svg>
-          <svg className="buddy-spark buddy-spark--3" viewBox="0 0 12 12"><path d="M6 0 L7.4 4.6 L12 6 L7.4 7.4 L6 12 L4.6 7.4 L0 6 L4.6 4.6 Z" /></svg>
+          <svg className="buddy-spark buddy-spark--1" viewBox="0 0 12 12"><path d="M6 1.5 L7 5 L10.5 6 L7 7 L6 10.5 L5 7 L1.5 6 L5 5 Z" /></svg>
+          <svg className="buddy-spark buddy-spark--2" viewBox="0 0 12 12"><path d="M6 1.5 L7 5 L10.5 6 L7 7 L6 10.5 L5 7 L1.5 6 L5 5 Z" /></svg>
         </span>
         <button
           type="button"
@@ -74,7 +73,7 @@ export function CompanionBuddy({ state, action = 'none', onPet }: CompanionBuddy
           aria-label="摸摸小W的头"
           title="摸摸小W"
         >
-          <WMonster mood={MOOD_BY_STATE[state]} className="buddy-main-monster" />
+          <XiaoWAvatar mood={petting ? 'happy' : MOOD_BY_STATE[state]} variant="hero" className="buddy-main-monster" />
 
           <svg className="buddy-overlay" viewBox="0 0 200 200" aria-hidden="true">
             {state === 'thinking' && !hasAction && (
@@ -142,7 +141,7 @@ export function CompanionBuddy({ state, action = 'none', onPet }: CompanionBuddy
 
         {line && <div className="buddy-speech" role="status">{line}</div>}
       </div>
-      <p className="buddy-caption">我是小W，点我可以摸摸头</p>
+      <p className="buddy-caption">我是小W，点我可以摸摸头 ❤️</p>
     </div>
   )
 }
