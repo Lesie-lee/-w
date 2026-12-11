@@ -66,16 +66,35 @@ export function AuthorInboxView() {
   }, [sessionId])
 
   useEffect(() => {
+    let timer: number | undefined
     const poll = () => {
       if (document.visibilityState === 'visible') void loadMessages(true)
     }
-    const timer = window.setInterval(poll, 10000)
+    const stop = () => {
+      if (timer !== undefined) window.clearInterval(timer)
+      timer = undefined
+    }
+    const start = () => {
+      stop()
+      // 仅在页面可见时轮询，后台/锁屏时暂停以节省云函数额度
+      if (document.visibilityState !== 'visible') return
+      timer = window.setInterval(poll, 45000)
+    }
+    const onVisibility = () => {
+      if (document.visibilityState === 'visible') {
+        void loadMessages(true) // 切回页面立即拉取一次最新消息
+        start()
+      } else {
+        stop()
+      }
+    }
+    start()
     window.addEventListener('focus', poll)
-    document.addEventListener('visibilitychange', poll)
+    document.addEventListener('visibilitychange', onVisibility)
     return () => {
-      window.clearInterval(timer)
+      stop()
       window.removeEventListener('focus', poll)
-      document.removeEventListener('visibilitychange', poll)
+      document.removeEventListener('visibilitychange', onVisibility)
     }
   }, [loadMessages])
 
