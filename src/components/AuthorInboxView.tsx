@@ -129,6 +129,34 @@ export function AuthorInboxView() {
   return (
     <div className="view author-inbox-view companion-chat">
       <section className="author-notice" aria-label="信箱说明">
+        <svg className="letter-plum" viewBox="0 0 120 120" aria-hidden="true" focusable="false">
+          <path d="M8 112 C22 96 30 78 34 58 C37 44 42 32 52 22" fill="none" stroke="#6B4A3A" strokeWidth="4" strokeLinecap="round" />
+          <path d="M24 78 C34 74 42 72 50 74" fill="none" stroke="#6B4A3A" strokeWidth="2.6" strokeLinecap="round" />
+          <path d="M32 56 C24 52 18 52 12 54" fill="none" stroke="#6B4A3A" strokeWidth="2.2" strokeLinecap="round" />
+          <g fill="#C04B4B">
+            <path d="M52 22 C50 14 54 8 60 6 C58 14 56 18 56 24 Z" />
+            <path d="M56 24 C64 22 70 26 72 32 C64 32 58 30 54 28 Z" />
+            <path d="M52 22 C46 18 46 12 50 8 C52 14 52 18 54 22 Z" />
+          </g>
+          <g fill="#C04B4B" opacity="0.82">
+            <circle cx="50" cy="72" r="6" />
+            <path d="M50 66 C48 61 50 57 54 56 C54 61 52 64 52 68 Z" />
+          </g>
+          <g fill="#D98B7E">
+            <circle cx="22" cy="50" r="3.4" />
+            <circle cx="42" cy="76" r="2.6" />
+            <circle cx="58" cy="44" r="2.4" />
+          </g>
+        </svg>
+        <svg className="letter-petals" viewBox="0 0 120 120" aria-hidden="true" focusable="false">
+          <g fill="#C98B7E" opacity="0.9">
+            <path d="M84 18 C90 12 98 12 102 18 C96 22 88 22 84 18 Z" />
+            <path d="M96 44 C104 40 110 44 110 52 C102 52 96 50 96 44 Z" />
+            <path d="M72 78 C80 74 88 76 90 84 C82 86 74 84 72 78 Z" />
+            <path d="M104 92 C110 88 116 92 116 100 C108 100 104 98 104 92 Z" />
+          </g>
+        </svg>
+        <span className="author-postmark" aria-hidden="true">小W 亲启</span>
         <span className="page-buddy page-buddy--author" aria-hidden="true">
           <XiaoWAvatar size={64} mood="idle" variant="inline" />
         </span>

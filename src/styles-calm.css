@@ -764,3 +764,265 @@ input:focus { box-shadow: 0 0 0 3px rgba(160, 185, 158, 0.24), var(--shadow-inne
   }
 }
 
+/* ==========================================================================
+   小W · 第五步：「和作者聊聊吧」中国风书信视觉层（仅 UI，作用域限定）
+   范围：只给 .author-inbox-view 页面做中国风书信化视觉，不改任何
+         功能 / 业务逻辑 / 事件处理 / API / 后端；不影响其他页面。
+   回滚：删除本段注释至文件末尾即可回到第四步状态。
+   注意：所有规则均以 .author-inbox-view 为根作用域，不全局覆盖。
+   ========================================================================== */
+
+.author-inbox-view {
+  --letter-paper: #FAF7F2;
+  --letter-paper-deep: #F3EDE0;
+  --letter-ink: #4A3F35;
+  --letter-ink-soft: #7A6A5A;
+  --letter-line: #E5DEC9;
+  --letter-line-soft: rgba(178, 144, 108, 0.24);
+  --letter-accent: #B08A5E;
+  --letter-seal: #C04B4B;
+  position: relative;
+}
+
+/* 页面背景：淡紫淡粉保留 + 淡雅水墨山水底纹（纯装饰，aria-hidden 于下层） */
+.author-inbox-view::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0.5;
+  background:
+    radial-gradient(38% 30% at 88% 12%, rgba(176, 138, 94, 0.14), transparent 70%),
+    radial-gradient(26% 22% at 6% 78%, rgba(192, 75, 75, 0.08), transparent 70%),
+    radial-gradient(46% 36% at 50% 108%, rgba(120, 150, 168, 0.12), transparent 72%),
+    linear-gradient(180deg, rgba(250, 247, 255, 0) 0%, rgba(250, 244, 235, 0.35) 100%);
+}
+.author-inbox-view > * { position: relative; z-index: 1; }
+
+/* ── 信头卡：温润宣纸米白 + 微阴影 + 古典双线边框 + 圆角 ── */
+.author-inbox-view .author-notice {
+  position: relative;
+  margin: 10px 14px 4px;
+  padding: 18px 18px 16px 52px;
+  border: 1px solid var(--letter-line);
+  border-radius: 16px;
+  background:
+    linear-gradient(115deg, rgba(255, 255, 255, 0.55), transparent 46%),
+    repeating-linear-gradient(0deg, rgba(178, 144, 108, 0.045) 0 1px, transparent 1px 26px),
+    linear-gradient(180deg, var(--letter-paper), var(--letter-paper-deep));
+  box-shadow:
+    inset 0 0 0 3px rgba(229, 222, 201, 0.5),
+    inset 0 1px 0 rgba(255, 255, 255, 0.6),
+    0 16px 34px -24px rgba(120, 90, 60, 0.45);
+  color: var(--letter-ink);
+  overflow: hidden;
+}
+
+/* ── 纯代码水墨梅花：左上角红梅枝干（零外部图片，opacity .18 装饰层） ── */
+.author-inbox-view .author-notice .letter-plum {
+  position: absolute;
+  left: -14px;
+  top: -16px;
+  width: 112px;
+  height: 112px;
+  z-index: 0;
+  opacity: 0.18;
+  pointer-events: none;
+}
+/* 右下角飘落花瓣（opacity .18 装饰层） */
+.author-inbox-view .author-notice .letter-petals {
+  position: absolute;
+  right: -8px;
+  bottom: -10px;
+  width: 108px;
+  height: 108px;
+  z-index: 0;
+  opacity: 0.18;
+  pointer-events: none;
+}
+/* 内容区层级抬升到 z-index:1，保证可读与可点击 */
+.author-inbox-view .author-notice > :not(.letter-plum):not(.letter-petals):not(.author-postmark) {
+  position: relative;
+  z-index: 1;
+}
+
+/* 信封图标保留原视觉（淡红底 + 红边），仅作轻量朱印点缀 */
+.author-inbox-view .author-notice-title > span {
+  position: relative;
+  z-index: 1;
+  background: rgba(192, 75, 75, 0.1);
+  color: var(--letter-seal);
+  border: 1px solid rgba(192, 75, 75, 0.28);
+  border-radius: 8px;
+}
+/* 底部精致古典落款/邮戳装饰 */
+.author-inbox-view .author-notice .author-postmark {
+  position: absolute;
+  right: 14px;
+  bottom: 8px;
+  z-index: 1;
+  padding: 3px 9px;
+  border: 1.5px solid rgba(192, 75, 75, 0.55);
+  border-radius: 4px;
+  color: rgba(192, 75, 75, 0.72);
+  font-family: "STKaiti", "KaiTi", "楷体", serif;
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  transform: rotate(-3deg);
+  pointer-events: none;
+}
+.author-inbox-view .author-notice-title { padding-right: 52px; }
+/* 刷新按钮须保持在标题层之上，避免标题容器覆盖指针事件（红线：刷新功能正常） */
+.author-inbox-view .author-notice-refresh { z-index: 3; }
+.author-inbox-view .author-notice strong {
+  color: var(--letter-ink);
+  font-family: "STKaiti", "KaiTi", "楷体", "STSong", "SimSun", serif;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+}
+.author-inbox-view .author-notice p {
+  color: var(--letter-ink-soft);
+  font-family: "STSong", "SimSun", "宋体", serif;
+  font-size: 12px;
+  line-height: 1.8;
+  letter-spacing: 0.015em;
+}
+.author-inbox-view .author-notice-help {
+  border-top: 1px dashed var(--letter-line-soft);
+  color: var(--letter-accent);
+  font-size: 11px;
+}
+.author-inbox-view .author-notice-refresh {
+  color: var(--letter-accent);
+  font-size: 10px;
+}
+
+/* ── 回复区：独立宣纸信笺 ─────────────────────────────────────── */
+.author-inbox-view .author-chat-status {
+  color: var(--letter-ink-soft);
+  font-size: 10px;
+}
+.author-inbox-view .author-chat-status i { background: var(--letter-accent); }
+.author-inbox-view .author-chat-status i.is-refreshing { background: var(--letter-seal); }
+.author-inbox-view .author-chat-status button { color: var(--letter-accent); }
+.author-inbox-view .author-message {
+  max-width: 94%;
+}
+.author-inbox-view .author-message .message-body {
+  position: relative;
+  background:
+    linear-gradient(115deg, rgba(255, 255, 255, 0.5), transparent 46%),
+    repeating-linear-gradient(0deg, rgba(178, 144, 108, 0.05) 0 1px, transparent 1px 28px),
+    linear-gradient(180deg, var(--letter-paper), #F5EFE2);
+  border: 1px solid var(--letter-line);
+  border-radius: 6px 12px 12px 12px;
+  padding: 12px 14px 10px;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.5),
+    0 8px 18px -14px rgba(120, 90, 60, 0.4);
+  color: var(--letter-ink);
+}
+/* 信笺折痕装饰 */
+.author-inbox-view .author-message .message-body::after {
+  content: "";
+  position: absolute;
+  right: 10px;
+  bottom: 6px;
+  width: 26px;
+  height: 26px;
+  border-bottom: 1.5px solid rgba(178, 144, 108, 0.4);
+  border-right: 1.5px solid rgba(178, 144, 108, 0.4);
+  border-radius: 0 0 6px 0;
+  opacity: 0.6;
+  pointer-events: none;
+}
+.author-inbox-view .author-message .message-role {
+  color: var(--letter-accent);
+  font-family: "STKaiti", "KaiTi", "楷体", serif;
+  font-size: 11px;
+}
+.author-inbox-view .author-message .message-body p {
+  color: var(--letter-ink);
+  font-family: "STSong", "SimSun", "宋体", serif;
+  font-size: 13px;
+  line-height: 1.85;
+}
+.author-inbox-view .author-message time {
+  color: var(--letter-ink-soft);
+  font-family: "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+  font-size: 10px;
+  opacity: 0.85;
+}
+
+/* ── 留言输入区：淡米黄信纸 + 保留紫色发送按钮 ────────────────── */
+.author-inbox-view .author-form {
+  background:
+    repeating-linear-gradient(0deg, rgba(178, 144, 108, 0.04) 0 1px, transparent 1px 28px),
+    linear-gradient(180deg, rgba(250, 247, 242, 0.9), rgba(247, 241, 230, 0.96));
+  border-top: 1px solid var(--letter-line);
+  box-shadow: 0 -10px 24px -20px rgba(120, 90, 60, 0.5);
+  backdrop-filter: blur(8px);
+}
+.author-inbox-view .author-form .chat-controls input {
+  background:
+    linear-gradient(115deg, rgba(255, 255, 255, 0.5), transparent 60%),
+    linear-gradient(180deg, #FCF8F1, #FAF3E6);
+  border: 1px solid var(--letter-line);
+  border-radius: 999px;
+  color: var(--letter-ink);
+  font-family: "STSong", "SimSun", "宋体", serif;
+  font-size: 13px;
+  box-shadow: inset 0 1px 3px rgba(178, 144, 108, 0.14);
+}
+.author-inbox-view .author-form .chat-controls input::placeholder {
+  color: rgba(122, 106, 90, 0.75);
+  font-family: "STKaiti", "KaiTi", "楷体", serif;
+  letter-spacing: 0.03em;
+}
+.author-inbox-view .author-form .chat-controls input:focus {
+  border-color: rgba(176, 138, 94, 0.55);
+  box-shadow: 0 0 0 3px rgba(176, 138, 94, 0.16);
+}
+/* 发送按钮：保留原紫色渐变，仅加轻量中国风点缀 */
+.author-inbox-view .author-form .primary-btn {
+  border: 0;
+  border-radius: 999px;
+  padding: 11px 18px;
+  background: linear-gradient(135deg, #a77db0, #c08f9e);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 700;
+  box-shadow: 0 10px 20px -12px rgba(170, 118, 150, 0.9);
+}
+.author-inbox-view .author-input-hint {
+  color: var(--letter-ink-soft);
+  font-size: 9px;
+  letter-spacing: 0.02em;
+  opacity: 0.9;
+}
+
+/* ── 空状态/装饰性图标轻量统一 ────────────────────────────────── */
+.author-inbox-view .author-empty {
+  color: var(--letter-ink-soft);
+  font-family: "STSong", "SimSun", "宋体", serif;
+}
+.author-inbox-view .author-empty strong { color: var(--letter-ink); font-family: "STKaiti", "KaiTi", "楷体", serif; }
+.author-inbox-view .author-empty-icon {
+  background: rgba(251, 246, 234, 0.92);
+  color: var(--letter-accent);
+  border: 1px solid var(--letter-line);
+}
+
+/* 页面内装饰小W（第四步）与国风水墨梅花重叠，隐藏以保纯净（纯装饰层，不动功能） */
+.author-inbox-view .page-buddy--author { display: none; }
+
+@media (max-width: 420px) {
+  .author-inbox-view .author-notice { padding: 15px 13px 14px 42px; }
+  .author-inbox-view .author-notice .letter-plum { width: 86px; height: 86px; left: -18px; top: -14px; }
+  .author-inbox-view .author-notice .letter-petals { width: 84px; height: 84px; right: -12px; bottom: -10px; }
+  .author-inbox-view .author-notice .author-postmark { right: 10px; bottom: 6px; font-size: 9px; }
+  .author-inbox-view .author-message { max-width: 96%; }
+}
+
