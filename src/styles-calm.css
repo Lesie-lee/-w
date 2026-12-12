@@ -1269,3 +1269,29 @@ input:focus { box-shadow: 0 0 0 3px rgba(160, 185, 158, 0.24), var(--shadow-inne
 }
 .mood-support-dismiss:active { transform: scale(0.97); }
 
+/* ── ② 紧急安全守护卡（Companion 页，对话区顶部常驻） ── */
+.safety-care-card {
+  margin: 0 2px 14px;
+}
+.safety-care-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 4px 0 10px;
+}
+.safety-care-breathe {
+  flex: 1 1 auto;
+  min-height: 42px;
+  border: 0;
+  border-radius: 999px;
+  padding: 10px 16px;
+  background: linear-gradient(135deg, #a58ad4, #c49bd4);
+  color: #fff;
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 8px 18px -10px rgba(124, 92, 255, 0.55);
+  transition: transform 220ms var(--ease-calm), box-shadow 220ms var(--ease-calm);
+}
+.safety-care-breathe:active { transform: scale(0.97); }
+

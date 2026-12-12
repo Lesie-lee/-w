@@ -313,6 +313,8 @@ export function CompanionView({ initialText, onInitialTextConsumed, voiceActive,
       </div>
 
       <section className="chat chat-immersive" aria-label="对话记录">
+        {/* 紧急安全守护卡：命中高危词后常驻对话区顶部，不阻断发送 */}
+        <SafetyCareCard open={safetyCardOpen} onClose={() => setSafetyCardOpen(false)} />
         <ul className="message-list">
           {messages.map((message) => {
             const parsed = message.role === 'assistant'
@@ -432,7 +434,6 @@ export function CompanionView({ initialText, onInitialTextConsumed, voiceActive,
             )
           })}
         </ul>
-        <SafetyCareCard open={safetyCardOpen} onClose={() => setSafetyCardOpen(false)} />
         {restHintOpen && (
           <div className="rest-hint" role="note">
             <span>已经聊了好一会儿啦。若不是紧急的事，今晚先让自己好好睡一觉，明天我还在。</span>
