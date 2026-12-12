@@ -5,6 +5,7 @@ import { blockLabels, representativeSticker } from '../lib/moodBlocks'
 import { isStickerKey, type StickerKey } from '../lib/stickers'
 import { XiaoWAvatar, type XiaoWMood } from './XiaoWAvatar'
 import { HistoryLockPanel } from './HistoryLockPanel'
+import { MoodReceipt } from './MoodReceipt'
 import { isHistoryLockEnabled, weeklyDigest } from '../lib/wellness'
 
 interface HistoryViewProps {
@@ -89,6 +90,7 @@ export function HistoryView({ entries, onNavigate, notice, onNoticeConsumed }: H
   // 隐私锁：开启后每次进入本页都需验证（本地 4 位数字密码）
   const [locked, setLocked] = useState<boolean>(() => isHistoryLockEnabled())
   const [lockPanelOpen, setLockPanelOpen] = useState(false)
+  const [receiptOpen, setReceiptOpen] = useState(false)
   const lockEnabled = isHistoryLockEnabled()
   const digest = useMemo(() => weeklyDigest(entries), [entries])
 
@@ -230,6 +232,12 @@ export function HistoryView({ entries, onNavigate, notice, onNoticeConsumed }: H
                 <button type="button" className="history-week-cta" onClick={() => onNavigate('mood')}>写一句今天的心情</button>
               </p>
             )}
+            <div className="history-week-foot">
+              <button type="button" className="history-receipt-btn" onClick={() => setReceiptOpen(true)}>
+                <span className="history-receipt-icon" aria-hidden="true">🧾</span>
+                打印治愈小票
+              </button>
+            </div>
           </section>
 
           <section className="history-stats" aria-label="心情概览">
@@ -367,6 +375,10 @@ export function HistoryView({ entries, onNavigate, notice, onNoticeConsumed }: H
             </svg>
           </button>
         </>
+      )}
+
+      {receiptOpen && !locked && (
+        <MoodReceipt digest={digest} onClose={() => setReceiptOpen(false)} />
       )}
 
       {detailEntry && detailView && (

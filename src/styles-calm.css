@@ -1711,3 +1711,199 @@ input:focus { box-shadow: 0 0 0 3px rgba(160, 185, 158, 0.24), var(--shadow-inne
 }
 .worry-done-actions { display: flex; gap: 10px; justify-content: center; }
 
+/* ── ⑤ 情绪便利店：周报卡打印按钮 ── */
+.history-week-foot { display: flex; justify-content: flex-end; margin-top: 12px; }
+.history-receipt-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  border: 1px solid rgba(196, 174, 216, 0.45);
+  border-radius: 999px;
+  padding: 8px 15px;
+  background: rgba(255, 255, 255, 0.8);
+  color: #7a5f9c;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 200ms var(--ease-calm), background-color 200ms var(--ease-calm);
+}
+.history-receipt-btn:hover { background: #fff; }
+.history-receipt-btn:active { transform: scale(0.97); }
+.history-receipt-icon { font-size: 15px; line-height: 1; }
+
+/* ── ⑤ 情绪便利店：小票弹窗（层级高于悬浮伙伴 70，低于呼吸浮层 400） ── */
+.receipt-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 300;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(46, 38, 58, 0.5);
+  backdrop-filter: blur(4px);
+  overflow-y: auto;
+  animation: receipt-fade 240ms ease-out both;
+}
+@keyframes receipt-fade { from { opacity: 0; } to { opacity: 1; } }
+.receipt-dialog {
+  position: relative;
+  width: min(360px, 100%);
+  max-height: calc(100dvh - 40px);
+  overflow-y: auto;
+  padding: 50px 18px 20px;
+  text-align: center;
+  scrollbar-width: none;
+}
+.receipt-dialog::-webkit-scrollbar { display: none; }
+.receipt-close {
+  position: fixed;
+  top: max(16px, env(safe-area-inset-top));
+  right: 16px;
+  width: 40px; height: 40px;
+  display: grid; place-items: center;
+  border: 0; border-radius: 50%;
+  background: rgba(255, 255, 255, 0.9);
+  color: #6d5b82; font-size: 24px; line-height: 1;
+  cursor: pointer;
+  z-index: 2;
+  box-shadow: 0 6px 18px -8px rgba(0, 0, 0, 0.3);
+}
+.receipt-tip { margin: 0 0 16px; font-size: 13px; color: #fff2e2; text-shadow: 0 1px 3px rgba(0, 0, 0, 0.25); }
+
+/* 打印机出口 + 吐纸 */
+.receipt-printer {
+  position: relative;
+  width: 300px;
+  max-width: 100%;
+  height: 26px;
+  margin: 0 auto -4px;
+  border-radius: 14px 14px 6px 6px;
+  background: linear-gradient(180deg, #8d7a6b, #725f52);
+  box-shadow: 0 10px 24px -12px rgba(0, 0, 0, 0.5), inset 0 2px 4px rgba(255, 255, 255, 0.15);
+}
+.receipt-printer-slot {
+  position: absolute;
+  left: 12%; right: 12%; bottom: 5px;
+  height: 6px;
+  border-radius: 6px;
+  background: rgba(30, 24, 20, 0.6);
+}
+.receipt-paper {
+  position: relative;
+  width: 300px;
+  max-width: 100%;
+  margin: 0 auto;
+  color: #5b4b3a;
+  filter: drop-shadow(0 18px 22px rgba(0, 0, 0, 0.28));
+  transform-origin: top center;
+  animation: receipt-print 1100ms var(--ease-calm) both;
+}
+@keyframes receipt-print {
+  0% { transform: translateY(-46px) scaleY(0.02); opacity: 0; }
+  35% { opacity: 1; }
+  100% { transform: translateY(0) scaleY(1); opacity: 1; }
+}
+.receipt-teeth {
+  position: absolute;
+  left: 0; right: 0;
+  height: 10px;
+  background: linear-gradient(135deg, transparent 50%, #FCF7EC 50%);
+  background-size: 14px 14px;
+}
+.receipt-teeth--top {
+  top: 0;
+  background-image: linear-gradient(45deg, #FCF7EC 25%, transparent 25%),
+    linear-gradient(-45deg, #FCF7EC 25%, transparent 25%);
+  background-size: 14px 14px;
+  background-position: 0 0;
+  transform: translateY(-9px) scaleY(-1);
+}
+.receipt-teeth--bottom {
+  bottom: -9px;
+  background-image: linear-gradient(45deg, #FCF7EC 25%, transparent 25%),
+    linear-gradient(-45deg, #FCF7EC 25%, transparent 25%);
+  background-size: 14px 14px;
+  background-position: 0 0;
+}
+.receipt-paper-inner {
+  position: relative;
+  margin: 1px 0;
+  padding: 26px 24px 22px;
+  /* 纹理在上、暖色渐变底色在下，合并为单一 background-image 防止底色被覆盖 */
+  background-image: repeating-linear-gradient(0deg, rgba(180, 160, 130, 0.06) 0 1px, transparent 1px 6px),
+    linear-gradient(180deg, #FEFBF3, #F6EEDC);
+}
+.receipt-shop { font-size: 21px; font-weight: 800; letter-spacing: 1px; color: #5B4B3A; }
+.receipt-sub { margin-top: 3px; font-size: 8px; letter-spacing: 0.5px; color: #9A8B78; font-family: ui-monospace, monospace; }
+.receipt-rule { margin: 12px 0; border-top: 1px dashed #C9B9A0; }
+.receipt-meta {
+  display: flex; justify-content: space-between;
+  font-size: 9px; color: #8A7A66; font-family: ui-monospace, monospace;
+}
+.receipt-row {
+  display: flex; justify-content: space-between; align-items: baseline;
+  margin-top: 12px; text-align: left;
+}
+.receipt-row span { font-size: 12px; color: #8A7A66; }
+.receipt-row strong { font-size: 15px; color: #5B4B3A; }
+.receipt-row strong.is-accent { color: #B4674F; }
+.receipt-note-label { text-align: left; font-size: 11px; color: #8A7A66; }
+.receipt-note {
+  margin: 6px 0 0; text-align: left;
+  font-size: 14px; line-height: 1.7; color: #5B4B3A;
+}
+.receipt-stamp {
+  position: absolute;
+  right: 18px; bottom: 66px;
+  width: 74px; height: 74px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  border: 2.5px solid rgba(190, 92, 76, 0.72);
+  border-radius: 50%;
+  color: rgba(190, 92, 76, 0.86);
+  transform: rotate(-14deg);
+  pointer-events: none;
+}
+.receipt-stamp::before {
+  content: ''; position: absolute; inset: 4px;
+  border: 1.5px solid rgba(190, 92, 76, 0.55); border-radius: 50%;
+}
+.receipt-stamp span:first-child { font-size: 14px; font-weight: 800; }
+.receipt-stamp span:last-child { font-size: 9px; font-weight: 700; margin-top: 2px; }
+.receipt-footer { margin-top: 4px; font-size: 11px; color: #9A8B78; }
+.receipt-footer-en { margin-top: 3px; font-size: 8px; color: #B3A38E; font-family: ui-monospace, monospace; }
+
+.receipt-actions { display: flex; gap: 10px; justify-content: center; margin-top: 22px; }
+.receipt-save, .receipt-cancel {
+  border: 0; border-radius: 999px;
+  padding: 11px 22px; font-size: 13px; font-weight: 700; cursor: pointer;
+  transition: transform 200ms var(--ease-calm), opacity 200ms var(--ease-calm);
+}
+.receipt-save {
+  color: #fff;
+  background: linear-gradient(135deg, #b4674f, #cf8a6a);
+  box-shadow: 0 10px 20px -10px rgba(180, 103, 79, 0.7);
+}
+.receipt-cancel { color: #fff2e2; background: rgba(255, 255, 255, 0.16); }
+.receipt-save:active, .receipt-cancel:active { transform: scale(0.97); }
+.receipt-canvas-host { position: fixed; left: -99999px; top: 0; width: 1px; height: 1px; pointer-events: none; }
+
+@media (max-width: 420px) {
+  .receipt-dialog { padding: 48px 12px 16px; }
+  .receipt-paper-inner { padding: 22px 18px 20px; }
+  .receipt-stamp { width: 64px; height: 64px; right: 12px; bottom: 62px; }
+}
+
+/* ── 无障碍：减少动效时禁用粒子/吐纸动画，保留静态可读结果 ── */
+@media (prefers-reduced-motion: reduce) {
+  .worry-char,
+  .worry-particle,
+  .worry-done-buddy,
+  .worry-comfort,
+  .worry-done-spark { animation: none !important; }
+  .worry-char,
+  .worry-particle { opacity: 0 !important; }
+  .receipt-paper,
+  .receipt-backdrop { animation: none !important; }
+}
+
