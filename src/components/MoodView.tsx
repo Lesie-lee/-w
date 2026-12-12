@@ -6,6 +6,8 @@ import type { StickerKey } from '../lib/stickers'
 import { blockLabels, normalizeBlocks } from '../lib/moodBlocks'
 import { MoodSticker } from './MoodSticker'
 import { XiaoWAvatar } from './XiaoWAvatar'
+import { MoodSupportCard } from './MoodSupportCard'
+import { isNegativeMood, openBreathing, supportLine as supportLineText } from '../lib/wellness'
 
 interface MoodViewProps {
   entries: MoodEntry[]
@@ -111,6 +113,8 @@ export function MoodView({ entries, onSave, onNavigate }: MoodViewProps) {
   const [content, setContent] = useState('')
   const [sticker, setSticker] = useState<StickerKey | null>(null)
   const [feedback, setFeedback] = useState<SaveResult | null>(null)
+  const [supportOpen, setSupportOpen] = useState(false)
+  const [supportLine, setSupportLine] = useState('')
   const today = todayKey()
   const weekday = WEEKDAYS[new Date().getDay()]
   const todayEntries = entries
@@ -142,6 +146,14 @@ export function MoodView({ entries, onSave, onNavigate }: MoodViewProps) {
     setFeedback(null)
     setContent('')
     setSticker(null)
+    // 偏负向情绪：完成记录后在本页平滑弹出情绪疏导卡片（不跳转）。
+    // 正向情绪保持原有反馈：直接进入历史页。
+    if (isNegativeMood(sticker ?? undefined)) {
+      setSupportLine(supportLineText(sticker ?? undefined))
+      setSupportOpen(true)
+      return
+    }
+    setSupportOpen(false)
     onNavigate('history')
   }
 
@@ -231,6 +243,17 @@ export function MoodView({ entries, onSave, onNavigate }: MoodViewProps) {
         <p className={feedback.ok ? 'feedback ok' : 'feedback error'} role="status">
           {feedback.message}
         </p>
+      )}
+
+      {supportOpen && (
+        <MoodSupportCard
+          line={supportLine}
+          onBreathe={() => {
+            setSupportOpen(false)
+            openBreathing()
+          }}
+          onDismiss={() => setSupportOpen(false)}
+        />
       )}
 
       <section className="home-card recent-card" aria-labelledby="recent-title">

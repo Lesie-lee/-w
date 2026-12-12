@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import './BreathingLanding.css'
+import { BREATH_OPEN_EVENT } from '../lib/wellness'
 
 type PhaseKey = 'inhale' | 'hold' | 'exhale'
 
@@ -29,6 +30,13 @@ export function BreathingLanding() {
     const onHashChange = () => setOnHome(isHomeRoute())
     window.addEventListener('hashchange', onHashChange)
     return () => window.removeEventListener('hashchange', onHashChange)
+  }, [])
+
+  // 全局触发：负向情绪疏导卡 / 安全守护卡的「呼吸安抚」按钮可在任意页面打开浮层。
+  useEffect(() => {
+    const onOpen = () => setOpen(true)
+    window.addEventListener(BREATH_OPEN_EVENT, onOpen)
+    return () => window.removeEventListener(BREATH_OPEN_EVENT, onOpen)
   }, [])
 
   useEffect(() => {
@@ -72,11 +80,11 @@ export function BreathingLanding() {
     return () => window.removeEventListener('keydown', onKey)
   }, [open])
 
-  if (!onHome) return null
-
   const close = () => setOpen(false)
 
   if (!open) {
+    // 入口按钮仅首页显示；非首页由全局事件触发浮层（不渲染入口）。
+    if (!onHome) return null
     return (
       <button type="button" className="landing-entry" onClick={() => setOpen(true)}>
         <span className="landing-entry-orb" aria-hidden="true" />

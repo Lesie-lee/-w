@@ -1198,3 +1198,74 @@ input:focus { box-shadow: 0 0 0 3px rgba(160, 185, 158, 0.24), var(--shadow-inne
   }
 }
 
+/* ==========================================================================
+   产品体验闭环（纯前端，零后端/API/数据库改动）
+   --------------------------------------------------------------------------
+   ① 负面情绪智能路由（今日心情页 → 小W情绪疏导卡片）
+   ② AI 陪伴高危词安全熔断（对话区顶部常驻紧急安全守护卡）
+   ③ 历史页：近 7 天情绪小结 + 隐私锁（4 位数字密码）
+   全部使用现有治愈系暖色调 / 圆角卡片 / 字体规范，作用域隔离。
+   ========================================================================== */
+
+/* ── ① 小W 情绪疏导卡片（Mood 页，内联弹层不遮挡底部导航） ── */
+.mood-support-card {
+  margin: 14px 2px 4px;
+  padding: 16px 18px;
+  border-radius: 20px;
+  border: 1px solid rgba(196, 174, 216, 0.32);
+  background: linear-gradient(135deg, rgba(255, 251, 246, 0.98), rgba(247, 238, 250, 0.96));
+  box-shadow: 0 12px 28px -18px rgba(96, 74, 130, 0.55);
+  color: #51495c;
+  animation: support-card-in 360ms var(--ease-calm) both;
+}
+@keyframes support-card-in {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.mood-support-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.mood-support-heart { color: #e08fb3; font-size: 16px; }
+.mood-support-lead {
+  margin: 0 0 14px;
+  font-size: 13px;
+  line-height: 1.75;
+  color: #5a4a6a;
+}
+.mood-support-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.mood-support-primary {
+  flex: 1 1 auto;
+  min-height: 44px;
+  border: 0;
+  border-radius: 999px;
+  padding: 11px 18px;
+  background: linear-gradient(135deg, #9b7fd4, #b08fd8);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 8px 18px -10px rgba(124, 92, 255, 0.6);
+  transition: transform 220ms var(--ease-calm), box-shadow 220ms var(--ease-calm);
+}
+.mood-support-primary:active { transform: scale(0.97); }
+.mood-support-dismiss {
+  flex: 0 0 auto;
+  min-height: 44px;
+  border: 1px solid rgba(196, 174, 216, 0.35);
+  border-radius: 999px;
+  padding: 10px 16px;
+  background: rgba(255, 255, 255, 0.7);
+  color: #8a7e96;
+  font-size: 13px;
+  cursor: pointer;
+  transition: transform 220ms var(--ease-calm);
+}
+.mood-support-dismiss:active { transform: scale(0.97); }
+
