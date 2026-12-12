@@ -7,6 +7,7 @@ import { blockLabels, normalizeBlocks } from '../lib/moodBlocks'
 import { MoodSticker } from './MoodSticker'
 import { XiaoWAvatar } from './XiaoWAvatar'
 import { MoodSupportCard } from './MoodSupportCard'
+import { WorryShredder } from './WorryShredder'
 import { isNegativeMood, openBreathing, supportLine as supportLineText } from '../lib/wellness'
 
 interface MoodViewProps {
@@ -255,6 +256,8 @@ export function MoodView({ entries, onSave, onNavigate }: MoodViewProps) {
           onDismiss={() => setSupportOpen(false)}
         />
       )}
+
+      <WorryShredder />
 
       <section className="home-card recent-card" aria-labelledby="recent-title">
         <div className="home-card-head home-card-head--row">
