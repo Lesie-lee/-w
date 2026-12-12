@@ -4,6 +4,8 @@ import { formatTime, groupByDate, localDateKey, todayKey } from '../lib/date'
 import { blockLabels, representativeSticker } from '../lib/moodBlocks'
 import { isStickerKey, type StickerKey } from '../lib/stickers'
 import { XiaoWAvatar, type XiaoWMood } from './XiaoWAvatar'
+import { HistoryLockPanel } from './HistoryLockPanel'
+import { isHistoryLockEnabled, weeklyDigest } from '../lib/wellness'
 
 interface HistoryViewProps {
   entries: MoodEntry[]
@@ -84,6 +86,11 @@ export function HistoryView({ entries, onNavigate, notice, onNoticeConsumed }: H
   const [viewMonth, setViewMonth] = useState(now.getMonth())
   const [focusDate, setFocusDate] = useState<string | null>(null)
   const [detailEntry, setDetailEntry] = useState<MoodEntry | null>(null)
+  // 隐私锁：开启后每次进入本页都需验证（本地 4 位数字密码）
+  const [locked, setLocked] = useState<boolean>(() => isHistoryLockEnabled())
+  const [lockPanelOpen, setLockPanelOpen] = useState(false)
+  const lockEnabled = isHistoryLockEnabled()
+  const digest = useMemo(() => weeklyDigest(entries), [entries])
 
   const stats = useMemo(() => {
     const marked = entries.filter((entry) => isStickerKey(entry.sticker))
@@ -152,6 +159,15 @@ export function HistoryView({ entries, onNavigate, notice, onNoticeConsumed }: H
     setFocusDate(localDateKey(date))
   }
 
+  const handleUnlocked = () => {
+    setLocked(false)
+    setLockPanelOpen(false)
+  }
+
+  const handlePinCleared = () => {
+    setLockPanelOpen(false)
+  }
+
   return (
     <div className="view history-view">
       <header className="history-hero">
@@ -164,144 +180,194 @@ export function HistoryView({ entries, onNavigate, notice, onNoticeConsumed }: H
           <XiaoWAvatar mood="happy" size={112} />
           <span className="history-hero-heart">♥</span>
         </div>
+        <button
+          type="button"
+          className={`history-lock-toggle${lockEnabled ? ' is-on' : ''}`}
+          aria-label={lockEnabled ? '管理隐私锁' : '开启隐私锁'}
+          aria-pressed={lockEnabled}
+          title={lockEnabled ? '隐私锁已开启' : '点击开启隐私锁'}
+          onClick={() => setLockPanelOpen(true)}
+        >
+          <span className="history-lock-toggle-icon" aria-hidden="true">🔒</span>
+          <span className="history-lock-toggle-label">{lockEnabled ? '已上锁' : '隐私锁'}</span>
+        </button>
       </header>
 
       {notice && <p className="history-notice" role="status">{notice}</p>}
 
-      <section className="history-stats" aria-label="心情概览">
-        <div className="history-stat">
-          <span className="history-stat-icon history-stat-icon--days" aria-hidden="true">▦</span>
-          <strong>{stats.days}</strong>
-          <small>记录天数</small>
-        </div>
-        <div className="history-stat">
-          <span className="history-stat-icon history-stat-icon--rate" aria-hidden="true">☺</span>
-          <strong>{stats.rate}</strong>
-          <small>积极情绪</small>
-        </div>
-        <div className="history-stat">
-          <span className="history-stat-icon history-stat-icon--score" aria-hidden="true">★</span>
-          <strong>{stats.score}</strong>
-          <small>心情评分</small>
-        </div>
-        <div className="history-stat">
-          <span className="history-stat-icon history-stat-icon--streak" aria-hidden="true">♥</span>
-          <strong>{stats.streak}</strong>
-          <small>连续好心情</small>
-        </div>
-      </section>
+      {/* 隐私锁：已开启且未解锁 → 拦截全部内容，仅保留头部与解锁面板 */}
+      {locked ? (
+        <HistoryLockPanel hasPin onUnlocked={handleUnlocked} onPinCleared={handlePinCleared} />
+      ) : lockPanelOpen ? (
+        <HistoryLockPanel
+          hasPin={lockEnabled}
+          onUnlocked={handleUnlocked}
+          onPinCleared={handlePinCleared}
+          onClose={() => setLockPanelOpen(false)}
+        />
+      ) : null}
 
-      <section className="history-calendar" aria-label="心情月历">
-        <div className="history-calendar-head">
-          <button type="button" className="history-month-btn" aria-label="上个月" onClick={() => shiftMonth(-1)}>‹</button>
-          <strong>{viewYear}年{viewMonth + 1}月</strong>
-          <button type="button" className="history-month-btn" aria-label="下个月" onClick={() => shiftMonth(1)}>›</button>
-        </div>
-        <div className="history-calendar-grid" role="grid">
-          {WEEKDAYS.map((day) => (
-            <span key={day} className="history-weekday" role="columnheader">{day}</span>
-          ))}
-          {cells.map((day, index) => {
-            if (day === null) return <span key={`blank-${index}`} className="history-cell is-blank" />
-            const key = `${viewYear}-${String(viewMonth + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`
-            const dayEntries = byDate.get(key) ?? []
-            const view = dayEntries.length > 0 ? viewFor(dayEntries[dayEntries.length - 1]) : null
-            const className = [
-              'history-cell',
-              key === todayKey() ? 'is-today' : '',
-              focusDate === key ? 'is-focused' : '',
-            ].filter(Boolean).join(' ')
-            return (
-              <button
-                key={key}
-                type="button"
-                role="gridcell"
-                className={className}
-                aria-label={`${viewMonth + 1}月${day}日${dayEntries.length ? `，${dayEntries.length}条记录` : ''}`}
-                aria-pressed={focusDate === key}
-                onClick={() => setFocusDate((prev) => (prev === key ? null : key))}
-              >
-                <span className="history-cell-day">{day}</span>
-                {view && <span className="history-cell-dot" style={{ background: view.dot }} />}
+      {!locked && (
+        <>
+          {/* 近 7 天情绪小结：自动读取本地记录，无需后端 */}
+          <section className="history-week-card" aria-label="近 7 天情绪小结">
+            <div className="history-week-head">
+              <span className="history-week-title">近 7 天情绪小结</span>
+              <span className="history-week-badge">{digest.hasAny ? `${digest.days} 天有记录` : '本周尚无记录'}</span>
+            </div>
+            {digest.hasAny ? (
+              <>
+                <div className="history-week-stats">
+                  <span className="history-week-stat"><strong>{digest.days}</strong><small>记录天数</small></span>
+                  <span className="history-week-stat"><strong>{digest.total}</strong><small>条心情</small></span>
+                  <span className="history-week-stat"><strong>{digest.topLabel ?? '—'}</strong><small>最多出现</small></span>
+                </div>
+                <p className="history-week-cheer">小W 想对你说：{digest.cheer}</p>
+              </>
+            ) : (
+              <p className="history-week-empty">
+                这周还没有记录。写下一句当下的感受，小W 就能陪你看见情绪的变化。
+                <button type="button" className="history-week-cta" onClick={() => onNavigate('mood')}>写一句今天的心情</button>
+              </p>
+            )}
+          </section>
+
+          <section className="history-stats" aria-label="心情概览">
+            <div className="history-stat">
+              <span className="history-stat-icon history-stat-icon--days" aria-hidden="true">▦</span>
+              <strong>{stats.days}</strong>
+              <small>记录天数</small>
+            </div>
+            <div className="history-stat">
+              <span className="history-stat-icon history-stat-icon--rate" aria-hidden="true">☺</span>
+              <strong>{stats.rate}</strong>
+              <small>积极情绪</small>
+            </div>
+            <div className="history-stat">
+              <span className="history-stat-icon history-stat-icon--score" aria-hidden="true">★</span>
+              <strong>{stats.score}</strong>
+              <small>心情评分</small>
+            </div>
+            <div className="history-stat">
+              <span className="history-stat-icon history-stat-icon--streak" aria-hidden="true">♥</span>
+              <strong>{stats.streak}</strong>
+              <small>连续好心情</small>
+            </div>
+          </section>
+
+          <section className="history-calendar" aria-label="心情月历">
+            <div className="history-calendar-head">
+              <button type="button" className="history-month-btn" aria-label="上个月" onClick={() => shiftMonth(-1)}>‹</button>
+              <strong>{viewYear}年{viewMonth + 1}月</strong>
+              <button type="button" className="history-month-btn" aria-label="下个月" onClick={() => shiftMonth(1)}>›</button>
+            </div>
+            <div className="history-calendar-grid" role="grid">
+              {WEEKDAYS.map((day) => (
+                <span key={day} className="history-weekday" role="columnheader">{day}</span>
+              ))}
+              {cells.map((day, index) => {
+                if (day === null) return <span key={`blank-${index}`} className="history-cell is-blank" />
+                const key = `${viewYear}-${String(viewMonth + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`
+                const dayEntries = byDate.get(key) ?? []
+                const view = dayEntries.length > 0 ? viewFor(dayEntries[dayEntries.length - 1]) : null
+                const className = [
+                  'history-cell',
+                  key === todayKey() ? 'is-today' : '',
+                  focusDate === key ? 'is-focused' : '',
+                ].filter(Boolean).join(' ')
+                return (
+                  <button
+                    key={key}
+                    type="button"
+                    role="gridcell"
+                    className={className}
+                    aria-label={`${viewMonth + 1}月${day}日${dayEntries.length ? `，${dayEntries.length}条记录` : ''}`}
+                    aria-pressed={focusDate === key}
+                    onClick={() => setFocusDate((prev) => (prev === key ? null : key))}
+                  >
+                    <span className="history-cell-day">{day}</span>
+                    {view && <span className="history-cell-dot" style={{ background: view.dot }} />}
+                  </button>
+                )
+              })}
+            </div>
+            <div className="history-calendar-foot">
+              {focusDate && (
+                <button type="button" className="history-clear-focus" onClick={() => setFocusDate(null)}>查看全部记录</button>
+              )}
+              <button type="button" className="history-back-today" onClick={goToday}>回到今天</button>
+            </div>
+          </section>
+
+          {focusDate && <h2 className="history-focus-title">{groupLabel(focusDate)} 的记录</h2>}
+
+          {groups.length === 0 ? (
+            <div className="history-empty">
+              <XiaoWAvatar mood="empathy" size={96} />
+              <p>这里还空着，从今天开始写第一笔吧。</p>
+              <button type="button" className="history-empty-btn" onClick={() => onNavigate('mood')}>
+                去记录今天的心情
               </button>
-            )
-          })}
-        </div>
-        <div className="history-calendar-foot">
-          {focusDate && (
-            <button type="button" className="history-clear-focus" onClick={() => setFocusDate(null)}>查看全部记录</button>
+            </div>
+          ) : (
+            <div className="history-groups">
+              <p className="history-summary">共 {entries.length} 条记录</p>
+              {shownGroups.map((group) => (
+                <section key={group.date} className="history-day-group">
+                  <h2>
+                    {groupLabel(group.date)}
+                    {group.date === todayKey() && <span className="history-today-badge">今天</span>}
+                  </h2>
+                  <ul className="history-entry-list">
+                    {group.entries.map((entry) => {
+                      const view = viewFor(entry)
+                      const tags = blockLabels(entry.blocks ?? [])
+                      return (
+                        <li key={entry.id}>
+                          <button
+                            type="button"
+                            className="history-entry"
+                            aria-label={`查看 ${groupLabel(group.date)} ${view.label} 的完整记录`}
+                            onClick={() => setDetailEntry(entry)}
+                          >
+                            <span className="history-entry-avatar" style={{ background: view.color }} aria-hidden="true">
+                              <XiaoWAvatar mood={view.mood} size={44} />
+                            </span>
+                            <span className="history-entry-main">
+                              <span className="history-entry-title">
+                                {view.label} <span aria-hidden="true">{view.emoji}</span>
+                              </span>
+                              <span className="history-entry-summary">{entry.content}</span>
+                              <span className="history-entry-meta">
+                                <time dateTime={entry.createdAt}>{formatTime(entry.createdAt)}</time>
+                                {tags.slice(0, 2).map((tag) => (
+                                  <span key={tag} className="history-entry-tag">{tag}</span>
+                                ))}
+                              </span>
+                            </span>
+                            <span className="history-entry-arrow" aria-hidden="true">›</span>
+                          </button>
+                        </li>
+                      )
+                    })}
+                  </ul>
+                </section>
+              ))}
+            </div>
           )}
-          <button type="button" className="history-back-today" onClick={goToday}>回到今天</button>
-        </div>
-      </section>
 
-      {focusDate && <h2 className="history-focus-title">{groupLabel(focusDate)} 的记录</h2>}
-
-      {groups.length === 0 ? (
-        <div className="history-empty">
-          <XiaoWAvatar mood="empathy" size={96} />
-          <p>这里还空着，从今天开始写第一笔吧。</p>
-          <button type="button" className="history-empty-btn" onClick={() => onNavigate('mood')}>
-            去记录今天的心情
+          <button
+            type="button"
+            className="fab-add"
+            aria-label="记录今天的心情"
+            onClick={() => onNavigate('mood')}
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M5 12h14M12 5v14" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" />
+            </svg>
           </button>
-        </div>
-      ) : (
-        <div className="history-groups">
-          <p className="history-summary">共 {entries.length} 条记录</p>
-          {shownGroups.map((group) => (
-            <section key={group.date} className="history-day-group">
-              <h2>
-                {groupLabel(group.date)}
-                {group.date === todayKey() && <span className="history-today-badge">今天</span>}
-              </h2>
-              <ul className="history-entry-list">
-                {group.entries.map((entry) => {
-                  const view = viewFor(entry)
-                  const tags = blockLabels(entry.blocks ?? [])
-                  return (
-                    <li key={entry.id}>
-                      <button
-                        type="button"
-                        className="history-entry"
-                        aria-label={`查看 ${groupLabel(group.date)} ${view.label} 的完整记录`}
-                        onClick={() => setDetailEntry(entry)}
-                      >
-                        <span className="history-entry-avatar" style={{ background: view.color }} aria-hidden="true">
-                          <XiaoWAvatar mood={view.mood} size={44} />
-                        </span>
-                        <span className="history-entry-main">
-                          <span className="history-entry-title">
-                            {view.label} <span aria-hidden="true">{view.emoji}</span>
-                          </span>
-                          <span className="history-entry-summary">{entry.content}</span>
-                          <span className="history-entry-meta">
-                            <time dateTime={entry.createdAt}>{formatTime(entry.createdAt)}</time>
-                            {tags.slice(0, 2).map((tag) => (
-                              <span key={tag} className="history-entry-tag">{tag}</span>
-                            ))}
-                          </span>
-                        </span>
-                        <span className="history-entry-arrow" aria-hidden="true">›</span>
-                      </button>
-                    </li>
-                  )
-                })}
-              </ul>
-            </section>
-          ))}
-        </div>
+        </>
       )}
-
-      <button
-        type="button"
-        className="fab-add"
-        aria-label="记录今天的心情"
-        onClick={() => onNavigate('mood')}
-      >
-        <svg viewBox="0 0 24 24" aria-hidden="true">
-          <path d="M5 12h14M12 5v14" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" />
-        </svg>
-      </button>
 
       {detailEntry && detailView && (
         <div className="history-detail-backdrop" onClick={() => setDetailEntry(null)}>
