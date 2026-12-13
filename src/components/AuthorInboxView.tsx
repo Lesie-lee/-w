@@ -12,6 +12,24 @@ function localMessageId(): string {
   return `local-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`
 }
 
+// 本地草稿：仅缓存未寄出的输入内容，切换 Tab 后返回自动恢复；纯 localStorage，零后端改动。
+const DRAFT_KEY = 'xiaow.authorDraft.v1'
+function loadDraft(): string {
+  try {
+    return window.localStorage.getItem(DRAFT_KEY) ?? ''
+  } catch {
+    return ''
+  }
+}
+function persistDraft(value: string): void {
+  try {
+    if (value) window.localStorage.setItem(DRAFT_KEY, value)
+    else window.localStorage.removeItem(DRAFT_KEY)
+  } catch {
+    // 存储不可用时静默降级，不影响发送主流程。
+  }
+}
+
 function mergeMessages(current: AuthorInboxMessage[], incoming: AuthorInboxMessage[]): AuthorInboxMessage[] {
   const byId = new Map(current.map((message) => [message.id, message]))
   for (const message of incoming) byId.set(message.id, message)
@@ -24,7 +42,7 @@ function mergeMessages(current: AuthorInboxMessage[], incoming: AuthorInboxMessa
 export function AuthorInboxView() {
   const [sessionId] = useState(getAuthorSessionId)
   const [messages, setMessages] = useState<AuthorInboxMessage[]>([])
-  const [input, setInput] = useState('')
+  const [input, setInput] = useState(loadDraft)
   const [loading, setLoading] = useState(true)
   const [sending, setSending] = useState(false)
   const [refreshing, setRefreshing] = useState(false)
@@ -137,9 +155,11 @@ export function AuthorInboxView() {
         current.filter((message) => message.id !== temporary.id),
         [saved],
       ))
+      persistDraft('') // 成功寄出后清空草稿缓存
     } catch (reason) {
       setMessages((current) => current.filter((message) => message.id !== temporary.id))
       setInput(content)
+      persistDraft(content) // 发送失败保留草稿，避免长信丢失
       setError(reason instanceof Error ? reason.message : '发送失败，请稍后再试。')
     } finally {
       setSending(false)
@@ -254,7 +274,10 @@ export function AuthorInboxView() {
             ref={inputRef}
             id="author-input"
             value={input}
-            onChange={(event) => setInput(event.target.value)}
+            onChange={(event) => {
+              setInput(event.target.value)
+              persistDraft(event.target.value)
+            }}
             onFocus={() => setNoticeOpen(false)}
             placeholder="写给作者……"
             autoComplete="off"

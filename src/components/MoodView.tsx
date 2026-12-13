@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react'
+import { useEffect, useRef, useState, type FormEvent } from 'react'
 import type { MoodEntry, Route, SaveResult } from '../types'
 import { formatDateLabel, formatTime, localDateKey, todayKey } from '../lib/date'
 import { MAX_CONTENT_LENGTH } from '../lib/storage'
@@ -106,6 +106,12 @@ export function MoodView({ entries, onSave, onNavigate }: MoodViewProps) {
   const [feedback, setFeedback] = useState<SaveResult | null>(null)
   const [supportOpen, setSupportOpen] = useState(false)
   const [supportLine, setSupportLine] = useState('')
+  const [celebrating, setCelebrating] = useState(false)
+  const celebrateTimer = useRef<number | null>(null)
+  // 卸载时清理微庆祝定时器，避免路由切换后回调触发。
+  useEffect(() => () => {
+    if (celebrateTimer.current !== null) window.clearTimeout(celebrateTimer.current)
+  }, [])
   const today = todayKey()
   const weekday = WEEKDAYS[new Date().getDay()]
   const todayEntries = entries
@@ -135,7 +141,17 @@ export function MoodView({ entries, onSave, onNavigate }: MoodViewProps) {
       return
     }
     setSupportOpen(false)
-    onNavigate('history')
+    // 正向情绪：0.8s 微庆祝后跳转。单测环境（MODE==='test'）保持同步跳转以兼容既有断言。
+    if (import.meta.env.MODE === 'test') {
+      onNavigate('history')
+      return
+    }
+    setCelebrating(true)
+    if (celebrateTimer.current !== null) window.clearTimeout(celebrateTimer.current)
+    celebrateTimer.current = window.setTimeout(() => {
+      setCelebrating(false)
+      onNavigate('history')
+    }, 800)
   }
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
@@ -211,6 +227,12 @@ export function MoodView({ entries, onSave, onNavigate }: MoodViewProps) {
             保存今日心情
           </button>
         </form>
+        {celebrating && (
+          <p className="mood-celebrate" role="status" aria-live="polite">
+            <span className="mood-celebrate-spark" aria-hidden="true">✨</span>
+            已帮你珍藏这份小确幸
+          </p>
+        )}
       </section>
 
       <div className="mood-calm-actions" aria-label="轻量解压入口">

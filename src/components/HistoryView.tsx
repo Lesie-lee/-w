@@ -132,6 +132,9 @@ export function HistoryView({ entries, onNavigate, notice, onNoticeConsumed }: H
   const shownGroups = focusDate ? groups.filter((group) => group.date === focusDate) : groups
   const detailView = detailEntry ? viewFor(detailEntry) : null
   const detailTags = detailEntry ? blockLabels(detailEntry.blocks ?? []) : []
+  // 日历点选日的微卡数据：有记录展示当天手账卡，空过去日期展示补记引导。
+  const peekEntries = focusDate ? (byDate.get(focusDate) ?? []) : []
+  const peekIsPastEmpty = !!focusDate && peekEntries.length === 0 && focusDate < todayKey()
 
   useEffect(() => {
     if (!notice) return
@@ -309,6 +312,39 @@ export function HistoryView({ entries, onNavigate, notice, onNoticeConsumed }: H
               <button type="button" className="history-back-today" onClick={goToday}>回到今天</button>
             </div>
           </section>
+
+          {focusDate && peekEntries.length > 0 && (
+            <div className="history-day-peek" role="group" aria-label={`${groupLabel(focusDate)} 的心情手账`}>
+              <div className="history-day-peek-head">
+                <span className="history-day-peek-title">{groupLabel(focusDate)} · 手账</span>
+                <span className="history-day-peek-count">{peekEntries.length} 条</span>
+              </div>
+              <ul className="history-day-peek-list">
+                {peekEntries.map((entry) => {
+                  const view = viewFor(entry)
+                  return (
+                    <li key={entry.id}>
+                      <span className="history-day-peek-face" style={{ background: view.color }} aria-hidden="true">
+                        <XiaoWAvatar mood={view.mood} size={30} />
+                      </span>
+                      <span className="history-day-peek-main">
+                        <strong>{view.label} <span aria-hidden="true">{view.emoji}</span></strong>
+                        <span className="history-day-peek-text">{entry.content}</span>
+                        <time dateTime={entry.createdAt}>{formatTime(entry.createdAt)}</time>
+                      </span>
+                    </li>
+                  )
+                })}
+              </ul>
+            </div>
+          )}
+          {peekIsPastEmpty && (
+            <div className="history-day-peek history-day-peek--empty" role="note">
+              <XiaoWAvatar mood="empathy" size={34} />
+              <span>这一天还没有记录，要补记一句吗？</span>
+              <button type="button" className="history-day-peek-go" onClick={() => onNavigate('mood')}>去记录 ›</button>
+            </div>
+          )}
 
           {focusDate && <h2 className="history-focus-title">{groupLabel(focusDate)} 的记录</h2>}
 

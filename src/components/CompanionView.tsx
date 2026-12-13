@@ -46,18 +46,6 @@ const STICKER_LABEL: Record<string, string> = {
   sun: '开心', leaf: '平静', heart: '幸福', star: '有期待', moon: '有点低落', cloud: '有点焦虑',
 }
 
-/** 动态破冰胶囊：按最近心情的情绪极性匹配，降低倾诉冷启动门槛。 */
-const PROMPT_CHIPS_NEGATIVE = [
-  '只想吐槽，不想听大道理',
-  '帮我理清现在乱糟糟的思绪',
-  '给我一点温暖的鼓励吧',
-] as const
-const PROMPT_CHIPS_POSITIVE = [
-  '分享一件今天的小确幸',
-  '陪我随便聊聊放松一下',
-  '帮我制定一个今晚的小目标',
-] as const
-
 /** 取最近一条心情（跨天也可，按 createdAt 倒序）；无记录返回 null。 */
 function recentMoodEntry(entries: MoodEntry[]): MoodEntry | null {
   if (!entries.length) return null
@@ -400,11 +388,6 @@ export function CompanionView({ initialText, onInitialTextConsumed, voiceActive,
     hugTimer.current = window.setTimeout(() => setHugHintFor(null), 2600)
   }
 
-  // 破冰胶囊随最近情绪切换：负向给宣泄/梳理/安抚，非负向给分享/闲聊/小目标。
-  const promptChips = moodEntry && isNegativeMood(moodEntry.sticker, moodEntry.blocks)
-    ? PROMPT_CHIPS_NEGATIVE
-    : PROMPT_CHIPS_POSITIVE
-
   const notice = {
     checking: {
       title: '小W 正在靠近',
@@ -423,6 +406,9 @@ export function CompanionView({ initialText, onInitialTextConsumed, voiceActive,
       text: '服务稍微歇一会儿，陪伴还在。小W 不是心理医生，不能替代专业心理治疗。',
     },
   }[mode]
+
+  // 对话态判定：已出现用户发言即视为进入多轮聊天，收起中部模式破冰入口。
+  const hasUserMessage = messages.some((message) => message.role === 'user')
 
   if (voiceActive) {
     return <VoiceCallView onBack={() => onVoiceExit?.()} />
@@ -640,7 +626,8 @@ export function CompanionView({ initialText, onInitialTextConsumed, voiceActive,
       </section>
 
       <form className="chat-form chat-form--immersive" onSubmit={handleSend}>
-        <ChatModeSwitch value={chatMode} onChange={setChatMode} disabled={waiting} />
+        {/* 渐进收起：尚无用户发言时保留模式破冰入口，进入多轮后让位于聊天阅读空间 */}
+        {!hasUserMessage && <ChatModeSwitch value={chatMode} onChange={setChatMode} disabled={waiting} />}
         <div className="chat-tools">
           <button
             type="button"
@@ -682,22 +669,6 @@ export function CompanionView({ initialText, onInitialTextConsumed, voiceActive,
               </div>
             )}
           </div>
-        </div>
-        {/* AI-Native 破冰胶囊：按最近心情动态匹配，点击直接填入输入框 */}
-        <div className="ai-prompt-chips" role="group" aria-label="快速倾诉胶囊">
-          {promptChips.map((text) => (
-            <button
-              key={text}
-              type="button"
-              className="ai-prompt-chip"
-              onClick={() => {
-                setInput(text)
-                inputRef.current?.focus()
-              }}
-            >
-              {text}
-            </button>
-          ))}
         </div>
         <label htmlFor="chat-input" className="sr-only">写下想说的话</label>
         <div className="chat-controls">
