@@ -1,4 +1,5 @@
 import { XiaoWAvatar } from './XiaoWAvatar'
+import { useI18n } from '../lib/i18n'
 
 interface MoodSupportCardProps {
   /** 依据当前情绪给出的温柔引导文案 */
@@ -15,8 +16,9 @@ interface MoodSupportCardProps {
  * 不使用 position:fixed 与遮罩，避免遮挡底部导航与既有按钮。
  */
 export function MoodSupportCard({ line, onBreathe, onDismiss }: MoodSupportCardProps) {
+  const { t } = useI18n()
   return (
-    <section className="mood-support-card" role="dialog" aria-modal="false" aria-label="小W情绪疏导">
+    <section className="mood-support-card" role="dialog" aria-modal="false" aria-label={t('小W情绪疏导')}>
       <div className="mood-support-head" aria-hidden="true">
         <XiaoWAvatar mood="empathy" size={46} />
         <span className="mood-support-heart">♥</span>
@@ -24,10 +26,10 @@ export function MoodSupportCard({ line, onBreathe, onDismiss }: MoodSupportCardP
       <p className="mood-support-lead">{line}</p>
       <div className="mood-support-actions">
         <button type="button" className="mood-support-primary" onClick={onBreathe}>
-          立即呼吸放松
+          {t('立即呼吸放松')}
         </button>
         <button type="button" className="mood-support-dismiss" onClick={onDismiss}>
-          稍后再说
+          {t('稍后再说')}
         </button>
       </div>
     </section>

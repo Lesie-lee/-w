@@ -7,6 +7,7 @@ import {
   type AuthorInboxMessage,
 } from '../lib/authorInbox'
 import { XiaoWAvatar } from './XiaoWAvatar'
+import { useI18n } from '../lib/i18n'
 
 function localMessageId(): string {
   return `local-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`
@@ -40,6 +41,7 @@ function mergeMessages(current: AuthorInboxMessage[], incoming: AuthorInboxMessa
 }
 
 export function AuthorInboxView() {
+  const { t } = useI18n()
   const [sessionId] = useState(getAuthorSessionId)
   const [messages, setMessages] = useState<AuthorInboxMessage[]>([])
   const [input, setInput] = useState(loadDraft)
@@ -170,7 +172,7 @@ export function AuthorInboxView() {
 
   return (
     <div className="view author-inbox-view companion-chat">
-      <section className={`author-notice ${noticeOpen ? 'is-open' : 'is-collapsed'}`} aria-label="信箱说明">
+      <section className={`author-notice ${noticeOpen ? 'is-open' : 'is-collapsed'}`} aria-label={t('信箱说明')}>
         <svg className="letter-plum" viewBox="0 0 120 120" aria-hidden="true" focusable="false">
           <path d="M8 112 C22 96 30 78 34 58 C37 44 42 32 52 22" fill="none" stroke="#6B4A3A" strokeWidth="4" strokeLinecap="round" />
           <path d="M24 78 C34 74 42 72 50 74" fill="none" stroke="#6B4A3A" strokeWidth="2.6" strokeLinecap="round" />
@@ -198,7 +200,7 @@ export function AuthorInboxView() {
             <path d="M104 92 C110 88 116 92 116 100 C108 100 104 98 104 92 Z" />
           </g>
         </svg>
-        <span className="author-postmark" aria-hidden="true">小W 亲启</span>
+        <span className="author-postmark" aria-hidden="true">{t('小W 亲启')}</span>
         <span className="page-buddy page-buddy--author" aria-hidden="true">
           <XiaoWAvatar size={64} mood="idle" variant="inline" />
         </span>
@@ -208,15 +210,15 @@ export function AuthorInboxView() {
           onClick={() => void loadMessages(true)}
           disabled={refreshing}
         >
-          {refreshing ? '刷新中…' : '刷新'}
+          {t(refreshing ? '刷新中…' : '刷新')}
         </button>
         <div className="author-notice-title">
           <span aria-hidden="true">
             <svg viewBox="0 0 24 24"><path d="M4 5.5h16v13H4zM4 7l8 6 8-6" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" /></svg>
           </span>
           <div>
-            <strong>给作者留一封温暖小信</strong>
-            <p id="author-notice-detail">嗨，欢迎来到我的树洞角落。这里不是冰冷的自动回复，每一句倾诉或想法，我都会在忙完手头事后亲自来看、认真回你。如果此刻心里实在太难受，记得先拨打 12356 心理援助热线，让专业的人第一时间抱抱你。</p>
+            <strong>{t('给作者留一封温暖小信')}</strong>
+            <p id="author-notice-detail">{t('嗨，欢迎来到我的树洞角落。这里不是冰冷的自动回复，每一句倾诉或想法，我都会在忙完手头事后亲自来看、认真回你。如果此刻心里实在太难受，记得先拨打 12356 心理援助热线，让专业的人第一时间抱抱你。')}</p>
           </div>
           <button
             type="button"
@@ -225,26 +227,26 @@ export function AuthorInboxView() {
             aria-expanded={noticeOpen}
             aria-controls="author-notice-detail"
           >
-            {noticeOpen ? '收起' : '查看详情'}
+            {t(noticeOpen ? '收起' : '查看详情')}
           </button>
         </div>
-        <p className="author-notice-help">如有紧急危险，请立即拨打 120 / 110。</p>
+        <p className="author-notice-help">{t('如有紧急危险，请立即拨打 120 / 110。')}</p>
       </section>
 
-      <section className="chat chat-immersive author-chat" aria-label="作者信箱消息">
+      <section className="chat chat-immersive author-chat" aria-label={t('作者信箱消息')}>
         <div className="author-chat-status">
-          <span><i className={refreshing ? 'is-refreshing' : ''} />{refreshing ? '正在查看新回复…' : '每 10 秒自动查看新回复'}</span>
-          <button type="button" onClick={() => void loadMessages(true)} disabled={refreshing}>刷新</button>
+          <span><i className={refreshing ? 'is-refreshing' : ''} />{t(refreshing ? '正在查看新回复…' : '每 10 秒自动查看新回复')}</span>
+          <button type="button" onClick={() => void loadMessages(true)} disabled={refreshing}>{t('刷新')}</button>
         </div>
         {loading ? (
-          <p className="author-empty" role="status">正在打开信箱……</p>
+          <p className="author-empty" role="status">{t('正在打开信箱……')}</p>
         ) : messages.length === 0 ? (
           <div className="author-empty">
             <span className="author-empty-icon" aria-hidden="true">
               <svg viewBox="0 0 24 24"><path d="M4 5.5h16v13H4zM4 7l8 6 8-6" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" /></svg>
             </span>
-            <strong>信箱还空着</strong>
-            <p>写下想对作者说的话吧。不需要组织得很完美，真实就好。</p>
+            <strong>{t('信箱还空着')}</strong>
+            <p>{t('写下想对作者说的话吧。不需要组织得很完美，真实就好。')}</p>
           </div>
         ) : (
           <ul className="message-list" ref={messageListRef}>
@@ -256,7 +258,7 @@ export function AuthorInboxView() {
                   </span>
                 )}
                 <div className="message-body">
-                  <span className="message-role">{message.role === 'user' ? '我' : '作者'}</span>
+                  <span className="message-role">{t(message.role === 'user' ? '我' : '作者')}</span>
                   <p>{message.content}</p>
                   <time dateTime={message.createdAt}>{formatMessageTime(message.createdAt)}</time>
                 </div>
@@ -264,11 +266,11 @@ export function AuthorInboxView() {
             ))}
           </ul>
         )}
-        {error && <p className="chat-error" role="alert">{error}</p>}
+        {error && <p className="chat-error" role="alert">{t(error)}</p>}
       </section>
 
       <form className="chat-form chat-form--immersive author-form" onSubmit={handleSend}>
-        <label htmlFor="author-input" className="sr-only">写给作者的消息</label>
+        <label htmlFor="author-input" className="sr-only">{t('写给作者的消息')}</label>
         <div className="chat-controls">
           <input
             ref={inputRef}
@@ -279,16 +281,16 @@ export function AuthorInboxView() {
               persistDraft(event.target.value)
             }}
             onFocus={() => setNoticeOpen(false)}
-            placeholder="写给作者……"
+            placeholder={t('写给作者……')}
             autoComplete="off"
             enterKeyHint="send"
             maxLength={1000}
           />
           <button type="submit" className="primary-btn" disabled={sending || !input.trim()}>
-            {sending ? '寄出中' : '发送'}
+            {t(sending ? '寄出中' : '发送')}
           </button>
         </div>
-        <p className="author-input-hint">仅用于与作者沟通，请勿填写身份证号、住址等敏感信息。</p>
+        <p className="author-input-hint">{t('仅用于与作者沟通，请勿填写身份证号、住址等敏感信息。')}</p>
       </form>
     </div>
   )

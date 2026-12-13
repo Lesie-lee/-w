@@ -1,5 +1,6 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { XiaoWAvatar } from './XiaoWAvatar'
+import { useI18n } from '../lib/i18n'
 import './WelcomeGate.css'
 
 const SESSION_KEY = 'xiaow:welcome-entered'
@@ -40,6 +41,7 @@ interface WelcomeGateProps {
  * 因此不会重建 App、路由或任何页面状态。
  */
 export function WelcomeGate({ children }: WelcomeGateProps) {
+  const { t } = useI18n()
   const [visible, setVisible] = useState<boolean>(
     () => !isAdminEntry() && !hasEnteredThisSession(),
   )
@@ -62,7 +64,7 @@ export function WelcomeGate({ children }: WelcomeGateProps) {
     <>
       {children}
       {visible && (
-        <div className="welcome-gate" role="dialog" aria-modal="true" aria-label="欢迎进入小W">
+        <div className="welcome-gate" role="dialog" aria-modal="true" aria-label={t('欢迎进入小W')}>
           <div className="welcome-gate__stars" aria-hidden="true" />
           <div className="welcome-gate__stars welcome-gate__stars--drift" aria-hidden="true" />
           <div className="welcome-gate__meteor" aria-hidden="true" />
@@ -73,16 +75,16 @@ export function WelcomeGate({ children }: WelcomeGateProps) {
               <XiaoWAvatar size={172} mood="happy" title="小W" />
             </div>
 
-            <h1 className="welcome-gate__title">你好，我是小W。今天过得怎么样？</h1>
+            <h1 className="welcome-gate__title">{t('你好，我是小W。今天过得怎么样？')}</h1>
             <p className="welcome-gate__subtitle">
-              开心也好，难过也好，这里始终有一个愿意倾听你的伙伴。
+              {t('开心也好，难过也好，这里始终有一个愿意倾听你的伙伴。')}
             </p>
 
             <button type="button" className="welcome-gate__enter" onClick={enter}>
-              进入小W
+              {t('进入小W')}
             </button>
 
-            <p className="welcome-gate__footer">一个可以安心表达自己的地方</p>
+            <p className="welcome-gate__footer">{t('一个可以安心表达自己的地方')}</p>
           </div>
         </div>
       )}

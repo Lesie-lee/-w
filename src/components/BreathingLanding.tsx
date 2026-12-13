@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import './BreathingLanding.css'
 import { BREATH_OPEN_EVENT } from '../lib/wellness'
+import { useI18n } from '../lib/i18n'
 
 type PhaseKey = 'inhale' | 'hold' | 'exhale'
 
@@ -14,6 +15,7 @@ const CYCLE_SECONDS = PHASES.reduce((sum, phase) => sum + phase.seconds, 0)
 
 /** 独立呼吸着陆浮层：4-4-6 节奏循环 3 轮，可随时关闭或提前结束；入口已下沉为 Mood 页胶囊。 */
 export function BreathingLanding() {
+  const { t, lang } = useI18n()
   const [open, setOpen] = useState(false)
   const [round, setRound] = useState(1)
   const [phaseIndex, setPhaseIndex] = useState(0)
@@ -82,12 +84,12 @@ export function BreathingLanding() {
   )
 
   return (
-    <div className="landing-overlay" role="dialog" aria-modal="true" aria-label="呼吸着陆" data-phase={phase.key}>
+    <div className="landing-overlay" role="dialog" aria-modal="true" aria-label={t('呼吸着陆')} data-phase={phase.key}>
       <div className="landing-panel">
-        <button type="button" className="landing-close" aria-label="关闭呼吸着陆" onClick={close}>
+        <button type="button" className="landing-close" aria-label={t('关闭呼吸着陆')} onClick={close}>
           ×
         </button>
-        <p className="landing-eyebrow">和小W一起，慢慢把节奏找回来</p>
+        <p className="landing-eyebrow">{t('和小W一起，慢慢把节奏找回来')}</p>
         <div className="landing-stage">
           <div className="landing-halo" aria-hidden="true">
             <span
@@ -98,15 +100,17 @@ export function BreathingLanding() {
             <span className="landing-ring landing-ring--outer" />
             <span className="landing-ring landing-ring--inner" />
           </div>
-          <strong className="landing-phase" aria-live="polite">{phase.label}</strong>
+          <strong className="landing-phase" aria-live="polite">{t(phase.label)}</strong>
           <span className="landing-count">{remaining}s</span>
-          <p className="landing-tip">{phase.tip}</p>
+          <p className="landing-tip">{t(phase.tip)}</p>
         </div>
         <div className="landing-progress" aria-hidden="true">
           <span style={{ width: `${progress}%` }} />
         </div>
-        <p className="landing-round">第 {round} / {ROUNDS} 轮 · 跟着小W的节奏就好</p>
-        <button type="button" className="landing-finish" onClick={close}>提前结束</button>
+        <p className="landing-round">{lang === 'en'
+          ? `Round ${round} / ${ROUNDS} · just follow XiaoW’s rhythm`
+          : `第 ${round} / ${ROUNDS}${t(' 轮 · 跟着小W的节奏就好')}`}</p>
+        <button type="button" className="landing-finish" onClick={close}>{t('提前结束')}</button>
       </div>
     </div>
   )

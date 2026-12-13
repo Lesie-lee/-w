@@ -26,6 +26,12 @@ import {
   saveCapsule,
   type MemoryCapsule,
 } from '../lib/memoryCapsule'
+import {
+  greetingFromMoodEn,
+  greetingWithMemoryEn,
+  timeGreetingEn,
+  useI18n,
+} from '../lib/i18n'
 
 const WELCOME: ChatMessage = {
   id: 'welcome',
@@ -107,6 +113,7 @@ function localId(): string {
 }
 
 export function CompanionView({ initialText, onInitialTextConsumed, voiceActive, onVoiceEnter, onVoiceExit, entries, onSaveMood }: CompanionViewProps) {
+  const { t, lang } = useI18n()
   const moodEntries = entries ?? loadEntries()
   const moodEntry = recentMoodEntry(moodEntries)
   const [messages, setMessages] = useState<ChatMessage[]>([
@@ -246,7 +253,9 @@ export function CompanionView({ initialText, onInitialTextConsumed, voiceActive,
     }
 
     if (mode === 'mock' || mode === 'unavailable') {
-      const reply = createMockReply(text)
+      const reply = lang === 'en'
+        ? 'Thank you for sharing. I am here with you — tell me more whenever you are ready.'
+        : createMockReply(text)
       const replyMessage: ChatMessage = {
         id: localId(),
         role: 'assistant',
@@ -287,7 +296,9 @@ export function CompanionView({ initialText, onInitialTextConsumed, voiceActive,
     } catch (reason) {
       // 主动取消（如切页）保持静默；超时与网络异常走温柔兜底，不展示技术报错。
       if (reason instanceof DOMException && reason.name === 'AbortError' && !timedOutRef.current) return
-      const reply = localCareReply(text)
+      const reply = lang === 'en'
+        ? t('这会儿网络有点小状况，小W 先把这句话放在这里陪你。')
+        : localCareReply(text)
       const replyMessage: ChatMessage = {
         id: localId(),
         role: 'assistant',
@@ -340,7 +351,7 @@ export function CompanionView({ initialText, onInitialTextConsumed, voiceActive,
         {
           id: localId(),
           role: 'assistant',
-          content: sticker.reply,
+          content: lang === 'en' ? t(sticker.reply) : sticker.reply,
           createdAt: new Date().toISOString(),
           echoEmoji: sticker.emoji,
         },
@@ -417,15 +428,15 @@ export function CompanionView({ initialText, onInitialTextConsumed, voiceActive,
   return (
     <div className="view companion-view companion-chat">
       <div className={mode === 'ready' ? 'demo-notice chat-notice is-ready' : 'demo-notice chat-notice'} role="note">
-        <strong>{notice.title}</strong>
-        <span>{notice.text}</span>
+        <strong>{t(notice.title)}</strong>
+        <span>{t(notice.text)}</span>
       </div>
 
-      <div className="buddy-strip" aria-label="小W 陪伴状态">
+      <div className="buddy-strip" aria-label={t('小W 陪伴状态')}>
         <CompanionBuddy state={buddyState} action={buddyAction} />
       </div>
 
-      <section className="chat chat-immersive" aria-label="对话记录">
+      <section className="chat chat-immersive" aria-label={t('对话记录')}>
         {/* 紧急安全守护卡：命中高危词后常驻对话区顶部，不阻断发送 */}
         <SafetyCareCard open={safetyCardOpen} onClose={() => setSafetyCardOpen(false)} />
         <ul className="message-list">
@@ -454,7 +465,7 @@ export function CompanionView({ initialText, onInitialTextConsumed, voiceActive,
                   </span>
                 )}
                 <div className="message-body">
-                  <span className="message-role">{message.role === 'user' ? '我' : '小W'}</span>
+                  <span className="message-role">{t(message.role === 'user' ? '我' : '小W')}</span>
                   {message.sticker ? (
                     <StickerBubble
                       emoji={message.sticker.emoji}
@@ -467,9 +478,11 @@ export function CompanionView({ initialText, onInitialTextConsumed, voiceActive,
                         <button
                           type="button"
                           className="message-link"
-                          onClick={() => setInput(QUICK_MOODS[0].text)}
+                          onClick={() => setInput(t(QUICK_MOODS[0].text))}
                         >
-                          {parsed.text}
+                          {lang === 'en'
+                            ? (greetingFromMoodEn(moodEntry) ?? greetingWithMemoryEn(memoryCapsule) ?? timeGreetingEn())
+                            : parsed.text}
                         </button>
                       ) : (
                         <>
@@ -488,16 +501,16 @@ export function CompanionView({ initialText, onInitialTextConsumed, voiceActive,
                           key={item.label}
                           type="button"
                           className="suggest-chip"
-                          onClick={() => setInput(item.text)}
+                          onClick={() => setInput(t(item.text))}
                         >
-                          {item.label}
+                          {t(item.label)}
                         </button>
                       ))}
                     </div>
                   )}
                   {message.id === 'welcome' && memoryCapsule && (
                     <div className="memory-capsule-note">
-                      <span>小W 记得你上次的心事</span>
+                      <span>{t('小W 记得你上次的心事')}</span>
                       <button
                         type="button"
                         className="memory-clear-btn"
@@ -506,7 +519,7 @@ export function CompanionView({ initialText, onInitialTextConsumed, voiceActive,
                           setMemoryCapsule(null)
                         }}
                       >
-                        清除记忆
+                        {t('清除记忆')}
                       </button>
                     </div>
                   )}
@@ -519,26 +532,26 @@ export function CompanionView({ initialText, onInitialTextConsumed, voiceActive,
                             <button
                               type="button"
                               className="hug-again"
-                              aria-label="再抱一次"
+                              aria-label={t('再抱一次')}
                               onClick={() => hugAgain(message.id)}
                             >
-                              再抱一次
+                              {t('再抱一次')}
                             </button>
                           )}
                         </div>
                       ))}
                     </div>
                   )}
-                  {hugHintFor === message.id && <span className="hug-hint">小W 又抱紧了一点</span>}
+                  {hugHintFor === message.id && <span className="hug-hint">{t('小W 又抱紧了一点')}</span>}
                   {message.role === 'assistant' && message.id !== 'welcome' && (
                     <button
                       type="button"
                       className="warm-toggle"
-                      aria-label={isWarm ? '取消收藏温暖瞬间' : '收藏温暖瞬间'}
+                      aria-label={t(isWarm ? '取消收藏温暖瞬间' : '收藏温暖瞬间')}
                       aria-pressed={isWarm}
                       onClick={() => toggleWarm(message)}
                     >
-                      {isWarm ? '已收藏' : '收藏'}
+                      {t(isWarm ? '已收藏' : '收藏')}
                     </button>
                   )}
                   {message.role === 'assistant' && message.id !== 'welcome' && (
@@ -546,18 +559,18 @@ export function CompanionView({ initialText, onInitialTextConsumed, voiceActive,
                       <button
                         type="button"
                         className="mood-save-chip"
-                        aria-label="收藏进今日心情"
+                        aria-label={t('收藏进今日心情')}
                         aria-pressed={moodSavedIds.has(message.id)}
                         onClick={() => saveReplyToMood(message)}
                       >
-                        {moodSavedIds.has(message.id) ? '已收入 ♡' : '♡ 收藏进今日心情'}
+                        {t(moodSavedIds.has(message.id) ? '已收入 ♡' : '♡ 收藏进今日心情')}
                       </button>
                       {moodSavedHint === message.id && (
-                        <span className="mood-save-hint" role="status">已收入今日小收集 ♡</span>
+                        <span className="mood-save-hint" role="status">{t('已收入今日小收集 ♡')}</span>
                       )}
                     </div>
                   )}
-                  {message.source === 'mock' && <span className="mock-badge">模拟回复</span>}
+                  {message.source === 'mock' && <span className="mock-badge">{t('模拟回复')}</span>}
                 </div>
               </li>
             )
@@ -565,18 +578,18 @@ export function CompanionView({ initialText, onInitialTextConsumed, voiceActive,
         </ul>
         {restHintOpen && (
           <div className="rest-hint" role="note">
-            <span>已经聊了好一会儿啦。若不是紧急的事，今晚先让自己好好睡一觉，明天我还在。</span>
-            <button type="button" onClick={() => setRestHintOpen(false)}>知道了</button>
+            <span>{t('已经聊了好一会儿啦。若不是紧急的事，今晚先让自己好好睡一觉，明天我还在。')}</span>
+            <button type="button" onClick={() => setRestHintOpen(false)}>{t('知道了')}</button>
           </div>
         )}
         {waiting && (
           <p className="typing" aria-live="polite">
-            {waitLong ? '小W正在为你整理温暖的回应…' : '小W正在认真倾听…'}
+            {t(waitLong ? '小W正在为你整理温暖的回应…' : '小W正在认真倾听…')}
           </p>
         )}
         {fallbackText && (
           <div className="chat-care-fallback" role="status">
-            <span>网络这会儿有点小状况，小W 先把话留在这里陪你。</span>
+            <span>{t('网络这会儿有点小状况，小W 先把话留在这里陪你。')}</span>
             <button
               type="button"
               className="chat-care-retry"
@@ -586,7 +599,7 @@ export function CompanionView({ initialText, onInitialTextConsumed, voiceActive,
                 void sendText(retry)
               }}
             >
-              再试一次
+              {t('再试一次')}
             </button>
           </div>
         )}
@@ -598,12 +611,12 @@ export function CompanionView({ initialText, onInitialTextConsumed, voiceActive,
             aria-expanded={showWarm}
             onClick={() => setShowWarm((open) => !open)}
           >
-            收藏的温暖瞬间 · {warmMoments.length}
+            {t('收藏的温暖瞬间 · ')}{warmMoments.length}
           </button>
           {showWarm && (
             <div className="warm-panel-body">
               {warmMoments.length === 0 ? (
-                <p className="empty">还没有收藏。遇到想留住的话，点一下「收藏」。</p>
+                <p className="empty">{t('还没有收藏。遇到想留住的话，点一下「收藏」。')}</p>
               ) : (
                 <ul>
                   {warmMoments.map((moment) => (
@@ -611,10 +624,10 @@ export function CompanionView({ initialText, onInitialTextConsumed, voiceActive,
                       <p>{moment.content}</p>
                       <button
                         type="button"
-                        aria-label="移除收藏"
+                        aria-label={t('移除收藏')}
                         onClick={() => toggleWarm(moment)}
                       >
-                        移除
+                        {t('移除')}
                       </button>
                     </li>
                   ))}
@@ -632,56 +645,56 @@ export function CompanionView({ initialText, onInitialTextConsumed, voiceActive,
           <button
             type="button"
             className="voice-entry"
-            aria-label="语音陪伴"
+            aria-label={t('语音陪伴')}
             onClick={() => onVoiceEnter?.()}
           >
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <path d="M6.6 3.5 9.3 8.8 7.4 10.7a12 12 0 0 0 5.9 5.9l1.9-1.9 5.3 2.7-1 3.2c-.2.7-.9 1.2-1.7 1.2A16.8 16.8 0 0 1 3.6 6.2c0-.8.5-1.5 1.2-1.7z" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" />
             </svg>
-            <span>语音陪伴</span>
+            <span>{t('语音陪伴')}</span>
           </button>
           <BreathingCard />
           <div className="sticker-send">
             <button
               type="button"
               className="sticker-send-toggle"
-              aria-label="发个小表情"
+              aria-label={t('发个小表情')}
               aria-expanded={stickerPanelOpen}
               onClick={() => setStickerPanelOpen((open) => !open)}
             >
-              发个小表情
+              {t('发个小表情')}
             </button>
             {stickerPanelOpen && (
-              <div className="sticker-send-panel" role="group" aria-label="小表情面板">
+              <div className="sticker-send-panel" role="group" aria-label={t('小表情面板')}>
                 {QUICK_STICKERS.map((item) => (
                   <button
                     key={item.key}
                     type="button"
                     className="sticker-choice"
-                    aria-label={`发送表情：${item.label}`}
+                    aria-label={`${t('发送表情：')}${t(item.label)}`}
                     disabled={waiting}
                     onClick={() => sendQuickSticker(item)}
                   >
                     <span className="sticker-choice__emoji" aria-hidden="true">{item.emoji}</span>
-                    <span className="sticker-choice__label">{item.label}</span>
+                    <span className="sticker-choice__label">{t(item.label)}</span>
                   </button>
                 ))}
               </div>
             )}
           </div>
         </div>
-        <label htmlFor="chat-input" className="sr-only">写下想说的话</label>
+        <label htmlFor="chat-input" className="sr-only">{t('写下想说的话')}</label>
         <div className="chat-controls">
           <input
             id="chat-input"
             ref={inputRef}
             value={input}
             onChange={(event) => setInput(event.target.value)}
-            placeholder="此刻你在想什么？"
+            placeholder={t('此刻你在想什么？')}
             autoComplete="off"
           />
           <button type="submit" className="primary-btn" disabled={waiting || !input.trim()}>
-            发送
+            {t('发送')}
           </button>
         </div>
       </form>

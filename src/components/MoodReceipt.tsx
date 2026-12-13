@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react'
 import type { WeeklyDigest } from '../lib/wellness'
+import { useI18n } from '../lib/i18n'
 
 /**
  * 情绪便利店 · 复古治愈小票
@@ -56,6 +57,7 @@ function ticketPath(ctx: CanvasRenderingContext2D, w: number, h: number, tooth: 
 }
 
 export function MoodReceipt({ digest, onClose }: MoodReceiptProps) {
+  const { t, lang } = useI18n()
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const dateLabel = formatStamp(new Date())
 
@@ -107,7 +109,7 @@ export function MoodReceipt({ digest, onClose }: MoodReceiptProps) {
 
     // 抬头
     ctx.font = '700 25px "PingFang SC", "Microsoft YaHei", sans-serif'
-    ctx.fillText('小W情绪便利店', w / 2, 66)
+    ctx.fillText(t('小W情绪便利店'), w / 2, 66)
     ctx.font = '10px ui-monospace, "SFMono-Regular", monospace'
     ctx.fillStyle = '#9A8B78'
     ctx.fillText('* EMOTION CONVENIENCE STORE *', w / 2, 86)
@@ -144,19 +146,19 @@ export function MoodReceipt({ digest, onClose }: MoodReceiptProps) {
       ctx.fillStyle = accent ? '#B4674F' : '#5B4B3A'
       ctx.fillText(value, w - 24, y)
     }
-    row('本周记录', `${digest.days} 天`, 162)
-    row('心情条数', `${digest.total} 条`, 192)
-    row('高频心情', digest.topLabel ?? '待记录', 222, true)
+    row(t('本周记录'), lang === 'en' ? `${digest.days} days` : `${digest.days} 天`, 162)
+    row(t('心情条数'), lang === 'en' ? `${digest.total} entries` : `${digest.total} 条`, 192)
+    row(t('高频心情'), digest.topLabel ? t(digest.topLabel) : t('待记录'), 222, true)
     dash(244)
 
     // 寄语
     ctx.textAlign = 'left'
     ctx.font = '11px "PingFang SC", "Microsoft YaHei", sans-serif'
     ctx.fillStyle = '#8A7A66'
-    ctx.fillText('小W 想对你说', 24, 268)
+    ctx.fillText(t('小W 想对你说'), 24, 268)
     ctx.font = '14px "PingFang SC", "Microsoft YaHei", sans-serif'
     ctx.fillStyle = '#5B4B3A'
-    const cheerLines = wrapText(ctx, digest.cheer, w - 48)
+    const cheerLines = wrapText(ctx, t(digest.cheer), w - 48)
     cheerLines.slice(0, 4).forEach((line, i) => ctx.fillText(line, 24, 294 + i * 24))
 
     // 圆形治愈印章
@@ -174,7 +176,7 @@ export function MoodReceipt({ digest, onClose }: MoodReceiptProps) {
     ctx.fillStyle = 'rgba(190, 92, 76, 0.86)'
     ctx.textAlign = 'center'
     ctx.font = '700 14px "PingFang SC", "Microsoft YaHei", sans-serif'
-    ctx.fillText('已治愈', 0, -2)
+    ctx.fillText(t('已治愈'), 0, -2)
     ctx.font = '700 10px "PingFang SC", "Microsoft YaHei", sans-serif'
     ctx.fillText('♥ OK ♥', 0, 15)
     ctx.restore()
@@ -184,7 +186,7 @@ export function MoodReceipt({ digest, onClose }: MoodReceiptProps) {
     ctx.textAlign = 'center'
     ctx.font = '11px "PingFang SC", "Microsoft YaHei", sans-serif'
     ctx.fillStyle = '#9A8B78'
-    ctx.fillText('谢谢你认真生活 · 小W 一直都在', w / 2, h - 34)
+    ctx.fillText(t('谢谢你认真生活 · 小W 一直都在'), w / 2, h - 34)
     ctx.font = '9px ui-monospace, monospace'
     ctx.fillText('THANK YOU · SEE YOU SOON', w / 2, h - 18)
 
@@ -199,7 +201,7 @@ export function MoodReceipt({ digest, onClose }: MoodReceiptProps) {
       const url = canvas.toDataURL('image/png')
       const link = document.createElement('a')
       link.href = url
-      link.download = `小W情绪便利店-${dateLabel}.png`
+      link.download = `${t('小W情绪便利店')}-${dateLabel}.png`
       document.body.appendChild(link)
       link.click()
       document.body.removeChild(link)
@@ -214,45 +216,47 @@ export function MoodReceipt({ digest, onClose }: MoodReceiptProps) {
         className="receipt-dialog"
         role="dialog"
         aria-modal="true"
-        aria-label="复古治愈小票预览"
+        aria-label={t('复古治愈小票预览')}
         onClick={(event) => event.stopPropagation()}
       >
-        <button type="button" className="receipt-close" aria-label="关闭小票预览" onClick={onClose}>×</button>
-        <p className="receipt-tip">你的这一周，值得被好好收藏 ♡</p>
+        <button type="button" className="receipt-close" aria-label={t('关闭小票预览')} onClick={onClose}>×</button>
+        <p className="receipt-tip">{t('你的这一周，值得被好好收藏 ♡')}</p>
 
         <div className="receipt-printer" aria-hidden="true">
           <span className="receipt-printer-slot" />
         </div>
-        <div className="receipt-paper" role="img" aria-label={`小W情绪便利店小票：本周记录 ${digest.days} 天，高频心情 ${digest.topLabel ?? '待记录'}`}>
+        <div className="receipt-paper" role="img" aria-label={lang === 'en'
+          ? `${t('小W情绪便利店')} receipt: ${digest.days} days logged, top mood ${digest.topLabel ? t(digest.topLabel) : t('待记录')}`
+          : `小W情绪便利店小票：本周记录 ${digest.days} 天，高频心情 ${digest.topLabel ?? '待记录'}`}>
           <div className="receipt-teeth receipt-teeth--top" aria-hidden="true" />
           <div className="receipt-paper-inner">
-            <div className="receipt-shop">小W情绪便利店</div>
+            <div className="receipt-shop">{t('小W情绪便利店')}</div>
             <div className="receipt-sub">* EMOTION CONVENIENCE STORE *</div>
             <div className="receipt-rule" />
             <div className="receipt-meta">
               <span>NO. {dateLabel.replace(/\./g, '')}-W</span>
               <span>{dateLabel}</span>
             </div>
-            <div className="receipt-row"><span>本周记录</span><strong>{digest.days} 天</strong></div>
-            <div className="receipt-row"><span>心情条数</span><strong>{digest.total} 条</strong></div>
-            <div className="receipt-row"><span>高频心情</span><strong className="is-accent">{digest.topLabel ?? '待记录'}</strong></div>
+            <div className="receipt-row"><span>{t('本周记录')}</span><strong>{lang === 'en' ? `${digest.days} days` : `${digest.days} 天`}</strong></div>
+            <div className="receipt-row"><span>{t('心情条数')}</span><strong>{lang === 'en' ? `${digest.total} entries` : `${digest.total} 条`}</strong></div>
+            <div className="receipt-row"><span>{t('高频心情')}</span><strong className="is-accent">{digest.topLabel ? t(digest.topLabel) : t('待记录')}</strong></div>
             <div className="receipt-rule" />
-            <div className="receipt-note-label">小W 想对你说</div>
-            <p className="receipt-note">{digest.cheer}</p>
+            <div className="receipt-note-label">{t('小W 想对你说')}</div>
+            <p className="receipt-note">{t(digest.cheer)}</p>
             <div className="receipt-stamp" aria-hidden="true">
-              <span>已治愈</span>
+              <span>{t('已治愈')}</span>
               <span>♥ OK ♥</span>
             </div>
             <div className="receipt-rule" />
-            <div className="receipt-footer">谢谢你认真生活 · 小W 一直都在</div>
+            <div className="receipt-footer">{t('谢谢你认真生活 · 小W 一直都在')}</div>
             <div className="receipt-footer-en">THANK YOU · SEE YOU SOON</div>
           </div>
           <div className="receipt-teeth receipt-teeth--bottom" aria-hidden="true" />
         </div>
 
         <div className="receipt-actions">
-          <button type="button" className="receipt-save" onClick={saveImage}>保存小票图片</button>
-          <button type="button" className="receipt-cancel" onClick={onClose}>关闭</button>
+          <button type="button" className="receipt-save" onClick={saveImage}>{t('保存小票图片')}</button>
+          <button type="button" className="receipt-cancel" onClick={onClose}>{t('关闭')}</button>
         </div>
         <canvas ref={canvasRef} className="receipt-canvas-host" aria-hidden="true" />
       </div>

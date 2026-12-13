@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import type { BuddyAction } from '../lib/buddyActions'
+import { useI18n } from '../lib/i18n'
 import { XiaoWAvatar, type XiaoWMood } from './XiaoWAvatar'
 
 export type BuddyState = 'idle' | 'listening' | 'thinking' | 'empathy'
@@ -28,6 +29,7 @@ const MOOD_BY_STATE: Record<BuddyState, XiaoWMood> = {
 }
 
 export function CompanionBuddy({ state, action = 'none', onPet }: CompanionBuddyProps) {
+  const { t } = useI18n()
   const [petting, setPetting] = useState(false)
   const [line, setLine] = useState<string | null>(null)
   const timer = useRef<number | null>(null)
@@ -70,8 +72,8 @@ export function CompanionBuddy({ state, action = 'none', onPet }: CompanionBuddy
           type="button"
           className="buddy-button"
           onClick={handlePet}
-          aria-label="摸摸小W的头"
-          title="摸摸小W"
+          aria-label={t('摸摸小W的头')}
+          title={t('摸摸小W')}
         >
           <XiaoWAvatar mood={petting ? 'happy' : MOOD_BY_STATE[state]} variant="hero" className="buddy-main-monster" />
 
@@ -139,9 +141,9 @@ export function CompanionBuddy({ state, action = 'none', onPet }: CompanionBuddy
           </svg>
         </button>
 
-        {line && <div className="buddy-speech" role="status">{line}</div>}
+        {line && <div className="buddy-speech" role="status">{t(line)}</div>}
       </div>
-      <p className="buddy-caption">我是小W，点我可以摸摸头 ❤️</p>
+      <p className="buddy-caption">{t('我是小W，点我可以摸摸头 ❤️')}</p>
     </div>
   )
 }

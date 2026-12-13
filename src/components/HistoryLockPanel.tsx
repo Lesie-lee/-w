@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { clearHistoryLock, setHistoryLock, verifyHistoryLock } from '../lib/wellness'
+import { useI18n } from '../lib/i18n'
 
 interface HistoryLockPanelProps {
   /** 已有密码：需输入密码解锁；无密码：走设置流程 */
@@ -17,6 +18,7 @@ const PIN_LENGTH = 4
  * - hasPin=true：输入密码解锁；另提供「忘记密码 / 重置」安全出口
  */
 export function HistoryLockPanel({ hasPin, onUnlocked, onPinCleared, onClose }: HistoryLockPanelProps) {
+  const { t, lang } = useI18n()
   const [digits, setDigits] = useState<string[]>(Array<string>(PIN_LENGTH).fill(''))
   const [message, setMessage] = useState<string | null>(null)
   const [confirmReset, setConfirmReset] = useState(false)
@@ -75,22 +77,22 @@ export function HistoryLockPanel({ hasPin, onUnlocked, onPinCleared, onClose }: 
   }
 
   return (
-    <section className="history-lock-panel" role="dialog" aria-modal="true" aria-label={hasPin ? '输入隐私锁密码' : '设置隐私锁密码'}>
+    <section className="history-lock-panel" role="dialog" aria-modal="true" aria-label={t(hasPin ? '输入隐私锁密码' : '设置隐私锁密码')}>
       <div className="history-lock-head">
         <span className="history-lock-icon" aria-hidden="true">🔒</span>
-        <strong>{hasPin ? '输入密码，解锁历史记录' : '为历史记录设置隐私锁'}</strong>
+        <strong>{t(hasPin ? '输入密码，解锁历史记录' : '为历史记录设置隐私锁')}</strong>
         {onClose && (
-          <button type="button" className="history-lock-close" aria-label="关闭隐私锁面板" onClick={onClose}>
+          <button type="button" className="history-lock-close" aria-label={t('关闭隐私锁面板')} onClick={onClose}>
             ×
           </button>
         )}
       </div>
       <p className="history-lock-lead">
-        {hasPin
+        {t(hasPin
           ? '你的心情只属于你。输入 4 位数字密码后即可查看记录。'
-          : '设置一个 4 位数字密码，开启后每次进入历史记录都需要验证。密码只保存在本设备。'}
+          : '设置一个 4 位数字密码，开启后每次进入历史记录都需要验证。密码只保存在本设备。')}
       </p>
-      <div className="history-lock-digits" role="group" aria-label="4 位数字密码">
+      <div className="history-lock-digits" role="group" aria-label={t('4 位数字密码')}>
         {digits.map((digit, index) => (
           <input
             key={index}
@@ -100,19 +102,19 @@ export function HistoryLockPanel({ hasPin, onUnlocked, onPinCleared, onClose }: 
             pattern="[0-9]"
             maxLength={1}
             value={digit}
-            aria-label={`密码第 ${index + 1} 位`}
+            aria-label={lang === 'en' ? `PIN digit ${index + 1}` : `密码第 ${index + 1} 位`}
             onChange={(event) => onChange(index, event.target.value)}
             onKeyDown={(event) => onBackspace(event, index)}
           />
         ))}
       </div>
-      {message && <p className="history-lock-error" role="alert">{message}</p>}
+      {message && <p className="history-lock-error" role="alert">{t(message)}</p>}
       <div className="history-lock-actions">
         <button type="button" className="history-lock-submit" onClick={commit}>
-          {hasPin ? '解锁' : '开启隐私锁'}
+          {t(hasPin ? '解锁' : '开启隐私锁')}
         </button>
         <button type="button" className="history-lock-reset" onClick={handleReset}>
-          {confirmReset ? '再次确认重置（清空密码）' : '忘记密码 / 重置'}
+          {t(confirmReset ? '再次确认重置（清空密码）' : '忘记密码 / 重置')}
         </button>
       </div>
     </section>

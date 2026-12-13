@@ -6,13 +6,16 @@ import './styles-calm.css'
 import { WelcomeGate } from './components/WelcomeGate'
 import { BreathingLanding } from './components/BreathingLanding'
 import { CalmMotionHost } from './components/CalmMotionHost'
+import { I18nProvider } from './lib/i18n'
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <WelcomeGate>
-      <CalmMotionHost />
-      <BreathingLanding />
-      <App />
-    </WelcomeGate>
+    <I18nProvider>
+      <WelcomeGate>
+        <CalmMotionHost />
+        <BreathingLanding />
+        <App />
+      </WelcomeGate>
+    </I18nProvider>
   </StrictMode>,
 )

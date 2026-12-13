@@ -1,4 +1,5 @@
 import { useId } from 'react'
+import { useI18n } from '../lib/i18n'
 
 /** 全站唯一的小W 视觉组件：中性极简 · 微颗粒云朵精灵（纯呈现，无业务逻辑）。 */
 export type XiaoWMood = 'idle' | 'happy' | 'thinking' | 'empathy' | 'listening'
@@ -95,7 +96,8 @@ function AvatarArt({ mood = 'idle', gradientId, className = '', title, size = 12
 }
 
 export function XiaoWAvatar({ size = 120, mood = 'idle', className = '', title, variant = 'inline' }: XiaoWAvatarProps) {
+  const { t } = useI18n()
   const rawId = useId()
   const gradientId = `xw-${rawId.replace(/[^a-zA-Z0-9]/g, '')}`
-  return <AvatarArt mood={mood} gradientId={gradientId} className={className} title={title} size={size} variant={variant} />
+  return <AvatarArt mood={mood} gradientId={gradientId} className={className} title={title ?? t('小W · 云朵精灵')} size={size} variant={variant} />
 }

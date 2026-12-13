@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { XiaoWAvatar } from './XiaoWAvatar'
+import { useI18n } from '../lib/i18n'
 
 /**
  * 烦恼粉碎机 · 纯前端感官解压微交互
@@ -70,6 +71,7 @@ function makeCharBurst(count: number): CharBurst[] {
 }
 
 export function WorryShredder() {
+  const { t } = useI18n()
   const [phase, setPhase] = useState<Phase>('idle')
   const [text, setText] = useState('')
   const [particles, setParticles] = useState<Particle[]>([])
@@ -122,7 +124,7 @@ export function WorryShredder() {
   const charsList = Array.from(text)
 
   return (
-    <section className={`worry-shredder worry-compact${phase === 'idle' ? '' : ' is-open'}`} aria-label="烦恼粉碎机">
+    <section className={`worry-shredder worry-compact${phase === 'idle' ? '' : ' is-open'}`} aria-label={t('烦恼粉碎机')}>
       {phase === 'idle' && (
         <button type="button" className="worry-entry" onClick={open}>
           <span className="worry-entry-icon" aria-hidden="true">
@@ -132,8 +134,8 @@ export function WorryShredder() {
             </svg>
           </span>
           <span className="worry-entry-copy">
-            <strong>烦恼粉碎机</strong>
-            <small>把不开心丢进来，让它随风散掉</small>
+            <strong>{t('烦恼粉碎机')}</strong>
+            <small>{t('把不开心丢进来，让它随风散掉')}</small>
           </span>
           <span className="worry-entry-arrow" aria-hidden="true">›</span>
         </button>
@@ -148,19 +150,19 @@ export function WorryShredder() {
                 <span className="worry-done-spark worry-done-spark--a">✦</span>
                 <span className="worry-done-spark worry-done-spark--b">✧</span>
               </div>
-              <p className="worry-comfort" role="status">{comfort}</p>
+              <p className="worry-comfort" role="status">{t(comfort)}</p>
               <div className="worry-done-actions">
-                <button type="button" className="worry-btn worry-btn--primary" onClick={again}>再丢一件</button>
-                <button type="button" className="worry-btn worry-btn--ghost" onClick={close}>返回</button>
+                <button type="button" className="worry-btn worry-btn--primary" onClick={again}>{t('再丢一件')}</button>
+                <button type="button" className="worry-btn worry-btn--ghost" onClick={close}>{t('返回')}</button>
               </div>
             </div>
           ) : (
             <>
               <div className="worry-card-head">
-                <h2><span className="worry-head-icon" aria-hidden="true">✦</span> 烦恼粉碎机</h2>
-                <button type="button" className="worry-close" aria-label="收起烦恼粉碎机" onClick={close}>×</button>
+                <h2><span className="worry-head-icon" aria-hidden="true">✦</span> {t('烦恼粉碎机')}</h2>
+                <button type="button" className="worry-close" aria-label={t('收起烦恼粉碎机')} onClick={close}>×</button>
               </div>
-              <p className="worry-hint">写下一件想丢掉的烦心事，只属于此刻，小W 不会保存它。</p>
+              <p className="worry-hint">{t('写下一件想丢掉的烦心事，只属于此刻，小W 不会保存它。')}</p>
 
               <div className="worry-stage">
                 {phase === 'input' ? (
@@ -168,10 +170,10 @@ export function WorryShredder() {
                     className="worry-input"
                     value={text}
                     onChange={(event) => setText(event.target.value.slice(0, MAX_WORRY))}
-                    placeholder="比如：今天被误会了，心里有点闷…"
+                    placeholder={t('比如：今天被误会了，心里有点闷…')}
                     rows={3}
                     maxLength={MAX_WORRY}
-                    aria-label="想丢掉的烦心事"
+                    aria-label={t('想丢掉的烦心事')}
                   />
                 ) : (
                   <div className="worry-burst" aria-live="polite">
@@ -217,7 +219,7 @@ export function WorryShredder() {
                     onClick={shred}
                     disabled={!text.trim()}
                   >
-                    ✦ 粉碎释放
+                    {t('✦ 粉碎释放')}
                   </button>
                 </div>
               )}

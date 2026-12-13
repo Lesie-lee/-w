@@ -11,6 +11,7 @@ import {
   type VoiceAdapterEvents,
   type VoiceSubtitle,
 } from '../lib/voiceTypes'
+import { useI18n } from '../lib/i18n'
 
 interface VoiceCallViewProps {
   onBack: () => void
@@ -37,6 +38,7 @@ function activityClass(state: CallState): string {
 }
 
 export function VoiceCallView({ onBack, adapterFactory }: VoiceCallViewProps) {
+  const { t } = useI18n()
   const [state, setState] = useState<CallState>('idle')
   const [detail, setDetail] = useState<string | null>(null)
   const [subtitles, setSubtitles] = useState<VoiceSubtitle[]>([])
@@ -118,7 +120,7 @@ export function VoiceCallView({ onBack, adapterFactory }: VoiceCallViewProps) {
         <button
           type="button"
           className="voice-back"
-          aria-label="返回文字聊天"
+          aria-label={t('返回文字聊天')}
           onClick={back}
         >
           <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -126,35 +128,35 @@ export function VoiceCallView({ onBack, adapterFactory }: VoiceCallViewProps) {
           </svg>
         </button>
         <div className="voice-title">
-          <h1>和小W聊一会儿</h1>
-          <p>{active ? '通话进行中' : '语音陪伴'}</p>
+          <h1>{t('和小W聊一会儿')}</h1>
+          <p>{t(active ? '通话进行中' : '语音陪伴')}</p>
         </div>
         <span className={active ? 'voice-live voice-live--on' : 'voice-live'} aria-hidden="true">
           <i />
         </span>
       </header>
 
-      <section className="voice-stage" aria-label="通话状态">
+      <section className="voice-stage" aria-label={t('通话状态')}>
         <div className="voice-glow" aria-hidden="true" />
         <div className={`voice-avatar ${activityClass(state)}`}>
-          <XiaoWAvatar mood={MOOD_BY_STATE[state]} size={180} title="小W · 语音陪伴形象" />
+          <XiaoWAvatar mood={MOOD_BY_STATE[state]} size={180} title={t('小W · 语音陪伴形象')} />
           <div className="voice-wave" aria-hidden="true">
             <i />
             <i />
             <i />
           </div>
         </div>
-        <p className="voice-status" role="status" aria-live="polite">{CALL_STATUS[state]}</p>
-        <p className="voice-hint">{CALL_HINT[state]}</p>
+        <p className="voice-status" role="status" aria-live="polite">{t(CALL_STATUS[state])}</p>
+        <p className="voice-hint">{t(CALL_HINT[state])}</p>
         {state === 'error' && detail && (
           <p className="voice-error" role="alert">{detail}</p>
         )}
       </section>
 
       {captionsOn && (
-      <section className="voice-subtitles" aria-label="通话字幕">
+      <section className="voice-subtitles" aria-label={t('通话字幕')}>
         {subtitles.length === 0 ? (
-          <p className="voice-subtitle-empty">开始通话后，你说的话和小W的回复会出现在这里。</p>
+          <p className="voice-subtitle-empty">{t('开始通话后，你说的话和小W的回复会出现在这里。')}</p>
         ) : (
           <ul>
             {subtitles.map((item) => (
@@ -168,7 +170,7 @@ export function VoiceCallView({ onBack, adapterFactory }: VoiceCallViewProps) {
                     : 'voice-line voice-line--me'
                 }
               >
-                <span className="voice-line-role">{item.role === 'user' ? '我' : '小W'}</span>
+                <span className="voice-line-role">{t(item.role === 'user' ? '我' : '小W')}</span>
                 <p>{item.text}</p>
               </li>
             ))}
@@ -177,21 +179,21 @@ export function VoiceCallView({ onBack, adapterFactory }: VoiceCallViewProps) {
       </section>
       )}
 
-      <div className="voice-controls" aria-label="通话控制">
+      <div className="voice-controls" aria-label={t('通话控制')}>
         {state === 'idle' || state === 'ended' ? (
           <button type="button" className="voice-btn voice-btn--start" onClick={() => void startCall()}>
-            开始通话
+            {t('开始通话')}
           </button>
         ) : state === 'error' ? (
           <button type="button" className="voice-btn voice-btn--start" onClick={retry}>
-            重试通话
+            {t('重试通话')}
           </button>
         ) : (
           <>
             <button
               type="button"
               className={muted ? 'voice-btn voice-btn--round is-off' : 'voice-btn voice-btn--round'}
-              aria-label={muted ? '恢复麦克风' : '静音麦克风'}
+              aria-label={t(muted ? '恢复麦克风' : '静音麦克风')}
               aria-pressed={muted}
               onClick={toggleMute}
             >
@@ -200,12 +202,12 @@ export function VoiceCallView({ onBack, adapterFactory }: VoiceCallViewProps) {
                 <path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" />
                 {muted && <path d="M4 4l16 16" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />}
               </svg>
-              <span>{muted ? '已静音' : '麦克风'}</span>
+              <span>{t(muted ? '已静音' : '麦克风')}</span>
             </button>
             <button
               type="button"
               className={speakerOn ? 'voice-btn voice-btn--round' : 'voice-btn voice-btn--round is-off'}
-              aria-label={speakerOn ? '关闭扬声器' : '开启扬声器'}
+              aria-label={t(speakerOn ? '关闭扬声器' : '开启扬声器')}
               aria-pressed={speakerOn}
               disabled={!adapterRef.current.capabilities.tts}
               onClick={toggleSpeaker}
@@ -214,27 +216,27 @@ export function VoiceCallView({ onBack, adapterFactory }: VoiceCallViewProps) {
                 <path d="M4 9h4l5-4v14l-5-4H4z" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinejoin="round" />
                 <path d="M16 9a4 4 0 0 1 0 6" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" />
               </svg>
-              <span>扬声器</span>
+              <span>{t('扬声器')}</span>
             </button>
             <button
               type="button"
               className="voice-btn voice-btn--hangup"
-              aria-label="挂断通话"
+              aria-label={t('挂断通话')}
               onClick={endCall}
             >
               <svg viewBox="0 0 24 24" aria-hidden="true">
                 <path d="M4.5 13.5c4-4 11-4 15 0l-1.8 3.2-3.2-.8-1-2.4a8 8 0 0 0-4 0l-1 2.4-3.2.8z" fill="currentColor" />
               </svg>
-              <span>挂断</span>
+              <span>{t('挂断')}</span>
             </button>
             {state === 'speaking' && adapterRef.current?.capabilities.bargeIn && (
               <button
                 type="button"
                 className="voice-btn voice-btn--interrupt"
-                aria-label="打断小W说话"
+                aria-label={t('打断小W说话')}
                 onClick={() => adapterRef.current?.bargeIn?.()}
               >
-                打断小W
+                {t('打断小W')}
               </button>
             )}
           </>
@@ -248,16 +250,16 @@ export function VoiceCallView({ onBack, adapterFactory }: VoiceCallViewProps) {
           aria-pressed={captionsOn}
           onClick={() => setCaptionsOn((open) => !open)}
         >
-          {captionsOn ? '关闭字幕' : '开启字幕'}
+          {t(captionsOn ? '关闭字幕' : '开启字幕')}
         </button>
         <button type="button" className="voice-text-btn" onClick={back}>
-          切换文字聊天
+          {t('切换文字聊天')}
         </button>
       </div>
 
-      {!captionsOn && <p className="voice-caption-off" role="note">字幕已关闭</p>}
+      {!captionsOn && <p className="voice-caption-off" role="note">{t('字幕已关闭')}</p>}
       <p className="voice-privacy-note" role="note">
-        {adapterRef.current?.capabilities.realAiVoice ? CLOUD_VOICE_NOTICE : LOCAL_VOICE_NOTICE}
+        {t(adapterRef.current?.capabilities.realAiVoice ? CLOUD_VOICE_NOTICE : LOCAL_VOICE_NOTICE)}
       </p>
     </div>
   )

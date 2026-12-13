@@ -9,6 +9,7 @@ import { XiaoWAvatar } from './XiaoWAvatar'
 import { MoodSupportCard } from './MoodSupportCard'
 import { WorryShredder } from './WorryShredder'
 import { isNegativeMood, openBreathing, supportLine as supportLineText } from '../lib/wellness'
+import { formatDateLabelEn, useI18n, weekdayEn } from '../lib/i18n'
 
 interface MoodViewProps {
   entries: MoodEntry[]
@@ -101,6 +102,7 @@ function YellowFace({ kind, size = 46 }: { kind: FaceKind; size?: number }) {
 }
 
 export function MoodView({ entries, onSave, onNavigate }: MoodViewProps) {
+  const { t, lang } = useI18n()
   const [content, setContent] = useState('')
   const [sticker, setSticker] = useState<StickerKey | null>(null)
   const [feedback, setFeedback] = useState<SaveResult | null>(null)
@@ -113,7 +115,7 @@ export function MoodView({ entries, onSave, onNavigate }: MoodViewProps) {
     if (celebrateTimer.current !== null) window.clearTimeout(celebrateTimer.current)
   }, [])
   const today = todayKey()
-  const weekday = WEEKDAYS[new Date().getDay()]
+  const weekday = lang === 'en' ? weekdayEn(new Date().getDay()) : WEEKDAYS[new Date().getDay()]
   const todayEntries = entries
     .filter((entry) => entry.date === today)
     .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
@@ -136,7 +138,7 @@ export function MoodView({ entries, onSave, onNavigate }: MoodViewProps) {
     // 偏负向情绪：完成记录后在本页平滑弹出情绪疏导卡片（不跳转）。
     // 正向情绪保持原有反馈：直接进入历史页。
     if (isNegativeMood(sticker ?? undefined)) {
-      setSupportLine(supportLineText(sticker ?? undefined))
+      setSupportLine(t(supportLineText(sticker ?? undefined)))
       setSupportOpen(true)
       return
     }
@@ -165,8 +167,8 @@ export function MoodView({ entries, onSave, onNavigate }: MoodViewProps) {
         <span className="home-deco home-deco--glow" aria-hidden="true" />
         <span className="home-deco home-deco--leaf" aria-hidden="true" />
         <div className="home-hero-copy">
-          <h1 className="home-heading">今天，也要<br />好好照顾自己。</h1>
-          <p className="home-date">{formatDateLabel(today)} · {weekday}</p>
+          <h1 className="home-heading">{t('今天，也要')}<br />{t('好好照顾自己。')}</h1>
+          <p className="home-date">{lang === 'en' ? formatDateLabelEn(today) : formatDateLabel(today)} · {weekday}</p>
         </div>
         <div className="home-hero-buddy" aria-hidden="true">
           <span className="home-spark home-spark--one" />
@@ -178,10 +180,10 @@ export function MoodView({ entries, onSave, onNavigate }: MoodViewProps) {
 
       <section className="home-card mood-pick" aria-labelledby="pick-title">
         <div className="home-card-head">
-          <h2 id="pick-title"><span className="head-icon">❤</span> 今天的心情怎么样？</h2>
-          <p>选一个最接近你现在感受的表情吧</p>
+          <h2 id="pick-title"><span className="head-icon">❤</span> {t('今天的心情怎么样？')}</h2>
+          <p>{t('选一个最接近你现在感受的表情吧')}</p>
         </div>
-        <div className="mood-pick-grid" role="group" aria-label="今日心情选择">
+        <div className="mood-pick-grid" role="group" aria-label={t('今日心情选择')}>
           {HOME_MOODS.map((item) => {
             const active = sticker === item.key
             return (
@@ -189,12 +191,12 @@ export function MoodView({ entries, onSave, onNavigate }: MoodViewProps) {
                 key={item.key}
                 type="button"
                 className={active ? 'pick-option is-selected' : 'pick-option'}
-                aria-label={item.aria}
+                aria-label={t(item.aria)}
                 aria-pressed={active}
                 onClick={() => setSticker(active ? null : (item.key as StickerKey))}
               >
                 <span className="pick-face"><YellowFace kind={item.face} /></span>
-                <span className="pick-label">{item.label}</span>
+                <span className="pick-label">{t(item.label)}</span>
               </button>
             )
           })}
@@ -203,16 +205,16 @@ export function MoodView({ entries, onSave, onNavigate }: MoodViewProps) {
 
       <section className="home-card mood-write mood-write--unified" aria-labelledby="write-title">
         <div className="home-card-head">
-          <h2 id="write-title"><span className="head-icon">✏</span> 写下今天的心情</h2>
-          <p>有什么事情让你产生了这样的感受？</p>
+          <h2 id="write-title"><span className="head-icon">✏</span> {t('写下今天的心情')}</h2>
+          <p>{t('有什么事情让你产生了这样的感受？')}</p>
         </div>
         <form onSubmit={handleSubmit} noValidate>
-          <label htmlFor="mood-content" className="sr-only">今天的心情</label>
+          <label htmlFor="mood-content" className="sr-only">{t('今天的心情')}</label>
           <textarea
             id="mood-content"
             value={content}
             onChange={(event) => setContent(event.target.value)}
-            placeholder="今天发生了什么？此刻有什么想法？…"
+            placeholder={t('今天发生了什么？此刻有什么想法？…')}
             rows={3}
             maxLength={MAX_CONTENT_LENGTH}
           />
@@ -220,31 +222,31 @@ export function MoodView({ entries, onSave, onNavigate }: MoodViewProps) {
             <span className="count">{content.trim().length} / {MAX_CONTENT_LENGTH}</span>
             <span className="write-note">
               <XiaoWAvatar mood="happy" size={20} className="mood-write-mini-buddy" />
-              小W一直愿意听你说说 ♡
+              {t('小W一直愿意听你说说 ♡')}
             </span>
           </div>
-          <button type="button" className="home-save-btn" aria-label="保存今天的心情" onClick={submitMood}>
-            保存今日心情
+          <button type="button" className="home-save-btn" aria-label={t('保存今天的心情')} onClick={submitMood}>
+            {t('保存今日心情')}
           </button>
         </form>
         {celebrating && (
           <p className="mood-celebrate" role="status" aria-live="polite">
             <span className="mood-celebrate-spark" aria-hidden="true">✨</span>
-            已帮你珍藏这份小确幸
+            {t('已帮你珍藏这份小确幸')}
           </p>
         )}
       </section>
 
-      <div className="mood-calm-actions" aria-label="轻量解压入口">
+      <div className="mood-calm-actions" aria-label={t('轻量解压入口')}>
         <button type="button" className="calm-pill calm-pill--breath" onClick={() => openBreathing()}>
           <span className="calm-pill-orb" aria-hidden="true" />
-          呼吸着陆
+          {t('呼吸着陆')}
         </button>
         <WorryShredder />
       </div>
       {feedback && (
         <p className={feedback.ok ? 'feedback ok' : 'feedback error'} role="status">
-          {feedback.message}
+          {t(feedback.message)}
         </p>
       )}
 
@@ -262,17 +264,23 @@ export function MoodView({ entries, onSave, onNavigate }: MoodViewProps) {
       <a
         href="#/history"
         className="mood-history-inline"
-        aria-label={`近 7 天已记录 ${recentDayCount} 天心情，去历史页查看完整轨迹`}
+        aria-label={lang === 'en'
+          ? `You logged ${recentDayCount} days in the last 7 days — see your full journey in History`
+          : `近 7 天已记录 ${recentDayCount} 天心情，去历史页查看完整轨迹`}
       >
         <span className="mood-history-inline-icon" aria-hidden="true">◷</span>
-        <span>近 7 天已记录 <strong>{recentDayCount}</strong> 天心情，去历史页查看完整轨迹</span>
+        {lang === 'en' ? (
+          <span>You logged <strong>{recentDayCount}</strong> days in the last 7 days — see your full journey in History</span>
+        ) : (
+          <span>近 7 天已记录 <strong>{recentDayCount}</strong> 天心情，去历史页查看完整轨迹</span>
+        )}
         <span className="mood-history-inline-arrow" aria-hidden="true">›</span>
       </a>
 
-      <section className="today-list" aria-label="今天的小收集">
-        <h3>今天的小收集 · {todayEntries.length}</h3>
+      <section className="today-list" aria-label={lang === 'en' ? "Today's little collection" : '今天的小收集'}>
+        <h3>{t('今天的小收集 · ')}{todayEntries.length}</h3>
         {todayEntries.length === 0 ? (
-          <p className="empty">今天还没有记录。挑一个喜欢的表情，写下第一句话就好。</p>
+          <p className="empty">{t('今天还没有记录。挑一个喜欢的表情，写下第一句话就好。')}</p>
         ) : (
           <ul className="entry-list">
             {todayEntries.map((entry) => (
@@ -284,7 +292,7 @@ export function MoodView({ entries, onSave, onNavigate }: MoodViewProps) {
                   {normalizeBlocks(entry.blocks).length > 0 && (
                     <div className="entry-blocks">
                       {blockLabels(entry.blocks ?? []).map((label) => (
-                        <span key={label}>{label}</span>
+                        <span key={label}>{t(label)}</span>
                       ))}
                     </div>
                   )}

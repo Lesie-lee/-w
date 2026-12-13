@@ -1,7 +1,9 @@
 import type { ReactNode } from 'react'
 import type { Route } from '../types'
+import { useI18n } from '../lib/i18n'
 import { XiaoWAvatar } from './XiaoWAvatar'
 import { FloatingMascot } from './FloatingMascot'
+import { LanguageToggle } from './LanguageToggle'
 
 type NavItem = { key: Route; label: string; aria: string; icon: ReactNode }
 
@@ -26,10 +28,12 @@ interface LayoutProps {
 
 export function Layout({ route, onNavigate, children }: LayoutProps) {
   const MASCOT_ROUTES: Route[] = ['mood', 'history', 'companion', 'author']
+  const { t } = useI18n()
   return (
     <div className="app-shell">
       {MASCOT_ROUTES.includes(route) && <FloatingMascot route={route} />}
       <div className={`phone-frame ${route === 'author' ? 'phone-frame--author' : ''}`}>
+        <LanguageToggle />
         {route === 'voice' || route === 'mood' || route === 'history' ? null : route === 'companion' || route === 'author' ? (
           <header className="app-bar chat-app-bar">
             <span className="chat-top-icon chat-top-icon--message" aria-hidden="true">
@@ -50,7 +54,7 @@ export function Layout({ route, onNavigate, children }: LayoutProps) {
             <button
               type="button"
               className="chat-top-icon chat-top-icon--grid"
-              aria-label={route === 'author' ? '写留言' : '开始聊天'}
+              aria-label={t(route === 'author' ? '写留言' : '开始聊天')}
               onClick={() => document.getElementById(route === 'author' ? 'author-input' : 'chat-input')?.focus()}
             >
               {route === 'author' ? (
@@ -72,8 +76,8 @@ export function Layout({ route, onNavigate, children }: LayoutProps) {
             <div className="app-bar-brand">
               <span className="brand-mark" aria-hidden="true">W</span>
               <span className="brand-copy">
-                <strong>小W XiaoW</strong>
-                <small>心情记录与 AI 陪伴</small>
+                <strong>{t('小W XiaoW')}</strong>
+                <small>{t('心情记录与 AI 陪伴')}</small>
               </span>
             </div>
             <span className="app-bar-actions" aria-hidden="true">
@@ -112,23 +116,23 @@ export function Layout({ route, onNavigate, children }: LayoutProps) {
             className={route === 'history' ? 'privacy-corner privacy-corner--history' : 'privacy-corner'}
             onClick={() => onNavigate('privacy')}
           >
-            隐私说明
+            {t('隐私说明')}
           </button>
         )}
 
         {route === 'voice' ? null : (
-        <nav className={route === 'mood' ? 'bottom-nav bottom-nav--home' : 'bottom-nav'} aria-label="主导航">
+        <nav className={route === 'mood' ? 'bottom-nav bottom-nav--home' : 'bottom-nav'} aria-label={t('主导航')}>
           {NAV.map((item) => (
             <button
               key={item.key}
               type="button"
               className={`nav-item ${route === item.key ? 'is-active' : ''}`}
-              aria-label={item.aria}
+              aria-label={t(item.aria)}
               aria-current={route === item.key ? 'page' : undefined}
               onClick={() => onNavigate(item.key)}
             >
               <span className="nav-icon" aria-hidden="true">{item.icon}</span>
-              <span className="nav-label">{item.label}</span>
+              <span className="nav-label">{t(item.label)}</span>
             </button>
           ))}
         </nav>

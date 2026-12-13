@@ -7,6 +7,13 @@ import { XiaoWAvatar, type XiaoWMood } from './XiaoWAvatar'
 import { HistoryLockPanel } from './HistoryLockPanel'
 import { MoodReceipt } from './MoodReceipt'
 import { isHistoryLockEnabled, moodPatternInsight, weeklyDigest } from '../lib/wellness'
+import {
+  groupLabelEn,
+  moodPatternInsightEn,
+  monthYearEn,
+  shortWeekdayEn,
+  useI18n,
+} from '../lib/i18n'
 
 interface HistoryViewProps {
   entries: MoodEntry[]
@@ -81,6 +88,8 @@ function positiveStreak(entries: MoodEntry[]): number {
 }
 
 export function HistoryView({ entries, onNavigate, notice, onNoticeConsumed }: HistoryViewProps) {
+  const { t, lang } = useI18n()
+  const glabel = (key: string) => (lang === 'en' ? groupLabelEn(key) : groupLabel(key))
   const groups = useMemo(() => groupByDate(entries), [entries])
   const now = new Date()
   const [viewYear, setViewYear] = useState(now.getFullYear())
@@ -94,7 +103,10 @@ export function HistoryView({ entries, onNavigate, notice, onNoticeConsumed }: H
   const lockEnabled = isHistoryLockEnabled()
   const digest = useMemo(() => weeklyDigest(entries), [entries])
   // 小W观察：纯本地计算，不发任何请求；记录不足或规律不稳定时整行隐藏。
-  const patternNote = useMemo(() => moodPatternInsight(entries), [entries])
+  const patternNote = useMemo(
+    () => (lang === 'en' ? moodPatternInsightEn(entries) : moodPatternInsight(entries)),
+    [entries, lang],
+  )
 
   const stats = useMemo(() => {
     const marked = entries.filter((entry) => isStickerKey(entry.sticker))
@@ -180,8 +192,8 @@ export function HistoryView({ entries, onNavigate, notice, onNoticeConsumed }: H
       <header className="history-hero">
         <span className="history-hero-glow" aria-hidden="true" />
         <div className="history-hero-copy">
-          <h1>历史记录</h1>
-          <p>回顾每一天的心情，<br />看见更完整的自己 ♥</p>
+          <h1>{t('历史记录')}</h1>
+          <p>{t('回顾每一天的心情，')}<br />{t('看见更完整的自己 ♥')}</p>
         </div>
         <div className="history-hero-buddy" aria-hidden="true">
           <XiaoWAvatar mood="happy" size={112} />
@@ -190,17 +202,17 @@ export function HistoryView({ entries, onNavigate, notice, onNoticeConsumed }: H
         <button
           type="button"
           className={`history-lock-toggle${lockEnabled ? ' is-on' : ''}`}
-          aria-label={lockEnabled ? '管理隐私锁' : '开启隐私锁'}
+          aria-label={t(lockEnabled ? '管理隐私锁' : '开启隐私锁')}
           aria-pressed={lockEnabled}
-          title={lockEnabled ? '隐私锁已开启' : '点击开启隐私锁'}
+          title={t(lockEnabled ? '隐私锁已开启' : '点击开启隐私锁')}
           onClick={() => setLockPanelOpen(true)}
         >
           <span className="history-lock-toggle-icon" aria-hidden="true">🔒</span>
-          <span className="history-lock-toggle-label">{lockEnabled ? '已上锁' : '隐私锁'}</span>
+          <span className="history-lock-toggle-label">{t(lockEnabled ? '已上锁' : '隐私锁')}</span>
         </button>
       </header>
 
-      {notice && <p className="history-notice" role="status">{notice}</p>}
+      {notice && <p className="history-notice" role="status">{t(notice)}</p>}
 
       {/* 隐私锁：已开启且未解锁 → 拦截全部内容，仅保留头部与解锁面板 */}
       {locked ? (
@@ -219,65 +231,71 @@ export function HistoryView({ entries, onNavigate, notice, onNoticeConsumed }: H
           {/* 顶部数据概览：近 7 天小结 + 4 宫格合并为一张卡，消除重复「记录天数」 */}
           <section
             className={patternNote ? 'history-overview-card has-pattern' : 'history-overview-card'}
-            aria-label="近 7 天心情概览"
+            aria-label={t('近 7 天心情概览')}
           >
             <div className="history-overview-head">
-              <span className="history-week-title">近 7 天情绪小结</span>
-              <span className="history-week-badge">{digest.hasAny ? `${digest.days} 天有记录` : '本周尚无记录'}</span>
+              <span className="history-week-title">{t('近 7 天情绪小结')}</span>
+              <span className="history-week-badge">
+                {digest.hasAny
+                  ? (lang === 'en' ? `${digest.days} days logged` : `${digest.days} 天有记录`)
+                  : t('本周尚无记录')}
+              </span>
             </div>
             {digest.hasAny ? (
-              <p className="history-week-cheer">小W 想对你说：{digest.cheer}</p>
+              <p className="history-week-cheer">{t('小W 想对你说：')}{t(digest.cheer)}</p>
             ) : (
               <p className="history-week-empty">
-                这周还没有记录。写下一句当下的感受，小W 就能陪你看见情绪的变化。
-                <button type="button" className="history-week-cta" onClick={() => onNavigate('mood')}>写一句今天的心情</button>
+                {t('这周还没有记录。写下一句当下的感受，小W 就能陪你看见情绪的变化。')}
+                <button type="button" className="history-week-cta" onClick={() => onNavigate('mood')}>{t('写一句今天的心情')}</button>
               </p>
             )}
             {patternNote && (
-              <p className="history-pattern-note" aria-label="小W观察">
+              <p className="history-pattern-note" aria-label={t('小W观察')}>
                 <span aria-hidden="true">✦</span>
-                <span>小W观察：{patternNote}</span>
+                <span>{t('小W观察：')}{patternNote}</span>
               </p>
             )}
-            <div className="history-stats" aria-label="心情概览">
+            <div className="history-stats" aria-label={t('心情概览')}>
               <div className="history-stat">
                 <span className="history-stat-icon history-stat-icon--days" aria-hidden="true">▦</span>
                 <strong>{stats.days}</strong>
-                <small>记录天数</small>
+                <small>{t('记录天数')}</small>
               </div>
               <div className="history-stat">
                 <span className="history-stat-icon history-stat-icon--rate" aria-hidden="true">☺</span>
                 <strong>{stats.rate}</strong>
-                <small>积极情绪</small>
+                <small>{t('积极情绪')}</small>
               </div>
               <div className="history-stat">
                 <span className="history-stat-icon history-stat-icon--score" aria-hidden="true">★</span>
                 <strong>{stats.score}</strong>
-                <small>心情评分</small>
+                <small>{t('心情评分')}</small>
               </div>
               <div className="history-stat">
                 <span className="history-stat-icon history-stat-icon--streak" aria-hidden="true">♥</span>
                 <strong>{stats.streak}</strong>
-                <small>连续好心情</small>
+                <small>{t('连续好心情')}</small>
               </div>
             </div>
             <div className="history-week-foot">
               <button type="button" className="history-receipt-btn" onClick={() => setReceiptOpen(true)}>
                 <span className="history-receipt-icon" aria-hidden="true">🧾</span>
-                打印治愈小票
+                {t('打印治愈小票')}
               </button>
             </div>
           </section>
 
-          <section className="history-calendar" aria-label="心情月历">
+          <section className="history-calendar" aria-label={t('心情月历')}>
             <div className="history-calendar-head">
-              <button type="button" className="history-month-btn" aria-label="上个月" onClick={() => shiftMonth(-1)}>‹</button>
-              <strong>{viewYear}年{viewMonth + 1}月</strong>
-              <button type="button" className="history-month-btn" aria-label="下个月" onClick={() => shiftMonth(1)}>›</button>
+              <button type="button" className="history-month-btn" aria-label={t('上个月')} onClick={() => shiftMonth(-1)}>‹</button>
+              <strong>{lang === 'en' ? monthYearEn(viewYear, viewMonth) : `${viewYear}年${viewMonth + 1}月`}</strong>
+              <button type="button" className="history-month-btn" aria-label={t('下个月')} onClick={() => shiftMonth(1)}>›</button>
             </div>
             <div className="history-calendar-grid" role="grid">
-              {WEEKDAYS.map((day) => (
-                <span key={day} className="history-weekday" role="columnheader">{day}</span>
+              {WEEKDAYS.map((day, index) => (
+                <span key={day} className="history-weekday" role="columnheader">
+                  {lang === 'en' ? shortWeekdayEn(index) : day}
+                </span>
               ))}
               {cells.map((day, index) => {
                 if (day === null) return <span key={`blank-${index}`} className="history-cell is-blank" />
@@ -295,7 +313,9 @@ export function HistoryView({ entries, onNavigate, notice, onNoticeConsumed }: H
                     type="button"
                     role="gridcell"
                     className={className}
-                    aria-label={`${viewMonth + 1}月${day}日${dayEntries.length ? `，${dayEntries.length}条记录` : ''}`}
+                    aria-label={lang === 'en'
+                      ? `${monthYearEn(viewYear, viewMonth).split(' ')[0]} ${day}${dayEntries.length ? `, ${dayEntries.length} entries` : ''}`
+                      : `${viewMonth + 1}月${day}日${dayEntries.length ? `，${dayEntries.length}条记录` : ''}`}
                     aria-pressed={focusDate === key}
                     onClick={() => setFocusDate((prev) => (prev === key ? null : key))}
                   >
@@ -307,17 +327,17 @@ export function HistoryView({ entries, onNavigate, notice, onNoticeConsumed }: H
             </div>
             <div className="history-calendar-foot">
               {focusDate && (
-                <button type="button" className="history-clear-focus" onClick={() => setFocusDate(null)}>查看全部记录</button>
+                <button type="button" className="history-clear-focus" onClick={() => setFocusDate(null)}>{t('查看全部记录')}</button>
               )}
-              <button type="button" className="history-back-today" onClick={goToday}>回到今天</button>
+              <button type="button" className="history-back-today" onClick={goToday}>{t('回到今天')}</button>
             </div>
           </section>
 
           {focusDate && peekEntries.length > 0 && (
-            <div className="history-day-peek" role="group" aria-label={`${groupLabel(focusDate)} 的心情手账`}>
+            <div className="history-day-peek" role="group" aria-label={`${glabel(focusDate)}${t('的心情手账')}`}>
               <div className="history-day-peek-head">
-                <span className="history-day-peek-title">{groupLabel(focusDate)} · 手账</span>
-                <span className="history-day-peek-count">{peekEntries.length} 条</span>
+                <span className="history-day-peek-title">{glabel(focusDate)}{t(' · 手账')}</span>
+                <span className="history-day-peek-count">{peekEntries.length}{t(' 条')}</span>
               </div>
               <ul className="history-day-peek-list">
                 {peekEntries.map((entry) => {
@@ -328,7 +348,7 @@ export function HistoryView({ entries, onNavigate, notice, onNoticeConsumed }: H
                         <XiaoWAvatar mood={view.mood} size={30} />
                       </span>
                       <span className="history-day-peek-main">
-                        <strong>{view.label} <span aria-hidden="true">{view.emoji}</span></strong>
+                        <strong>{t(view.label)} <span aria-hidden="true">{view.emoji}</span></strong>
                         <span className="history-day-peek-text">{entry.content}</span>
                         <time dateTime={entry.createdAt}>{formatTime(entry.createdAt)}</time>
                       </span>
@@ -341,29 +361,29 @@ export function HistoryView({ entries, onNavigate, notice, onNoticeConsumed }: H
           {peekIsPastEmpty && (
             <div className="history-day-peek history-day-peek--empty" role="note">
               <XiaoWAvatar mood="empathy" size={34} />
-              <span>这一天还没有记录，要补记一句吗？</span>
-              <button type="button" className="history-day-peek-go" onClick={() => onNavigate('mood')}>去记录 ›</button>
+              <span>{t('这一天还没有记录，要补记一句吗？')}</span>
+              <button type="button" className="history-day-peek-go" onClick={() => onNavigate('mood')}>{t('去记录 ›')}</button>
             </div>
           )}
 
-          {focusDate && <h2 className="history-focus-title">{groupLabel(focusDate)} 的记录</h2>}
+          {focusDate && <h2 className="history-focus-title">{glabel(focusDate)}{t(' 的记录')}</h2>}
 
           {groups.length === 0 ? (
             <div className="history-empty">
               <XiaoWAvatar mood="empathy" size={96} />
-              <p>这里还空着，从今天开始写第一笔吧。</p>
+              <p>{t('这里还空着，从今天开始写第一笔吧。')}</p>
               <button type="button" className="history-empty-btn" onClick={() => onNavigate('mood')}>
-                去记录今天的心情
+                {t('去记录今天的心情')}
               </button>
             </div>
           ) : (
             <div className="history-groups">
-              <p className="history-summary">共 {entries.length} 条记录</p>
+              <p className="history-summary">{lang === 'en' ? `${entries.length} entries in total` : `共 ${entries.length} 条记录`}</p>
               {shownGroups.map((group) => (
                 <section key={group.date} className="history-day-group">
                   <h2>
-                    {groupLabel(group.date)}
-                    {group.date === todayKey() && <span className="history-today-badge">今天</span>}
+                    {glabel(group.date)}
+                    {group.date === todayKey() && <span className="history-today-badge">{t('今天')}</span>}
                   </h2>
                   <ul className="history-entry-list">
                     {group.entries.map((entry) => {
@@ -374,7 +394,9 @@ export function HistoryView({ entries, onNavigate, notice, onNoticeConsumed }: H
                           <button
                             type="button"
                             className="history-entry"
-                            aria-label={`查看 ${groupLabel(group.date)} ${view.label} 的完整记录`}
+                            aria-label={lang === 'en'
+                              ? `View ${glabel(group.date)} ${t(view.label)} — full entry`
+                              : `查看 ${glabel(group.date)} ${view.label} 的完整记录`}
                             onClick={() => setDetailEntry(entry)}
                           >
                             <span className="history-entry-avatar" style={{ background: view.color }} aria-hidden="true">
@@ -382,13 +404,13 @@ export function HistoryView({ entries, onNavigate, notice, onNoticeConsumed }: H
                             </span>
                             <span className="history-entry-main">
                               <span className="history-entry-title">
-                                {view.label} <span aria-hidden="true">{view.emoji}</span>
+                                {t(view.label)} <span aria-hidden="true">{view.emoji}</span>
                               </span>
                               <span className="history-entry-summary">{entry.content}</span>
                               <span className="history-entry-meta">
                                 <time dateTime={entry.createdAt}>{formatTime(entry.createdAt)}</time>
                                 {tags.slice(0, 2).map((tag) => (
-                                  <span key={tag} className="history-entry-tag">{tag}</span>
+                                  <span key={tag} className="history-entry-tag">{t(tag)}</span>
                                 ))}
                               </span>
                             </span>
@@ -406,7 +428,7 @@ export function HistoryView({ entries, onNavigate, notice, onNoticeConsumed }: H
           <button
             type="button"
             className="fab-add"
-            aria-label="记录今天的心情"
+            aria-label={t('记录今天的心情')}
             onClick={() => onNavigate('mood')}
           >
             <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -426,13 +448,13 @@ export function HistoryView({ entries, onNavigate, notice, onNoticeConsumed }: H
             className="history-detail"
             role="dialog"
             aria-modal="true"
-            aria-label="完整记录"
+            aria-label={t('完整记录')}
             onClick={(event) => event.stopPropagation()}
           >
             <button
               type="button"
               className="history-detail-close"
-              aria-label="关闭详情"
+              aria-label={t('关闭详情')}
               onClick={() => setDetailEntry(null)}
             >
               ×
@@ -442,14 +464,14 @@ export function HistoryView({ entries, onNavigate, notice, onNoticeConsumed }: H
                 <XiaoWAvatar mood={detailView.mood} size={56} />
               </span>
               <div>
-                <h3>{detailView.label} <span aria-hidden="true">{detailView.emoji}</span></h3>
-                <p>{groupLabel(detailEntry.date)} · {formatTime(detailEntry.createdAt)}</p>
+                <h3>{t(detailView.label)} <span aria-hidden="true">{detailView.emoji}</span></h3>
+                <p>{glabel(detailEntry.date)} · {formatTime(detailEntry.createdAt)}</p>
               </div>
             </div>
             <p className="history-detail-content">{detailEntry.content}</p>
             {detailTags.length > 0 && (
               <div className="history-detail-tags">
-                {detailTags.map((tag) => <span key={tag}>{tag}</span>)}
+                {detailTags.map((tag) => <span key={tag}>{t(tag)}</span>)}
               </div>
             )}
           </div>

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { Route } from '../types'
+import { useI18n } from '../lib/i18n'
 import { XiaoWAvatar } from './XiaoWAvatar'
 
 /**
@@ -47,6 +48,7 @@ function readSaved(): SavedPos | null {
 }
 
 export function FloatingMascot({ route }: { route: Route }) {
+  const { t } = useI18n()
   const [pos, setPos] = useState<SavedPos | null>(null)
   const [dragging, setDragging] = useState(false)
   const [dormant, setDormant] = useState(false)
@@ -210,14 +212,14 @@ export function FloatingMascot({ route }: { route: Route }) {
       onPointerCancel={onPointerCancel}
       role="button"
       tabIndex={0}
-      aria-label="小W 悬浮伙伴，可拖动或点击互动"
+      aria-label={t('小W 悬浮伙伴，可拖动或点击互动')}
     >
       <div className={`floating-mascot__body ${pop ? 'is-pop' : ''}`}>
         <XiaoWAvatar size={SIZE} mood={dormant ? 'thinking' : 'idle'} variant="inline" />
       </div>
       {bubble && (
         <div className={`floating-mascot__bubble ${shownPos.edge === 'left' ? 'is-left' : 'is-right'}`} role="status">
-          {bubble}
+          {t(bubble)}
         </div>
       )}
     </div>

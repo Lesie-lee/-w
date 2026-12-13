@@ -2395,3 +2395,110 @@ input:focus { box-shadow: 0 0 0 3px rgba(160, 185, 158, 0.24), var(--shadow-inne
   .mood-celebrate-spark { animation: none !important; }
 }
 
+/* ── 纯增量挂载：中英切换胶囊 ───────────────────────────────
+ * 位于 phone-frame 右上角安全区，避开右侧功能按钮；
+ * z-index 60 低于可拖动 FloatingMascot(70)，永不遮挡悬浮伙伴。
+ */
+.language-toggle {
+  position: absolute;
+  top: 18px;
+  right: 58px;
+  z-index: 60;
+  min-width: 36px;
+  height: 26px;
+  padding: 0 9px;
+  border: 1px solid rgba(122, 143, 124, 0.24);
+  border-radius: 999px;
+  background: rgba(252, 249, 240, 0.94);
+  color: #5a7561;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  line-height: 1;
+  text-align: center;
+  white-space: nowrap;
+  cursor: pointer;
+  box-shadow: 0 4px 12px -7px rgba(56, 72, 58, 0.38);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  transition: background 180ms ease, transform 180ms ease;
+}
+.language-toggle:hover { background: #fffdf8; }
+.language-toggle:active { transform: scale(0.94); }
+.language-toggle:focus-visible { outline: 2px solid #8fb79a; outline-offset: 2px; }
+.language-toggle--en {
+  color: #8a6f52;
+  border-color: rgba(170, 138, 96, 0.3);
+}
+
+/* ── 纯增量：仅英文态生效的弹性换行 / 防截断（中文态 100% 不受影响） ── */
+html[data-lang="en"], html[data-lang="en"] body { overflow-x: hidden; }
+
+html[data-lang="en"] .pick-label,
+html[data-lang="en"] .nav-label,
+html[data-lang="en"] .calm-pill,
+html[data-lang="en"] .home-save-btn,
+html[data-lang="en"] .history-week-cta,
+html[data-lang="en"] .history-week-badge,
+html[data-lang="en"] .history-stat small,
+html[data-lang="en"] .history-receipt-btn,
+html[data-lang="en"] .history-back-today,
+html[data-lang="en"] .history-clear-focus,
+html[data-lang="en"] .history-day-peek-go,
+html[data-lang="en"] .history-empty-btn,
+html[data-lang="en"] .mood-save-chip,
+html[data-lang="en"] .hug-again,
+html[data-lang="en"] .warm-toggle,
+html[data-lang="en"] .warm-panel-toggle,
+html[data-lang="en"] .sticker-send-toggle,
+html[data-lang="en"] .chat-mode-pill,
+html[data-lang="en"] .suggest-chip,
+html[data-lang="en"] .primary-btn,
+html[data-lang="en"] .voice-btn,
+html[data-lang="en"] .voice-text-btn,
+html[data-lang="en"] .receipt-save,
+html[data-lang="en"] .receipt-cancel,
+html[data-lang="en"] .safety-care-breathe,
+html[data-lang="en"] .mood-support-primary,
+html[data-lang="en"] .mood-support-dismiss,
+html[data-lang="en"] .landing-finish,
+html[data-lang="en"] .worry-btn,
+html[data-lang="en"] .author-notice-refresh,
+html[data-lang="en"] .history-lock-submit,
+html[data-lang="en"] .history-lock-reset,
+html[data-lang="en"] .brand-copy strong,
+html[data-lang="en"] .brand-copy small,
+html[data-lang="en"] .chat-top-title,
+html[data-lang="en"] .home-heading,
+html[data-lang="en"] .home-date,
+html[data-lang="en"] .history-week-cheer,
+html[data-lang="en"] .history-week-empty,
+html[data-lang="en"] .history-day-peek-title,
+html[data-lang="en"] .receipt-note,
+html[data-lang="en"] .privacy-view p {
+  overflow-wrap: anywhere;
+  word-break: normal;
+  text-wrap: pretty;
+}
+
+html[data-lang="en"] .chat-top-title,
+html[data-lang="en"] .history-overview-head,
+html[data-lang="en"] .history-calendar-head,
+html[data-lang="en"] .history-calendar-foot,
+html[data-lang="en"] .author-chat-status,
+html[data-lang="en"] .mood-write-foot,
+html[data-lang="en"] .worry-card-foot,
+html[data-lang="en"] .history-day-peek-head {
+  min-width: 0;
+}
+
+
+@media (prefers-reduced-motion: reduce) {
+  .language-toggle { transition: none; }
+}
+
+@media (max-width: 380px) {
+  .language-toggle { right: 52px; min-width: 32px; padding: 0 7px; }
+}
+
+
