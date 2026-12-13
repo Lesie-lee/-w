@@ -2195,3 +2195,73 @@ input:focus { box-shadow: 0 0 0 3px rgba(160, 185, 158, 0.24), var(--shadow-inne
   .companion-chat .mood-save-hint { animation: none !important; transition: none !important; }
 }
 
+/* ==========================================================================
+   ⑩ 体感确定性与本地规律洞察（纯前端展示层，零后端/API/轮询改动）
+   --------------------------------------------------------------------------
+   Companion：多阶段共情等待文案 + 断网/超时治愈兜底「再试一次」
+   History：小W观察行（本地计算，<2 条记录时整行隐藏，并压缩概览卡守住首屏）
+   ========================================================================== */
+.companion-chat .chat-care-fallback {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 10px 0 0;
+  padding: 9px 12px;
+  border: 1px solid rgba(224, 186, 151, 0.42);
+  border-radius: 14px;
+  background: rgba(255, 250, 242, 0.94);
+  color: #9a7350;
+  font-size: 11px;
+  line-height: 1.5;
+  animation: panel-pop 240ms var(--ease-calm) both;
+}
+.companion-chat .chat-care-retry {
+  flex: 0 0 auto;
+  min-height: 28px;
+  padding: 5px 12px;
+  border: 1px solid rgba(197, 157, 111, 0.55);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.9);
+  color: #9a6e42;
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: transform 200ms var(--ease-calm), border-color 200ms var(--ease-calm);
+}
+.companion-chat .chat-care-retry:hover { border-color: #cf9c62; }
+.companion-chat .chat-care-retry:active { transform: scale(0.96); }
+
+.history-overview-card.has-pattern { padding-top: 8px; padding-bottom: 7px; }
+.history-overview-card.has-pattern .history-week-cheer,
+.history-overview-card.has-pattern .history-week-empty { margin-bottom: 4px; }
+.history-overview-card .history-pattern-note {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  margin: 0 0 5px;
+  padding: 3px 8px;
+  border-radius: 9px;
+  background: rgba(255, 246, 226, 0.78);
+  color: #947448;
+  font-size: 10.5px;
+  line-height: 1.35;
+}
+.history-overview-card .history-pattern-note > span:first-child { flex: 0 0 auto; color: #d3a457; }
+.history-overview-card.has-pattern .history-stats { padding: 5px 2px 4px; }
+.history-overview-card.has-pattern .history-stat-icon { width: 22px; height: 22px; }
+.history-overview-card.has-pattern .history-week-foot { margin-top: 5px; }
+
+@media (min-width: 500px) {
+  .history-overview-card.has-pattern { padding: 7px 10px 6px; margin-bottom: 10px; }
+  .history-overview-card.has-pattern .history-stat-icon { width: 20px; height: 20px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .companion-chat .chat-care-fallback,
+  .companion-chat .chat-care-retry { animation: none !important; transition: none !important; }
+}
+

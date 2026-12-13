@@ -106,6 +106,41 @@ export function weeklyDigest(entries: MoodEntry[]): WeeklyDigest {
   }
 }
 
+/* ── 2b. 本地情绪规律洞察（纯计算，零网络请求） ───────────── */
+/**
+ * 从本地心情记录里找一条克制的观察：
+ * - 优先识别「低落后重新好起来」的自我修复轨迹；
+ * - 其次统计最常记录的时段（深夜/清晨/上午/午后/夜晚）。
+ * 记录不足 2 条或没有稳定规律时返回 null，由调用方整行隐藏。
+ */
+export function moodPatternInsight(entries: MoodEntry[]): string | null {
+  if (entries.length < 2) return null
+
+  const ordered = [...entries].sort((a, b) => a.createdAt.localeCompare(b.createdAt))
+  let recoveries = 0
+  for (let i = 1; i < ordered.length; i += 1) {
+    const before = isNegativeMood(ordered[i - 1].sticker, ordered[i - 1].blocks)
+    const after = isNegativeMood(ordered[i].sticker, ordered[i].blocks)
+    if (before && !after) recoveries += 1
+  }
+  if (recoveries >= 2) return `最近有 ${recoveries} 次从低落慢慢走回来，你很会照顾自己。`
+  if (recoveries === 1) return '低落后，你把自己慢慢找回来了，小W看见了。'
+
+  const buckets = new Map<string, number>()
+  for (const entry of entries) {
+    const hour = new Date(entry.createdAt).getHours()
+    const label = hour >= 23 || hour < 5 ? '深夜' : hour < 9 ? '清晨' : hour < 12 ? '上午' : hour < 18 ? '午后' : '夜晚'
+    buckets.set(label, (buckets.get(label) ?? 0) + 1)
+  }
+  let top = ''
+  let max = 0
+  for (const [label, count] of buckets) {
+    if (count > max) { max = count; top = label }
+  }
+  if (!top || max < 2) return null
+  return `你最常在「${top}」写心情，那时的自己也被好好接住了。`
+}
+
 /* ── 3. 历史页隐私锁 ─────────────────────────────────────── */
 const LOCK_KEY = 'xiaow.historyLock.v1'
 

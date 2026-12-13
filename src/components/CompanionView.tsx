@@ -80,6 +80,15 @@ function greetingFromMood(entry: MoodEntry | null): string | null {
     : `${context}这份心情真好，要不要多说一点，让我也替你高兴一会儿？`
 }
 
+/**
+ * 断网/超时兜底：复用本地模拟回复生成器，补一句不打断陪伴的温柔说明。
+ * 纯本地生成，不触发任何网络请求，也不修改 API 请求体。
+ */
+function localCareReply(text: string): string {
+  const base = createMockReply(text)
+  return `${base} 这会儿网络有点小状况，小W 先把这句话放在这里陪你。`
+}
+
 function timeGreeting(): string {
   const hour = new Date().getHours()
   if (hour < 5) return '夜深了，还醒着呀。要不要和我说说话？'
@@ -119,9 +128,10 @@ export function CompanionView({ initialText, onInitialTextConsumed, voiceActive,
   const [moodSavedIds, setMoodSavedIds] = useState<Set<string>>(() => new Set())
   const [moodSavedHint, setMoodSavedHint] = useState<string | null>(null)
   const [waiting, setWaiting] = useState(false)
+  const [waitLong, setWaitLong] = useState(false)
+  const [fallbackText, setFallbackText] = useState<string | null>(null)
   const [mode, setMode] = useState<Mode>(() => (getProviderName() === 'http' ? 'checking' : 'mock'))
   const [, setHealth] = useState<ProviderHealth | null>(null)
-  const [error, setError] = useState<string | null>(null)
   const [empathyActive, setEmpathyActive] = useState(false)
   const [buddyAction, setBuddyAction] = useState<BuddyAction>('none')
   const [stickerPanelOpen, setStickerPanelOpen] = useState(false)
@@ -141,6 +151,17 @@ export function CompanionView({ initialText, onInitialTextConsumed, voiceActive,
   const stickerReplyTimer = useRef<number | null>(null)
   const inputRef = useRef<HTMLInputElement>(null)
   const moodHintTimer = useRef<number | null>(null)
+  const waitPhaseTimer = useRef<number | null>(null)
+  const requestTimeoutTimer = useRef<number | null>(null)
+  const timedOutRef = useRef(false)
+
+  const clearWaitTimers = () => {
+    if (waitPhaseTimer.current !== null) window.clearTimeout(waitPhaseTimer.current)
+    if (requestTimeoutTimer.current !== null) window.clearTimeout(requestTimeoutTimer.current)
+    waitPhaseTimer.current = null
+    requestTimeoutTimer.current = null
+    timedOutRef.current = false
+  }
 
   const buddyState = waiting
     ? 'thinking'
@@ -176,6 +197,7 @@ export function CompanionView({ initialText, onInitialTextConsumed, voiceActive,
   useEffect(() => {
     return () => {
       abortRef.current?.abort()
+      clearWaitTimers()
       for (const timer of [empathyTimer, actionTimer, hugTimer, stickerReplyTimer, moodHintTimer]) {
         if (timer.current !== null) window.clearTimeout(timer.current)
       }
@@ -223,8 +245,11 @@ export function CompanionView({ initialText, onInitialTextConsumed, voiceActive,
     setMessages((prev) => [...prev, userMessage])
     setInput('')
     setWaiting(true)
-    setError(null)
+    setWaitLong(false)
+    setFallbackText(null)
     setEmpathyActive(false)
+    clearWaitTimers()
+    waitPhaseTimer.current = window.setTimeout(() => setWaitLong(true), 1500)
 
     if (!restHintShown.current &&
         shouldHintAfterTurns([...messages, userMessage].filter((m) => m.role === 'user').length)) {
@@ -242,6 +267,7 @@ export function CompanionView({ initialText, onInitialTextConsumed, voiceActive,
         source: 'mock',
       }
       setMessages((prev) => [...prev, replyMessage])
+      clearWaitTimers()
       setWaiting(false)
       showEmpathy()
       reactToReply(reply, text)
@@ -251,6 +277,12 @@ export function CompanionView({ initialText, onInitialTextConsumed, voiceActive,
 
     const controller = new AbortController()
     abortRef.current = controller
+    timedOutRef.current = false
+    // 前端主动超时：超时后走本地治愈兜底，不修改任何后端/API 请求体。
+    requestTimeoutTimer.current = window.setTimeout(() => {
+      timedOutRef.current = true
+      controller.abort()
+    }, 15000)
     try {
       const result = await sendChat([...messages, userMessage], controller.signal, chatMode)
       const replyMessage: ChatMessage = {
@@ -265,10 +297,22 @@ export function CompanionView({ initialText, onInitialTextConsumed, voiceActive,
       reactToReply(result.reply, text)
       rememberIfDue([...messages, userMessage, replyMessage])
     } catch (reason) {
-      if (reason instanceof DOMException && reason.name === 'AbortError') return
-      setError(reason instanceof Error ? reason.message : '发送失败，请稍后再试。')
-      setEmpathyActive(false)
+      // 主动取消（如切页）保持静默；超时与网络异常走温柔兜底，不展示技术报错。
+      if (reason instanceof DOMException && reason.name === 'AbortError' && !timedOutRef.current) return
+      const reply = localCareReply(text)
+      const replyMessage: ChatMessage = {
+        id: localId(),
+        role: 'assistant',
+        content: reply,
+        createdAt: new Date().toISOString(),
+      }
+      setMessages((prev) => [...prev, replyMessage])
+      setFallbackText(text)
+      showEmpathy()
+      reactToReply(reply, text)
+      rememberIfDue([...messages, userMessage, replyMessage])
     } finally {
+      clearWaitTimers()
       abortRef.current = null
       setWaiting(false)
     }
@@ -539,8 +583,27 @@ export function CompanionView({ initialText, onInitialTextConsumed, voiceActive,
             <button type="button" onClick={() => setRestHintOpen(false)}>知道了</button>
           </div>
         )}
-        {waiting && <p className="typing" aria-live="polite">小W 正在认真听……</p>}
-        {error && <p className="chat-error" role="alert">{error}</p>}
+        {waiting && (
+          <p className="typing" aria-live="polite">
+            {waitLong ? '小W正在为你整理温暖的回应…' : '小W正在认真倾听…'}
+          </p>
+        )}
+        {fallbackText && (
+          <div className="chat-care-fallback" role="status">
+            <span>网络这会儿有点小状况，小W 先把话留在这里陪你。</span>
+            <button
+              type="button"
+              className="chat-care-retry"
+              onClick={() => {
+                const retry = fallbackText
+                setFallbackText(null)
+                void sendText(retry)
+              }}
+            >
+              再试一次
+            </button>
+          </div>
+        )}
 
         <div className="warm-panel">
           <button

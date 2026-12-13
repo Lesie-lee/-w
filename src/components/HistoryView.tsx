@@ -6,7 +6,7 @@ import { isStickerKey, type StickerKey } from '../lib/stickers'
 import { XiaoWAvatar, type XiaoWMood } from './XiaoWAvatar'
 import { HistoryLockPanel } from './HistoryLockPanel'
 import { MoodReceipt } from './MoodReceipt'
-import { isHistoryLockEnabled, weeklyDigest } from '../lib/wellness'
+import { isHistoryLockEnabled, moodPatternInsight, weeklyDigest } from '../lib/wellness'
 
 interface HistoryViewProps {
   entries: MoodEntry[]
@@ -93,6 +93,8 @@ export function HistoryView({ entries, onNavigate, notice, onNoticeConsumed }: H
   const [receiptOpen, setReceiptOpen] = useState(false)
   const lockEnabled = isHistoryLockEnabled()
   const digest = useMemo(() => weeklyDigest(entries), [entries])
+  // 小W观察：纯本地计算，不发任何请求；记录不足或规律不稳定时整行隐藏。
+  const patternNote = useMemo(() => moodPatternInsight(entries), [entries])
 
   const stats = useMemo(() => {
     const marked = entries.filter((entry) => isStickerKey(entry.sticker))
@@ -212,7 +214,10 @@ export function HistoryView({ entries, onNavigate, notice, onNoticeConsumed }: H
       {!locked && (
         <>
           {/* 顶部数据概览：近 7 天小结 + 4 宫格合并为一张卡，消除重复「记录天数」 */}
-          <section className="history-overview-card" aria-label="近 7 天心情概览">
+          <section
+            className={patternNote ? 'history-overview-card has-pattern' : 'history-overview-card'}
+            aria-label="近 7 天心情概览"
+          >
             <div className="history-overview-head">
               <span className="history-week-title">近 7 天情绪小结</span>
               <span className="history-week-badge">{digest.hasAny ? `${digest.days} 天有记录` : '本周尚无记录'}</span>
@@ -223,6 +228,12 @@ export function HistoryView({ entries, onNavigate, notice, onNoticeConsumed }: H
               <p className="history-week-empty">
                 这周还没有记录。写下一句当下的感受，小W 就能陪你看见情绪的变化。
                 <button type="button" className="history-week-cta" onClick={() => onNavigate('mood')}>写一句今天的心情</button>
+              </p>
+            )}
+            {patternNote && (
+              <p className="history-pattern-note" aria-label="小W观察">
+                <span aria-hidden="true">✦</span>
+                <span>小W观察：{patternNote}</span>
               </p>
             )}
             <div className="history-stats" aria-label="心情概览">
