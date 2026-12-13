@@ -1,5 +1,8 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
-import type { ChatMessage } from '../types'
+import type { ChatMessage, MoodEntry, SaveResult } from '../types'
+import { loadEntries } from '../lib/storage'
+import { todayKey } from '../lib/date'
+import { isNegativeMood } from '../lib/wellness'
 import { fetchProviderHealth, getProviderName, sendChat, type ProviderHealth } from '../lib/aiProvider'
 import { createMockReply } from '../lib/mockProvider'
 import { parseChatStickers } from '../lib/chatStickers'
@@ -38,6 +41,45 @@ const QUICK_MOODS = [
   { label: '小确幸', text: '想分享一个小确幸：' },
 ] as const
 
+/* ── AI-Native 上下文闭环（纯前端：localStorage + 本地规则，零 API/轮询改动） ── */
+const STICKER_LABEL: Record<string, string> = {
+  sun: '开心', leaf: '平静', heart: '幸福', star: '有期待', moon: '有点低落', cloud: '有点焦虑',
+}
+
+/** 动态破冰胶囊：按最近心情的情绪极性匹配，降低倾诉冷启动门槛。 */
+const PROMPT_CHIPS_NEGATIVE = [
+  '只想吐槽，不想听大道理',
+  '帮我理清现在乱糟糟的思绪',
+  '给我一点温暖的鼓励吧',
+] as const
+const PROMPT_CHIPS_POSITIVE = [
+  '分享一件今天的小确幸',
+  '陪我随便聊聊放松一下',
+  '帮我制定一个今晚的小目标',
+] as const
+
+/** 取最近一条心情（跨天也可，按 createdAt 倒序）；无记录返回 null。 */
+function recentMoodEntry(entries: MoodEntry[]): MoodEntry | null {
+  if (!entries.length) return null
+  return [...entries].sort((a, b) => b.createdAt.localeCompare(a.createdAt))[0]
+}
+
+/**
+ * 带记忆温度的个性化开场白：读取最近心情标签 + 简短上下文。
+ * 今日已记录才启用；否则返回 null，由调用方沿用原有欢迎语。
+ */
+function greetingFromMood(entry: MoodEntry | null): string | null {
+  if (!entry || entry.date !== todayKey()) return null
+  const label = (entry.sticker && STICKER_LABEL[entry.sticker]) || '此刻的感受'
+  const clean = entry.content.trim().replace(/\s+/g, ' ')
+  const chars = Array.from(clean)
+  const quote = chars.length > 18 ? `${chars.slice(0, 18).join('')}…` : clean
+  const context = quote ? `你写的是「${label}」——「${quote}」。` : `你今天记录了「${label}」。`
+  return isNegativeMood(entry.sticker, entry.blocks)
+    ? `${context}若愿意，和我说说就好，小W一直在这里陪着你。`
+    : `${context}这份心情真好，要不要多说一点，让我也替你高兴一会儿？`
+}
+
 function timeGreeting(): string {
   const hour = new Date().getHours()
   if (hour < 5) return '夜深了，还醒着呀。要不要和我说说话？'
@@ -57,17 +99,25 @@ interface CompanionViewProps {
   voiceActive?: boolean
   onVoiceEnter?: () => void
   onVoiceExit?: () => void
+  /** 本地心情记录，用于跨页上下文感知（纯前端读取，不触发任何后端调用） */
+  entries?: MoodEntry[]
+  /** 复用 App 现有保存通道，把 AI 回复沉淀进本地「今日收集」 */
+  onSaveMood?: (content: string, sticker?: string, blocks?: string[]) => SaveResult
 }
 
 function localId(): string {
   return `c-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`
 }
 
-export function CompanionView({ initialText, onInitialTextConsumed, voiceActive, onVoiceEnter, onVoiceExit }: CompanionViewProps) {
+export function CompanionView({ initialText, onInitialTextConsumed, voiceActive, onVoiceEnter, onVoiceExit, entries, onSaveMood }: CompanionViewProps) {
+  const moodEntries = entries ?? loadEntries()
+  const moodEntry = recentMoodEntry(moodEntries)
   const [messages, setMessages] = useState<ChatMessage[]>([
-    { ...WELCOME, content: greetingWithMemory(loadCapsule()) ?? timeGreeting() },
+    { ...WELCOME, content: greetingFromMood(moodEntry) ?? greetingWithMemory(loadCapsule()) ?? timeGreeting() },
   ])
   const [input, setInput] = useState('')
+  const [moodSavedIds, setMoodSavedIds] = useState<Set<string>>(() => new Set())
+  const [moodSavedHint, setMoodSavedHint] = useState<string | null>(null)
   const [waiting, setWaiting] = useState(false)
   const [mode, setMode] = useState<Mode>(() => (getProviderName() === 'http' ? 'checking' : 'mock'))
   const [, setHealth] = useState<ProviderHealth | null>(null)
@@ -89,6 +139,8 @@ export function CompanionView({ initialText, onInitialTextConsumed, voiceActive,
   const sentInitial = useRef<string | null>(null)
   const restHintShown = useRef(false)
   const stickerReplyTimer = useRef<number | null>(null)
+  const inputRef = useRef<HTMLInputElement>(null)
+  const moodHintTimer = useRef<number | null>(null)
 
   const buddyState = waiting
     ? 'thinking'
@@ -124,7 +176,7 @@ export function CompanionView({ initialText, onInitialTextConsumed, voiceActive,
   useEffect(() => {
     return () => {
       abortRef.current?.abort()
-      for (const timer of [empathyTimer, actionTimer, hugTimer, stickerReplyTimer]) {
+      for (const timer of [empathyTimer, actionTimer, hugTimer, stickerReplyTimer, moodHintTimer]) {
         if (timer.current !== null) window.clearTimeout(timer.current)
       }
     }
@@ -271,12 +323,43 @@ export function CompanionView({ initialText, onInitialTextConsumed, voiceActive,
     setWarmMoments(loadWarmMoments())
   }
 
+  const flashMoodHint = (id: string) => {
+    setMoodSavedHint(id)
+    if (moodHintTimer.current !== null) window.clearTimeout(moodHintTimer.current)
+    moodHintTimer.current = window.setTimeout(() => setMoodSavedHint(null), 2200)
+  }
+
+  /** AI 回复一键沉淀为本地「今日收集摘录」：复用 App 保存通道，按内容去重，失败静默不影响陪伴。 */
+  const saveReplyToMood = (message: ChatMessage) => {
+    if (moodSavedIds.has(message.id)) {
+      flashMoodHint(message.id)
+      return
+    }
+    const plain = parseChatStickers(message.content).text.replace(/\s+/g, ' ').trim()
+    if (!plain) return
+    const chars = Array.from(plain)
+    const excerpt = chars.length > 60 ? `${chars.slice(0, 60).join('')}…` : plain
+    const content = `小W陪伴摘录：${excerpt}`
+    const duplicated = loadEntries().some((entry) => entry.content === content)
+    if (!duplicated) {
+      const result = onSaveMood?.(content)
+      if (!result?.ok) return
+    }
+    setMoodSavedIds((prev) => new Set(prev).add(message.id))
+    flashMoodHint(message.id)
+  }
+
   const hugAgain = (id: string) => {
     triggerBuddyAction('hug')
     setHugHintFor(id)
     if (hugTimer.current !== null) window.clearTimeout(hugTimer.current)
     hugTimer.current = window.setTimeout(() => setHugHintFor(null), 2600)
   }
+
+  // 破冰胶囊随最近情绪切换：负向给宣泄/梳理/安抚，非负向给分享/闲聊/小目标。
+  const promptChips = moodEntry && isNegativeMood(moodEntry.sticker, moodEntry.blocks)
+    ? PROMPT_CHIPS_NEGATIVE
+    : PROMPT_CHIPS_POSITIVE
 
   const notice = {
     checking: {
@@ -428,6 +511,22 @@ export function CompanionView({ initialText, onInitialTextConsumed, voiceActive,
                       {isWarm ? '已收藏' : '收藏'}
                     </button>
                   )}
+                  {message.role === 'assistant' && message.id !== 'welcome' && (
+                    <div className="mood-save-row">
+                      <button
+                        type="button"
+                        className="mood-save-chip"
+                        aria-label="收藏进今日心情"
+                        aria-pressed={moodSavedIds.has(message.id)}
+                        onClick={() => saveReplyToMood(message)}
+                      >
+                        {moodSavedIds.has(message.id) ? '已收入 ♡' : '♡ 收藏进今日心情'}
+                      </button>
+                      {moodSavedHint === message.id && (
+                        <span className="mood-save-hint" role="status">已收入今日小收集 ♡</span>
+                      )}
+                    </div>
+                  )}
                   {message.source === 'mock' && <span className="mock-badge">模拟回复</span>}
                 </div>
               </li>
@@ -521,10 +620,27 @@ export function CompanionView({ initialText, onInitialTextConsumed, voiceActive,
             )}
           </div>
         </div>
+        {/* AI-Native 破冰胶囊：按最近心情动态匹配，点击直接填入输入框 */}
+        <div className="ai-prompt-chips" role="group" aria-label="快速倾诉胶囊">
+          {promptChips.map((text) => (
+            <button
+              key={text}
+              type="button"
+              className="ai-prompt-chip"
+              onClick={() => {
+                setInput(text)
+                inputRef.current?.focus()
+              }}
+            >
+              {text}
+            </button>
+          ))}
+        </div>
         <label htmlFor="chat-input" className="sr-only">写下想说的话</label>
         <div className="chat-controls">
           <input
             id="chat-input"
+            ref={inputRef}
             value={input}
             onChange={(event) => setInput(event.target.value)}
             placeholder="此刻你在想什么？"

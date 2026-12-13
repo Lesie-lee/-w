@@ -65,6 +65,8 @@ export default function App() {
       )}
       {(route === 'companion' || route === 'voice') && (
         <CompanionView
+          entries={entries}
+          onSaveMood={handleSave}
           voiceActive={route === 'voice'}
           onVoiceEnter={() => navigate('voice')}
           onVoiceExit={() => navigate('companion')}

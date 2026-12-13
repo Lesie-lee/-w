@@ -2115,3 +2115,83 @@ input:focus { box-shadow: 0 0 0 3px rgba(160, 185, 158, 0.24), var(--shadow-inne
 /* 双胶囊紧跟一体化卡片，独立成块 */
 .mood-write--unified + .mood-calm-actions { margin-top: 12px; }
 
+/* ==========================================================================
+   AI-Native 主动感知与上下文闭环（纯前端 UI，零后端/API/轮询改动）
+   --------------------------------------------------------------------------
+   ⑨ Companion：跨页情绪开场白 / 动态破冰胶囊 / AI 回复沉淀入口
+   ========================================================================== */
+
+/* ⑨ 输入框上方动态破冰胶囊：内部横向滚动，不撑破文档宽度 */
+.companion-chat .ai-prompt-chips {
+  display: flex;
+  gap: 8px;
+  margin: 0 0 11px;
+  padding: 2px 2px 4px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+.companion-chat .ai-prompt-chips::-webkit-scrollbar { display: none; }
+.companion-chat .ai-prompt-chip {
+  flex: 0 0 auto;
+  min-height: 34px;
+  padding: 7px 13px;
+  border: 1px solid rgba(196, 176, 220, 0.42);
+  border-radius: 999px;
+  background: linear-gradient(135deg, rgba(255, 252, 246, 0.96), rgba(244, 238, 250, 0.94));
+  color: #76658c;
+  font-size: 11.5px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  box-shadow: 0 6px 16px -12px rgba(96, 74, 130, 0.5);
+  transition: transform 200ms var(--ease-calm), border-color 200ms var(--ease-calm), box-shadow 200ms var(--ease-calm);
+}
+.companion-chat .ai-prompt-chip:hover {
+  border-color: rgba(155, 127, 212, 0.65);
+  box-shadow: 0 9px 18px -12px rgba(96, 74, 130, 0.65);
+}
+.companion-chat .ai-prompt-chip:active { transform: scale(0.97); }
+
+/* ⑨ AI 回复沉淀：气泡右下角极轻量入口 */
+.companion-chat .mood-save-row {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 6px;
+}
+.companion-chat .mood-save-chip {
+  min-height: 26px;
+  padding: 4px 10px;
+  border: 1px solid rgba(224, 186, 151, 0.5);
+  border-radius: 999px;
+  background: rgba(255, 250, 242, 0.9);
+  color: #a8774d;
+  font-size: 10px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: transform 200ms var(--ease-calm), border-color 200ms var(--ease-calm);
+}
+.companion-chat .mood-save-chip:hover { border-color: #d8a878; }
+.companion-chat .mood-save-chip:active { transform: scale(0.96); }
+.companion-chat .mood-save-chip[aria-pressed='true'] {
+  background: rgba(238, 244, 232, 0.95);
+  border-color: rgba(151, 183, 138, 0.6);
+  color: #5f8a55;
+}
+.companion-chat .mood-save-hint {
+  font-size: 10px;
+  color: #7a9a6d;
+  animation: panel-pop 240ms var(--ease-calm) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .companion-chat .ai-prompt-chip,
+  .companion-chat .mood-save-chip,
+  .companion-chat .mood-save-hint { animation: none !important; transition: none !important; }
+}
+
