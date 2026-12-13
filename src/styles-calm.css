@@ -2079,3 +2079,39 @@ input:focus { box-shadow: 0 0 0 3px rgba(160, 185, 158, 0.24), var(--shadow-inne
   .calm-pill--breath .calm-pill-orb { animation: none !important; transition: none !important; }
 }
 
+/* ==========================================================================
+   输入与保存一体化卡片（纯前端 UI，零后端/API/轮询改动）
+   --------------------------------------------------------------------------
+   ⑧ Mood：保存按钮归入「写下今天的心情」卡片底部；删除大云朵插画卡；
+      呼吸 / 烦恼胶囊与历史文字入口紧随其后
+   ========================================================================== */
+
+/* 一体化输入卡：保存按钮与字数统计、轻文案同卡，通栏紧凑 */
+.mood-write--unified form { gap: 10px; }
+.mood-write--unified .mood-write-foot {
+  align-items: center;
+  font-size: 11px;
+}
+.mood-write--unified .write-note {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: #8a7ba0;
+}
+/* 极小迷你小W，仅作陪伴点缀，不额外占高 */
+.mood-write-mini-buddy {
+  width: 20px;
+  height: 20px;
+  flex: 0 0 auto;
+  filter: drop-shadow(0 2px 3px rgba(110, 88, 190, 0.18));
+}
+/* 保存按钮在卡片内通栏，保持圆角与主色，44px 易点高度 */
+.mood-write--unified .home-save-btn {
+  width: 100%;
+  min-height: 44px;
+  padding: 11px 20px;
+  letter-spacing: 0.04em;
+}
+/* 双胶囊紧跟一体化卡片，独立成块 */
+.mood-write--unified + .mood-calm-actions { margin-top: 12px; }
+

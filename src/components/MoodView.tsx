@@ -185,7 +185,7 @@ export function MoodView({ entries, onSave, onNavigate }: MoodViewProps) {
         </div>
       </section>
 
-      <section className="home-card mood-write" aria-labelledby="write-title">
+      <section className="home-card mood-write mood-write--unified" aria-labelledby="write-title">
         <div className="home-card-head">
           <h2 id="write-title"><span className="head-icon">✏</span> 写下今天的心情</h2>
           <p>有什么事情让你产生了这样的感受？</p>
@@ -202,31 +202,24 @@ export function MoodView({ entries, onSave, onNavigate }: MoodViewProps) {
           />
           <div className="mood-write-foot">
             <span className="count">{content.trim().length} / {MAX_CONTENT_LENGTH}</span>
-            <span className="write-note">记录只属于你的今天 ♡</span>
+            <span className="write-note">
+              <XiaoWAvatar mood="happy" size={20} className="mood-write-mini-buddy" />
+              小W一直愿意听你说说 ♡
+            </span>
           </div>
+          <button type="button" className="home-save-btn" aria-label="保存今天的心情" onClick={submitMood}>
+            保存今日心情
+          </button>
         </form>
       </section>
 
-      <section className="home-buddy-card" aria-label="小W陪伴">
-        <div className="home-buddy-illustration" aria-hidden="true">
-          <XiaoWAvatar mood="happy" size={104} className="home-buddy--hug" />
-          <span className="hug-heart">♥</span>
-        </div>
-        <div className="home-buddy-copy">
-          <p>不管今天怎么样，<br />你都值得被好好对待。</p>
-          <small>小W一直愿意听你说说 ♡</small>
-        </div>
-        <button type="button" className="home-save-btn" aria-label="保存今天的心情" onClick={submitMood}>
-          保存今日心情
+      <div className="mood-calm-actions" aria-label="轻量解压入口">
+        <button type="button" className="calm-pill calm-pill--breath" onClick={() => openBreathing()}>
+          <span className="calm-pill-orb" aria-hidden="true" />
+          呼吸着陆
         </button>
-        <div className="mood-calm-actions" aria-label="轻量解压入口">
-          <button type="button" className="calm-pill calm-pill--breath" onClick={() => openBreathing()}>
-            <span className="calm-pill-orb" aria-hidden="true" />
-            呼吸着陆
-          </button>
-          <WorryShredder />
-        </div>
-      </section>
+        <WorryShredder />
+      </div>
       {feedback && (
         <p className={feedback.ok ? 'feedback ok' : 'feedback error'} role="status">
           {feedback.message}
