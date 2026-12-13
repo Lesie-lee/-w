@@ -100,16 +100,6 @@ function YellowFace({ kind, size = 46 }: { kind: FaceKind; size?: number }) {
   )
 }
 
-function Seedling() {
-  return (
-    <svg width="28" height="28" viewBox="0 0 32 32" aria-hidden="true" className="recent-seedling">
-      <path d="M16 28 V17" stroke="#8bbf87" strokeWidth="2" strokeLinecap="round" />
-      <path d="M16 19 C8 19 5 14 6 9 C12 9 16 13 16 19 Z" fill="#a9d1a4" />
-      <path d="M16 21 C24 21 27 16 26 11 C20 11 16 15 16 21 Z" fill="#8bbf87" />
-    </svg>
-  )
-}
-
 export function MoodView({ entries, onSave, onNavigate }: MoodViewProps) {
   const [content, setContent] = useState('')
   const [sticker, setSticker] = useState<StickerKey | null>(null)
@@ -122,21 +112,11 @@ export function MoodView({ entries, onSave, onNavigate }: MoodViewProps) {
     .filter((entry) => entry.date === today)
     .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
 
-  const recentDays = Array.from({ length: 7 }, (_, index) => {
+  const recentDayCount = Array.from({ length: 7 }, (_, index) => {
     const date = new Date()
-    date.setDate(date.getDate() - (6 - index))
-    const key = localDateKey(date)
-    const dayEntries = entries
-      .filter((entry) => entry.date === key)
-      .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
-    return {
-      key,
-      monthDay: `${date.getMonth() + 1}/${date.getDate()}`,
-      weekday: WEEKDAYS[date.getDay()],
-      hasEntry: dayEntries.length > 0,
-      sticker: dayEntries[0]?.sticker ?? null,
-    }
-  })
+    date.setDate(date.getDate() - index)
+    return entries.some((entry) => entry.date === localDateKey(date))
+  }).filter(Boolean).length
 
   const submitMood = () => {
     const result = onSave(content, sticker ?? undefined)
@@ -239,6 +219,13 @@ export function MoodView({ entries, onSave, onNavigate }: MoodViewProps) {
         <button type="button" className="home-save-btn" aria-label="保存今天的心情" onClick={submitMood}>
           保存今日心情
         </button>
+        <div className="mood-calm-actions" aria-label="轻量解压入口">
+          <button type="button" className="calm-pill calm-pill--breath" onClick={() => openBreathing()}>
+            <span className="calm-pill-orb" aria-hidden="true" />
+            呼吸着陆
+          </button>
+          <WorryShredder />
+        </div>
       </section>
       {feedback && (
         <p className={feedback.ok ? 'feedback ok' : 'feedback error'} role="status">
@@ -257,33 +244,15 @@ export function MoodView({ entries, onSave, onNavigate }: MoodViewProps) {
         />
       )}
 
-      <WorryShredder />
-
-      <section className="home-card recent-card" aria-labelledby="recent-title">
-        <div className="home-card-head home-card-head--row">
-          <h2 id="recent-title"><span className="head-icon">📊</span> 回顾最近的心情</h2>
-          <a href="#/history" className="recent-more">最近7天 ›</a>
-        </div>
-        <div className="recent-grid">
-          {recentDays.map((day) => {
-            const isToday = day.key === today
-            const face = HOME_MOODS.find((item) => item.key === day.sticker)
-            return (
-              <div className="recent-day" key={day.key}>
-                <span className="recent-face">
-                  {face
-                    ? <YellowFace kind={face.face} size={30} />
-                    : day.hasEntry
-                      ? <YellowFace kind="calm" size={30} />
-                      : isToday ? <Seedling /> : <span className="recent-empty">·</span>}
-                </span>
-                <span className="recent-date">{day.monthDay}</span>
-                <span className="recent-weekday">{day.weekday}</span>
-              </div>
-            )
-          })}
-        </div>
-      </section>
+      <a
+        href="#/history"
+        className="mood-history-inline"
+        aria-label={`近 7 天已记录 ${recentDayCount} 天心情，去历史页查看完整轨迹`}
+      >
+        <span className="mood-history-inline-icon" aria-hidden="true">◷</span>
+        <span>近 7 天已记录 <strong>{recentDayCount}</strong> 天心情，去历史页查看完整轨迹</span>
+        <span className="mood-history-inline-arrow" aria-hidden="true">›</span>
+      </a>
 
       <section className="today-list" aria-label="今天的小收集">
         <h3>今天的小收集 · {todayEntries.length}</h3>

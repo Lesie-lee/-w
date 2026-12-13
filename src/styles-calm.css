@@ -1907,3 +1907,175 @@ input:focus { box-shadow: 0 0 0 3px rgba(160, 185, 158, 0.24), var(--shadow-inne
   .receipt-backdrop { animation: none !important; }
 }
 
+/* ==========================================================================
+   信息架构做减法与空间降噪（纯前端 UI，零后端/API/轮询改动）
+   --------------------------------------------------------------------------
+   ⑥ Mood：呼吸着陆 + 烦恼粉碎机 双胶囊并排；7 天卡 → 一行文字入口
+   ⑦ History：近 7 天小结 + 4 宫格合并为单张顶部概览卡，日历首屏露出
+   ========================================================================== */
+
+/* ── ⑥ Mood：双胶囊并排（保存按钮下方） ── */
+.mood-calm-actions {
+  display: flex;
+  align-items: stretch;
+  gap: 10px;
+  margin-top: 14px;
+}
+.calm-pill {
+  flex: 1 1 0;
+  min-width: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 10px 12px;
+  border: 1px solid rgba(196, 176, 220, 0.36);
+  border-radius: 999px;
+  background: rgba(255, 252, 250, 0.9);
+  color: #76658c;
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  cursor: pointer;
+  box-shadow: 0 6px 18px -14px rgba(96, 74, 130, 0.55);
+  backdrop-filter: blur(8px);
+  transition: transform 220ms cubic-bezier(0.22, 0.61, 0.36, 1),
+    box-shadow 220ms cubic-bezier(0.22, 0.61, 0.36, 1),
+    border-color 220ms cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+.calm-pill:hover { border-color: rgba(155, 127, 212, 0.6); box-shadow: 0 10px 22px -14px rgba(96, 74, 130, 0.65); }
+.calm-pill:active { transform: translateY(1px) scale(0.98); }
+.calm-pill--breath .calm-pill-orb {
+  width: 9px;
+  height: 9px;
+  flex: 0 0 auto;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #fff, #cbb2e8 70%);
+  box-shadow: 0 0 0 4px rgba(203, 178, 232, 0.18);
+  animation: landing-entry-pulse 4s ease-in-out infinite;
+}
+/* 烦恼粉碎机胶囊态：压缩原大横幅为与呼吸着陆一致的胶囊，弹窗逻辑完全保留 */
+.worry-shredder.worry-compact {
+  flex: 1 1 0;
+  min-width: 0;
+  margin: 0;
+}
+.worry-shredder.worry-compact .worry-entry {
+  width: 100%;
+  min-height: 44px;
+  gap: 8px;
+  padding: 10px 12px;
+  border: 1px solid rgba(196, 176, 220, 0.36);
+  border-radius: 999px;
+  background: rgba(255, 252, 250, 0.9);
+  box-shadow: 0 6px 18px -14px rgba(96, 74, 130, 0.55);
+  backdrop-filter: blur(8px);
+  transition: transform 220ms cubic-bezier(0.22, 0.61, 0.36, 1),
+    box-shadow 220ms cubic-bezier(0.22, 0.61, 0.36, 1),
+    border-color 220ms cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+.worry-shredder.worry-compact .worry-entry:hover { border-color: rgba(155, 127, 212, 0.6); }
+.worry-shredder.worry-compact .worry-entry:active { transform: translateY(1px) scale(0.98); }
+.worry-shredder.worry-compact .worry-entry-icon {
+  width: 20px;
+  height: 20px;
+  flex: 0 0 auto;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #fde7cf, #f3d9ec);
+}
+.worry-shredder.worry-compact .worry-entry-icon svg { width: 13px; height: 13px; }
+.worry-shredder.worry-compact .worry-entry-copy { flex: 0 1 auto; }
+.worry-shredder.worry-compact .worry-entry-copy strong {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #76658c;
+  white-space: nowrap;
+}
+.worry-shredder.worry-compact .worry-entry-copy small,
+.worry-shredder.worry-compact .worry-entry-arrow { display: none; }
+/* 胶囊展开为弹窗时脱离 flex 行，独占整行 */
+.worry-shredder.worry-compact.is-open {
+  flex: 1 1 100%;
+  width: 100%;
+}
+.worry-shredder.worry-compact.is-open .worry-card { margin-top: 0; }
+
+/* ── ⑥ Mood：近 7 天一行极简文字入口 ── */
+.mood-history-inline {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 14px 4px 2px;
+  padding: 8px 6px;
+  border-radius: 12px;
+  color: #6b5b7a;
+  font-size: 12px;
+  line-height: 1.6;
+  text-decoration: none;
+  transition: background 200ms var(--ease-calm);
+}
+.mood-history-inline:hover { background: rgba(155, 127, 212, 0.07); }
+.mood-history-inline-icon { color: #b08fd8; font-size: 14px; }
+.mood-history-inline strong { color: #8b6cf0; font-weight: 800; }
+.mood-history-inline-arrow { margin-left: auto; color: #b6a8c9; font-size: 18px; }
+
+/* ── ⑦ History：单张顶部概览卡（小结 + 4 宫格合并） ── */
+.history-overview-card {
+  margin: 0 0 14px;
+  padding: 12px 16px 10px;
+  border-radius: 20px;
+  border: 1px solid rgba(196, 174, 216, 0.30);
+  background: linear-gradient(135deg, rgba(255, 251, 246, 0.98), rgba(240, 246, 250, 0.94));
+  box-shadow: 0 10px 26px -18px rgba(96, 74, 130, 0.45);
+  color: #51495c;
+}
+.history-overview-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 4px;
+}
+.history-overview-card .history-week-cheer,
+.history-overview-card .history-week-empty {
+  margin: 0 0 8px;
+  font-size: 12px;
+  line-height: 1.55;
+}
+.history-overview-card .history-week-cta { margin-top: 8px; padding: 7px 14px; }
+.history-overview-card .history-stats {
+  padding: 8px 2px 6px;
+  margin-bottom: 0;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.62);
+  box-shadow: none;
+}
+.history-overview-card .history-stat { gap: 2px; }
+.history-overview-card .history-stat-icon { width: 24px; height: 24px; margin-bottom: 1px; border-radius: 8px; font-size: 13px; }
+.history-overview-card .history-stat strong { font-size: 15px; }
+.history-overview-card .history-stat small { font-size: 9.5px; }
+.history-overview-card .history-week-foot { justify-content: center; margin-top: 8px; }
+.history-overview-card .history-receipt-btn { min-height: 34px; padding: 7px 14px; font-size: 12px; }
+
+/* 宽屏（桌面 phone-frame）日历单元格收紧，使 2026 年 12 月日历在 1280×800 首屏完整露出 */
+@media (min-width: 500px) {
+  .history-overview-card { padding: 10px 12px 8px; margin-bottom: 10px; }
+  .history-overview-card .history-stat-icon { width: 22px; height: 22px; }
+  .history-calendar { padding: 12px 10px 10px; margin-bottom: 12px; }
+  .history-calendar-head { margin-bottom: 8px; }
+  .history-calendar-grid { gap: 2px; }
+  .history-cell { aspect-ratio: auto; height: 38px; }
+  .history-cell-day { font-size: 11px; }
+  .history-cell-dot { width: 4px; height: 4px; }
+  .history-weekday { padding: 3px 0 4px; }
+  .history-calendar-foot { margin-top: 6px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .calm-pill,
+  .worry-shredder.worry-compact .worry-entry,
+  .calm-pill--breath .calm-pill-orb { animation: none !important; transition: none !important; }
+}
+

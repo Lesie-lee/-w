@@ -211,55 +211,47 @@ export function HistoryView({ entries, onNavigate, notice, onNoticeConsumed }: H
 
       {!locked && (
         <>
-          {/* 近 7 天情绪小结：自动读取本地记录，无需后端 */}
-          <section className="history-week-card" aria-label="近 7 天情绪小结">
-            <div className="history-week-head">
+          {/* 顶部数据概览：近 7 天小结 + 4 宫格合并为一张卡，消除重复「记录天数」 */}
+          <section className="history-overview-card" aria-label="近 7 天心情概览">
+            <div className="history-overview-head">
               <span className="history-week-title">近 7 天情绪小结</span>
               <span className="history-week-badge">{digest.hasAny ? `${digest.days} 天有记录` : '本周尚无记录'}</span>
             </div>
             {digest.hasAny ? (
-              <>
-                <div className="history-week-stats">
-                  <span className="history-week-stat"><strong>{digest.days}</strong><small>记录天数</small></span>
-                  <span className="history-week-stat"><strong>{digest.total}</strong><small>条心情</small></span>
-                  <span className="history-week-stat"><strong>{digest.topLabel ?? '—'}</strong><small>最多出现</small></span>
-                </div>
-                <p className="history-week-cheer">小W 想对你说：{digest.cheer}</p>
-              </>
+              <p className="history-week-cheer">小W 想对你说：{digest.cheer}</p>
             ) : (
               <p className="history-week-empty">
                 这周还没有记录。写下一句当下的感受，小W 就能陪你看见情绪的变化。
                 <button type="button" className="history-week-cta" onClick={() => onNavigate('mood')}>写一句今天的心情</button>
               </p>
             )}
+            <div className="history-stats" aria-label="心情概览">
+              <div className="history-stat">
+                <span className="history-stat-icon history-stat-icon--days" aria-hidden="true">▦</span>
+                <strong>{stats.days}</strong>
+                <small>记录天数</small>
+              </div>
+              <div className="history-stat">
+                <span className="history-stat-icon history-stat-icon--rate" aria-hidden="true">☺</span>
+                <strong>{stats.rate}</strong>
+                <small>积极情绪</small>
+              </div>
+              <div className="history-stat">
+                <span className="history-stat-icon history-stat-icon--score" aria-hidden="true">★</span>
+                <strong>{stats.score}</strong>
+                <small>心情评分</small>
+              </div>
+              <div className="history-stat">
+                <span className="history-stat-icon history-stat-icon--streak" aria-hidden="true">♥</span>
+                <strong>{stats.streak}</strong>
+                <small>连续好心情</small>
+              </div>
+            </div>
             <div className="history-week-foot">
               <button type="button" className="history-receipt-btn" onClick={() => setReceiptOpen(true)}>
                 <span className="history-receipt-icon" aria-hidden="true">🧾</span>
                 打印治愈小票
               </button>
-            </div>
-          </section>
-
-          <section className="history-stats" aria-label="心情概览">
-            <div className="history-stat">
-              <span className="history-stat-icon history-stat-icon--days" aria-hidden="true">▦</span>
-              <strong>{stats.days}</strong>
-              <small>记录天数</small>
-            </div>
-            <div className="history-stat">
-              <span className="history-stat-icon history-stat-icon--rate" aria-hidden="true">☺</span>
-              <strong>{stats.rate}</strong>
-              <small>积极情绪</small>
-            </div>
-            <div className="history-stat">
-              <span className="history-stat-icon history-stat-icon--score" aria-hidden="true">★</span>
-              <strong>{stats.score}</strong>
-              <small>心情评分</small>
-            </div>
-            <div className="history-stat">
-              <span className="history-stat-icon history-stat-icon--streak" aria-hidden="true">♥</span>
-              <strong>{stats.streak}</strong>
-              <small>连续好心情</small>
             </div>
           </section>
 

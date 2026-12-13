@@ -122,7 +122,7 @@ export function WorryShredder() {
   const charsList = Array.from(text)
 
   return (
-    <section className="worry-shredder" aria-label="烦恼粉碎机">
+    <section className={`worry-shredder worry-compact${phase === 'idle' ? '' : ' is-open'}`} aria-label="烦恼粉碎机">
       {phase === 'idle' && (
         <button type="button" className="worry-entry" onClick={open}>
           <span className="worry-entry-icon" aria-hidden="true">

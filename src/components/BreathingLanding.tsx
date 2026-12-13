@@ -12,25 +12,13 @@ const PHASES: ReadonlyArray<{ key: PhaseKey; label: string; seconds: number; tip
 const ROUNDS = 3
 const CYCLE_SECONDS = PHASES.reduce((sum, phase) => sum + phase.seconds, 0)
 
-function isHomeRoute(): boolean {
-  const raw = window.location.hash.replace(/^#\/?/, '')
-  return raw === '' || raw === 'mood'
-}
-
-/** 独立呼吸着陆入口：仅在首页显示，4-4-6 节奏循环 3 轮，可随时关闭或提前结束。 */
+/** 独立呼吸着陆浮层：4-4-6 节奏循环 3 轮，可随时关闭或提前结束；入口已下沉为 Mood 页胶囊。 */
 export function BreathingLanding() {
-  const [onHome, setOnHome] = useState(isHomeRoute)
   const [open, setOpen] = useState(false)
   const [round, setRound] = useState(1)
   const [phaseIndex, setPhaseIndex] = useState(0)
   const [remaining, setRemaining] = useState(PHASES[0].seconds)
   const timer = useRef<number | null>(null)
-
-  useEffect(() => {
-    const onHashChange = () => setOnHome(isHomeRoute())
-    window.addEventListener('hashchange', onHashChange)
-    return () => window.removeEventListener('hashchange', onHashChange)
-  }, [])
 
   // 全局触发：负向情绪疏导卡 / 安全守护卡的「呼吸安抚」按钮可在任意页面打开浮层。
   useEffect(() => {
@@ -82,16 +70,8 @@ export function BreathingLanding() {
 
   const close = () => setOpen(false)
 
-  if (!open) {
-    // 入口按钮仅首页显示；非首页由全局事件触发浮层（不渲染入口）。
-    if (!onHome) return null
-    return (
-      <button type="button" className="landing-entry" onClick={() => setOpen(true)}>
-        <span className="landing-entry-orb" aria-hidden="true" />
-        呼吸着陆
-      </button>
-    )
-  }
+  // 入口已下沉为 Mood 页「呼吸着陆」胶囊（通过 BREATH_OPEN_EVENT 打开浮层），此处仅渲染浮层。
+  if (!open) return null
 
   const phase = PHASES[phaseIndex]
   const elapsedInRound = PHASES.slice(0, phaseIndex).reduce((sum, item) => sum + item.seconds, 0)
