@@ -279,7 +279,7 @@ export function CompanionView({ initialText, onInitialTextConsumed, voiceActive,
     requestTimeoutTimer.current = window.setTimeout(() => {
       timedOutRef.current = true
       controller.abort()
-    }, 15000)
+    }, 30000)
     try {
       const result = await sendChat([...messages, userMessage], controller.signal, chatMode)
       const replyMessage: ChatMessage = {
