@@ -223,4 +223,49 @@ describe('小W 产品闭环', () => {
     expect(screen.getByText('语音前的一条文字消息')).toBeTruthy()
     expect(screen.getByLabelText('写下想说的话')).toBeTruthy()
   })
+
+  it('极简去重：无独立横幅/气泡标签/收藏空卡片/悬浮云朵，声明为欢迎消息下浅灰小字', () => {
+    render(<App />)
+    fireEvent.click(screen.getByRole('button', { name: 'AI 陪伴' }))
+    expect(document.querySelector('.chat-notice')).toBeNull()
+    expect(document.querySelector('.suggest-chips')).toBeNull()
+    expect(screen.queryByText('收藏的温暖瞬间 · 0')).toBeNull()
+    expect(document.querySelector('.floating-mascot')).toBeNull()
+    expect(document.querySelector('.chat-disclaimer')?.textContent).toContain('不是心理医生')
+    // 顶部摸摸头小W 与时段问候语仍保留
+    expect(screen.getByRole('button', { name: '摸摸小W的头' })).toBeTruthy()
+    expect(document.querySelector('.time-ambience')).not.toBeNull()
+  })
+
+  it('快捷倾诉统一为单行胶囊栏：5 项、模式可切换、文本项填入输入框', () => {
+    render(<App />)
+    fireEvent.click(screen.getByRole('button', { name: 'AI 陪伴' }))
+    const group = screen.getByRole('group', { name: '快捷倾诉' })
+    expect(group.querySelectorAll('.ai-prompt-chip').length).toBe(5)
+    expect(document.querySelector('.chat-mode-switch')).toBeNull()
+    expect(document.querySelector('.mood-context-chip')).toBeNull()
+
+    const hug = screen.getByRole('button', { name: '只想被抱抱' }) as HTMLButtonElement
+    const sort = screen.getByRole('button', { name: '帮我理理头绪' }) as HTMLButtonElement
+    expect(hug.getAttribute('aria-pressed')).toBe('true')
+    fireEvent.click(sort)
+    expect(sort.getAttribute('aria-pressed')).toBe('true')
+    expect(hug.getAttribute('aria-pressed')).toBe('false')
+
+    fireEvent.click(screen.getByRole('button', { name: '小确幸' }))
+    const input = screen.getByLabelText('写下想说的话') as HTMLInputElement
+    expect(input.value).toContain('小确幸')
+  })
+
+  it('产生多条对话后顶部欢迎区平滑折叠', async () => {
+    render(<App />)
+    fireEvent.click(screen.getByRole('button', { name: 'AI 陪伴' }))
+    expect(document.querySelector('.companion-chat.is-conversation-open')).toBeNull()
+    fireEvent.change(screen.getByLabelText('写下想说的话'), {
+      target: { value: '我有点焦虑' },
+    })
+    fireEvent.click(screen.getByRole('button', { name: '发送' }))
+    await screen.findByText(/焦虑的时候/)
+    expect(document.querySelector('.companion-chat.is-conversation-open')).not.toBeNull()
+  })
 })

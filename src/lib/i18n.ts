@@ -542,6 +542,9 @@ const EN: Record<string, string> = {
   '已同步': 'Synced',
   '离线中，恢复后会自动补传': 'Offline — will sync automatically when back online',
   '正在等待首次同步': 'Waiting for the first sync',
+
+  /* ── Step 33：陪伴页极简去重（单行快捷倾诉胶囊栏，仅追加） ── */
+  '快捷倾诉': 'Quick prompts',
 }
 
 /* ── 英文态的动态文案（只新增，不改动原函数） ───────────── */

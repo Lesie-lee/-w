@@ -13,7 +13,6 @@ import { ChatSticker } from './ChatSticker'
 import { BreathingCard } from './BreathingCard'
 import { XiaoWAvatar } from './XiaoWAvatar'
 import { VoiceCallView } from './VoiceCallView'
-import { ChatModeSwitch } from './ChatModeSwitch'
 import { SafetyCareCard } from './SafetyCareCard'
 import { StickerBubble } from './StickerBubble'
 import { QUICK_STICKERS, type QuickSticker } from '../lib/quickStickers'
@@ -40,11 +39,15 @@ const WELCOME: ChatMessage = {
   createdAt: new Date(0).toISOString(),
 }
 
-const QUICK_MOODS = [
-  { label: '有点累', text: '今天有点累，想跟你说说……' },
-  { label: '求抱抱', text: '想求个抱抱，可以吗？' },
-  { label: '想吐槽', text: '想吐槽一下今天的事……' },
-  { label: '小确幸', text: '想分享一个小确幸：' },
+/* 输入框上方单行轻量胶囊栏：所有快捷倾诉意图统一收敛于此。
+   mode 类只切换对话模式（沿用 sendText 的 chatMode），text 类只填入输入框，
+   不触碰大模型对话逻辑 / 心情上下文记忆 / 安全熔断 / 45 秒轮询。 */
+const QUICK_INTENTS = [
+  { label: '聊聊刚才记下的心情', kind: 'text', text: '想和你说说刚才记下的心情' },
+  { label: '只想被抱抱', kind: 'mode', mode: 'hug' },
+  { label: '帮我理理头绪', kind: 'mode', mode: 'sort' },
+  { label: '有点累', kind: 'text', text: '今天有点累，想跟你说说……' },
+  { label: '小确幸', kind: 'text', text: '想分享一个小确幸：' },
 ] as const
 
 /* ── AI-Native 上下文闭环（纯前端：localStorage + 本地规则，零 API/轮询改动） ── */
@@ -435,20 +438,15 @@ export function CompanionView({ initialText, onInitialTextConsumed, voiceActive,
     },
   }[mode]
 
-  // 对话态判定：已出现用户发言即视为进入多轮聊天，收起中部模式破冰入口。
-  const hasUserMessage = messages.some((message) => message.role === 'user')
+  // 多条对话后平滑折叠顶部欢迎区（仅 UI 状态，不触碰消息 / 轮询 / 记忆逻辑）。
+  const welcomeCollapsed = messages.length > 2
 
   if (voiceActive) {
     return <VoiceCallView onBack={() => onVoiceExit?.()} />
   }
 
   return (
-    <div className="view companion-view companion-chat">
-      <div className={mode === 'ready' ? 'demo-notice chat-notice is-ready' : 'demo-notice chat-notice'} role="note">
-        <strong>{t(notice.title)}</strong>
-        <span>{t(notice.text)}</span>
-      </div>
-
+    <div className={`view companion-view companion-chat${welcomeCollapsed ? ' is-conversation-open' : ''}`}>
       <div className="buddy-strip" aria-label={t('小W 陪伴状态')}>
         <CompanionBuddy state={buddyState} action={buddyAction} />
       </div>
@@ -462,6 +460,38 @@ export function CompanionView({ initialText, onInitialTextConsumed, voiceActive,
       <section className="chat chat-immersive" aria-label={t('对话记录')}>
         {/* 紧急安全守护卡：命中高危词后常驻对话区顶部，不阻断发送 */}
         <SafetyCareCard open={safetyCardOpen} onClose={() => setSafetyCardOpen(false)} />
+        {/* 收藏入口收拢至聊天流顶部：仅在确有收藏时以克制胶囊呈现，
+            无收藏不再渲染占位的「收藏的温暖瞬间 · 0」独立卡片。 */}
+        {warmMoments.length > 0 && (
+          <div className="warm-panel warm-panel--compact">
+            <button
+              type="button"
+              className="warm-panel-toggle"
+              aria-expanded={showWarm}
+              onClick={() => setShowWarm((open) => !open)}
+            >
+              {t('收藏的温暖瞬间 · ')}{warmMoments.length}
+            </button>
+            {showWarm && (
+              <div className="warm-panel-body">
+                <ul>
+                  {warmMoments.map((moment) => (
+                    <li key={moment.id}>
+                      <p>{moment.content}</p>
+                      <button
+                        type="button"
+                        aria-label={t('移除收藏')}
+                        onClick={() => toggleWarm(moment)}
+                      >
+                        {t('移除')}
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+          </div>
+        )}
         <ul className="message-list">
           {messages.map((message) => {
             const parsed = message.role === 'assistant'
@@ -501,7 +531,7 @@ export function CompanionView({ initialText, onInitialTextConsumed, voiceActive,
                         <button
                           type="button"
                           className="message-link"
-                          onClick={() => setInput(t(QUICK_MOODS[0].text))}
+                          onClick={() => setInput(t('今天有点累，想跟你说说……'))}
                         >
                           {lang === 'en'
                             ? (greetingFromMoodEn(moodEntry) ?? greetingWithMemoryEn(memoryCapsule) ?? timeGreetingEn())
@@ -517,19 +547,9 @@ export function CompanionView({ initialText, onInitialTextConsumed, voiceActive,
                       )}
                     </p>
                   )}
+                  {/* 顶部声明改为首条欢迎消息下方克制的浅灰小字（原独立横幅已移除） */}
                   {message.id === 'welcome' && (
-                    <div className="suggest-chips">
-                      {QUICK_MOODS.map((item) => (
-                        <button
-                          key={item.label}
-                          type="button"
-                          className="suggest-chip"
-                          onClick={() => setInput(t(item.text))}
-                        >
-                          {t(item.label)}
-                        </button>
-                      ))}
-                    </div>
+                    <p className="chat-disclaimer">{t(notice.text)}</p>
                   )}
                   {message.id === 'welcome' && memoryCapsule && (
                     <div className="memory-capsule-note">
@@ -628,58 +648,38 @@ export function CompanionView({ initialText, onInitialTextConsumed, voiceActive,
           </div>
         )}
 
-        <div className="warm-panel">
-          <button
-            type="button"
-            className="warm-panel-toggle"
-            aria-expanded={showWarm}
-            onClick={() => setShowWarm((open) => !open)}
-          >
-            {t('收藏的温暖瞬间 · ')}{warmMoments.length}
-          </button>
-          {showWarm && (
-            <div className="warm-panel-body">
-              {warmMoments.length === 0 ? (
-                <p className="empty">{t('还没有收藏。遇到想留住的话，点一下「收藏」。')}</p>
-              ) : (
-                <ul>
-                  {warmMoments.map((moment) => (
-                    <li key={moment.id}>
-                      <p>{moment.content}</p>
-                      <button
-                        type="button"
-                        aria-label={t('移除收藏')}
-                        onClick={() => toggleWarm(moment)}
-                      >
-                        {t('移除')}
-                      </button>
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </div>
-          )}
-        </div>
       </section>
 
       <form className="chat-form chat-form--immersive" onSubmit={handleSend}>
-        {/* 渐进收起：尚无用户发言时保留模式破冰入口，进入多轮后让位于聊天阅读空间 */}
-        {!hasUserMessage && <ChatModeSwitch value={chatMode} onChange={setChatMode} disabled={waiting} />}
-        {/* 跨模块情绪情境：今日已有心情记录时，一键把「聊聊刚才记下的心情」带入输入框 */}
-        {hasTodayMood && (
-          <button
-            type="button"
-            className="mood-context-chip"
-            disabled={waiting}
-            onClick={() => {
-              setInput(t('想和你说说刚才记下的心情'))
-              inputRef.current?.focus()
-            }}
-          >
-            <span className="mood-context-chip__glyph" aria-hidden="true">✿</span>
-            {t('聊聊刚才记下的心情')}
-          </button>
-        )}
+        {/* 快捷倾诉意图统一收敛为输入框上方单行横向滚动的轻量胶囊栏 */}
+        <div className="ai-prompt-chips" role="group" aria-label={t('快捷倾诉')}>
+          {QUICK_INTENTS.map((intent) => {
+            const active = intent.kind === 'mode' && chatMode === intent.mode
+            const isContext = intent.label === '聊聊刚才记下的心情' && hasTodayMood
+            return (
+              <button
+                key={intent.label}
+                type="button"
+                className={[
+                  'ai-prompt-chip',
+                  active ? 'is-active' : '',
+                  isContext ? 'is-context' : '',
+                ].filter(Boolean).join(' ')}
+                aria-pressed={intent.kind === 'mode' ? active : undefined}
+                disabled={waiting}
+                onClick={() => {
+                  if (intent.kind === 'mode') setChatMode(intent.mode)
+                  else {
+                    setInput(t(intent.text))
+                    inputRef.current?.focus()
+                  }
+                }}
+              >
+                {t(intent.label)}
+              </button>
+            )
+          })}
+        </div>
         <div className="chat-tools">
           <button
             type="button"

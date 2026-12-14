@@ -3140,3 +3140,90 @@ html[data-lang="en"] .voice-timbre-hint { font-size: 9px; }
   white-space: nowrap;
 }
 html[data-lang="en"] .voice-view .voice-privacy-note { font-size: 9px; }
+
+/* ==========================================================================
+   Step 33 · AI 陪伴聊天页极简去重与空间释放（纯追加，仅 UI 层）
+   - 顶部欢迎区多条对话后平滑折叠；声明改为欢迎消息下浅灰小字
+   - 快捷倾诉统一为单行横向滚动胶囊栏；收藏入口收拢至聊天流顶部
+   - 陪伴页隐藏悬浮小云朵，避免与页面内小W 形象重复
+   ========================================================================== */
+
+/* ① 顶部欢迎区：初始完整展示摸摸头小W 与时段问候语，多条对话后平滑折叠 */
+.companion-chat .buddy-strip,
+.companion-chat .time-ambience {
+  max-height: 160px;
+  opacity: 1;
+  overflow: hidden;
+  transition: max-height 420ms var(--ease-calm), opacity 300ms var(--ease-calm),
+    margin 420ms var(--ease-calm), padding 420ms var(--ease-calm);
+}
+.companion-chat.is-conversation-open .buddy-strip,
+.companion-chat.is-conversation-open .time-ambience {
+  max-height: 0;
+  opacity: 0;
+  margin-top: 0;
+  margin-bottom: 0;
+  padding-top: 0;
+  padding-bottom: 0;
+  pointer-events: none;
+}
+
+/* ② 原顶部独立横幅声明 → 首条欢迎消息下方克制浅灰小字 */
+.companion-chat .chat-disclaimer {
+  margin-top: 8px;
+  font-size: 10px;
+  line-height: 1.55;
+  color: var(--xw-muted, #9a9aa9);
+  text-wrap: pretty;
+}
+html[data-lang="en"] .companion-chat .chat-disclaimer {
+  font-size: 9.5px;
+  overflow-wrap: anywhere;
+}
+
+/* ③ 单行横向滚动胶囊栏：选中态 / 今日心情上下文高亮 / 英文态收紧 */
+.companion-chat .ai-prompt-chip.is-active {
+  border-color: rgba(155, 127, 212, 0.7);
+  background: linear-gradient(135deg, rgba(237, 228, 252, 0.98), rgba(224, 214, 246, 0.96));
+  color: #5f4c86;
+  box-shadow: 0 8px 18px -12px rgba(96, 74, 130, 0.75);
+}
+.companion-chat .ai-prompt-chip.is-context {
+  border-color: rgba(151, 183, 138, 0.6);
+  color: #5f8a55;
+}
+.companion-chat .ai-prompt-chip:disabled { opacity: 0.55; cursor: default; }
+html[data-lang="en"] .companion-chat .ai-prompt-chip { font-size: 10.5px; }
+
+/* ④ 收藏入口收拢至聊天流顶部：克制右对齐胶囊，无收藏时不占位 */
+.companion-chat .chat-immersive .warm-panel--compact {
+  margin: 0 0 8px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+}
+.companion-chat .warm-panel--compact .warm-panel-toggle {
+  padding: 4px 11px;
+  border: 1px solid var(--xw-line, rgba(108, 96, 150, 0.12));
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.72);
+  color: var(--xw-muted, #8f8ba3);
+  font-size: 10px;
+}
+.companion-chat .warm-panel--compact .warm-panel-body {
+  margin-top: 6px;
+  width: 100%;
+  padding: 8px 12px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.85);
+}
+html[data-lang="en"] .companion-chat .warm-panel--compact .warm-panel-toggle { font-size: 9.5px; }
+
+/* ⑤ 陪伴页隐藏悬浮小云朵与常驻装饰宠物，避免角色重复 */
+.app-shell:has(.companion-chat) .floating-mascot,
+.app-shell:has(.companion-chat) .global-pet { display: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .companion-chat .buddy-strip,
+  .companion-chat .time-ambience { transition: none; }
+}

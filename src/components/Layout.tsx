@@ -27,7 +27,8 @@ interface LayoutProps {
 }
 
 export function Layout({ route, onNavigate, children }: LayoutProps) {
-  const MASCOT_ROUTES: Route[] = ['mood', 'history', 'companion', 'author']
+  // 陪伴页已有页面内的小W（摸摸头形象），不再挂载右下角悬浮小云朵，避免角色重复。
+  const MASCOT_ROUTES: Route[] = ['mood', 'history', 'author']
   const { t } = useI18n()
   return (
     <div className="app-shell">
