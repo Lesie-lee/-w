@@ -69,10 +69,16 @@ describe('小W 产品闭环', () => {
     expect(screen.getByText('带精灵的记录')).toBeTruthy()
   })
 
-  it('情绪快捷胶囊可一键填入输入框', () => {
+  it('极简纯粹化：无快捷胶囊栏，欢迎语仍可一键带入倾诉', () => {
     render(<App />)
     fireEvent.click(screen.getByRole('button', { name: 'AI 陪伴' }))
-    fireEvent.click(screen.getByRole('button', { name: '有点累' }))
+    expect(document.querySelector('.ai-prompt-chips')).toBeNull()
+    expect(document.querySelector('.ai-prompt-chip')).toBeNull()
+    expect(screen.queryByRole('group', { name: '快捷倾诉' })).toBeNull()
+    // 首条欢迎气泡内的轻量链接仍可一键填入一句倾诉
+    const welcomeLink = document.querySelector('.message-link') as HTMLButtonElement
+    expect(welcomeLink).not.toBeNull()
+    fireEvent.click(welcomeLink)
     const input = screen.getByLabelText('写下想说的话') as HTMLInputElement
     expect(input.value).toContain('今天有点累')
   })
@@ -214,7 +220,7 @@ describe('小W 产品闭环', () => {
     })
     fireEvent.click(screen.getByRole('button', { name: '发送' }))
 
-    fireEvent.click(screen.getByRole('button', { name: '语音陪伴' }))
+    fireEvent.click(screen.getByRole('button', { name: '语音通话' }))
     expect(screen.getByRole('heading', { name: '和小W聊一会儿' })).toBeTruthy()
     expect(screen.getByText('准备好了吗？我们聊一会儿吧')).toBeTruthy()
     expect(screen.queryByLabelText('写下想说的话')).toBeNull()
@@ -237,24 +243,26 @@ describe('小W 产品闭环', () => {
     expect(document.querySelector('.time-ambience')).not.toBeNull()
   })
 
-  it('快捷倾诉统一为单行胶囊栏：5 项、模式可切换、文本项填入输入框', () => {
+  it('极简纯粹化：语音通话入口随输入切换、工具行两项、顶部标题中英对齐', () => {
     render(<App />)
     fireEvent.click(screen.getByRole('button', { name: 'AI 陪伴' }))
-    const group = screen.getByRole('group', { name: '快捷倾诉' })
-    expect(group.querySelectorAll('.ai-prompt-chip').length).toBe(5)
+    // 空输入：柔和语音通话图标主按钮出现，发送按钮不渲染
+    expect(screen.getByRole('button', { name: '语音通话' })).toBeTruthy()
+    expect(document.querySelector('.voice-call-btn')).not.toBeNull()
+    expect(screen.queryByRole('button', { name: '发送' })).toBeNull()
+    // 旧工具行语音入口与大卡片均已移除，仅保留深呼吸 + 小表情
+    expect(document.querySelector('.voice-entry')).toBeNull()
     expect(document.querySelector('.chat-mode-switch')).toBeNull()
     expect(document.querySelector('.mood-context-chip')).toBeNull()
-
-    const hug = screen.getByRole('button', { name: '只想被抱抱' }) as HTMLButtonElement
-    const sort = screen.getByRole('button', { name: '帮我理理头绪' }) as HTMLButtonElement
-    expect(hug.getAttribute('aria-pressed')).toBe('true')
-    fireEvent.click(sort)
-    expect(sort.getAttribute('aria-pressed')).toBe('true')
-    expect(hug.getAttribute('aria-pressed')).toBe('false')
-
-    fireEvent.click(screen.getByRole('button', { name: '小确幸' }))
-    const input = screen.getByLabelText('写下想说的话') as HTMLInputElement
-    expect(input.value).toContain('小确幸')
+    expect(document.querySelectorAll('.chat-tools > *').length).toBe(2)
+    // 顶部正中标题：中文态为「小W」
+    expect(document.querySelector('.chat-top-title')?.textContent).toBe('小W')
+    // 免责声明已移出气泡，成为居中极浅灰系统提示小字
+    expect(document.querySelector('.chat-system-note .chat-disclaimer')).not.toBeNull()
+    // 输入文字后自动切换为发送按钮
+    fireEvent.change(screen.getByLabelText('写下想说的话'), { target: { value: '想聊一会儿' } })
+    expect(screen.getByRole('button', { name: '发送' })).toBeTruthy()
+    expect(screen.queryByRole('button', { name: '语音通话' })).toBeNull()
   })
 
   it('产生多条对话后顶部欢迎区平滑折叠', async () => {
@@ -267,5 +275,32 @@ describe('小W 产品闭环', () => {
     fireEvent.click(screen.getByRole('button', { name: '发送' }))
     await screen.findByText(/焦虑的时候/)
     expect(document.querySelector('.companion-chat.is-conversation-open')).not.toBeNull()
+  })
+
+  it('历史页情绪手账本：调色盘圆点/聊聊这天/治愈结语/悬浮云朵去重/统计结构保留', () => {
+    render(<App />)
+    fireEvent.click(screen.getByRole('button', { name: '小确幸' }))
+    fireEvent.change(screen.getByLabelText('今天的心情'), { target: { value: '手账的一天' } })
+    fireEvent.click(screen.getByRole('button', { name: '保存今天的心情' }))
+    // 情绪调色盘：已记录日期下柔和圆点 + 图例
+    expect(document.querySelectorAll('.history-cell-dot.is-palette').length).toBeGreaterThan(0)
+    expect(document.querySelector('.history-palette-legend')).not.toBeNull()
+    // 每条日记卡片的轻量「聊聊这天」入口
+    expect(screen.getAllByRole('button', { name: '聊聊这天' }).length).toBeGreaterThan(0)
+    // 时间轴末尾一句克制的治愈结语
+    expect(screen.getByText(/每一天的情绪都值得被好好安放/)).toBeTruthy()
+    // 右下角悬浮小云朵去重，顶部探头小云朵插画保留
+    expect(document.querySelector('.floating-mascot')).toBeNull()
+    expect(document.querySelector('.history-hero-buddy')).not.toBeNull()
+    // 统计项 DOM 结构保留（无边框轻量排版仅 CSS 层）
+    expect(document.querySelectorAll('.history-stat strong').length).toBe(4)
+  })
+
+  it('聊聊这天携带日记上下文跳转 AI 陪伴页继续倾诉', () => {
+    render(<App />)
+    fireEvent.change(screen.getByLabelText('今天的心情'), { target: { value: '想被记住的一天' } })
+    fireEvent.click(screen.getByRole('button', { name: '保存今天的心情' }))
+    fireEvent.click(screen.getAllByRole('button', { name: '聊聊这天' })[0])
+    expect(screen.getByText(/想聊聊那天的心情：想被记住的一天/)).toBeTruthy()
   })
 })

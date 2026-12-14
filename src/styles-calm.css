@@ -3227,3 +3227,165 @@ html[data-lang="en"] .companion-chat .warm-panel--compact .warm-panel-toggle { f
   .companion-chat .buddy-strip,
   .companion-chat .time-ambience { transition: none; }
 }
+
+/* ==========================================================================
+   Step 34 · 陪伴页极简纯粹化 + 历史页「情绪手账本」视觉重构（纯追加，仅 UI 层）
+   - 陪伴页：声明移出气泡为居中极浅灰系统提示；语音通话图标按钮移入输入栏右侧
+   - 历史页：温柔总结语放大为核心视觉 / 统计项无边框 / 情绪调色盘 / 紧凑间距 / 聊聊这天 / 治愈结语
+   ========================================================================== */
+
+/* ① 免责声明移出气泡：首条欢迎气泡下方居中的极浅灰系统提示小字 */
+.companion-chat .chat-system-note {
+  text-align: center;
+  margin: -2px 0 2px;
+  padding: 0 12px;
+}
+.companion-chat .chat-system-note .chat-disclaimer {
+  margin: 0 auto;
+  max-width: 36ch;
+  font-size: 10px;
+  line-height: 1.55;
+  color: #b3b0c2;
+  text-wrap: pretty;
+}
+html[data-lang="en"] .companion-chat .chat-system-note .chat-disclaimer {
+  font-size: 9px;
+  overflow-wrap: anywhere;
+}
+
+/* ② 语音通话入口移入输入栏右侧：空输入时的柔和图标主按钮 */
+.companion-chat .chat-controls .voice-call-btn {
+  flex: 0 0 auto;
+  width: 48px;
+  height: 46px;
+  display: grid;
+  place-items: center;
+  border: 1px solid rgba(124, 92, 255, 0.12);
+  border-radius: var(--ed-r-inset, 16px);
+  background: linear-gradient(135deg, rgba(239, 234, 250, 0.96), rgba(230, 224, 244, 0.94));
+  color: #8574C4;
+  box-shadow: 0 8px 18px -12px rgba(124, 92, 255, 0.65);
+  cursor: pointer;
+  transition: transform 200ms var(--ease-calm), box-shadow 200ms var(--ease-calm);
+}
+.companion-chat .chat-controls .voice-call-btn svg { width: 21px; height: 21px; }
+.companion-chat .chat-controls .voice-call-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 22px -12px rgba(124, 92, 255, 0.85);
+}
+.companion-chat .chat-controls .voice-call-btn:active { transform: scale(0.96); }
+
+/* 工具行仅两项（深呼吸 / 小表情），给聊天流与输入栏留干净纯粹的白 */
+.companion-chat .chat-form--immersive .chat-tools { margin-bottom: 8px; }
+.companion-chat .chat-form--immersive .chat-tools > * { flex: 0 0 auto; }
+
+/* ③ 温柔总结语放大为卡片核心视觉，减少「数据报表」冰冷感 */
+.history-overview-card .history-week-title {
+  font-size: 13px;
+  font-weight: 700;
+  color: #6a5a86;
+}
+.history-overview-card .history-week-cheer,
+.history-overview-card .history-week-empty {
+  font-size: 16px;
+  line-height: 1.7;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  color: #65558a;
+}
+html[data-lang="en"] .history-overview-card .history-week-cheer { font-size: 14px; }
+
+/* ④ 4 个统计项：去边框 / 去阴影 / 去背景的轻量排版 */
+.history-overview-card .history-stats {
+  gap: 6px;
+  padding: 2px 0 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.history-overview-card .history-stat {
+  border: 0;
+  box-shadow: none;
+  background: transparent;
+  padding: 2px 4px;
+  gap: 1px;
+}
+.history-overview-card .history-stat-icon { opacity: 0.72; }
+.history-overview-card .history-stat strong { font-size: 18px; }
+.history-overview-card .history-stat small { font-size: 9.5px; color: #a49db8; }
+
+/* ⑤ 情绪调色盘：日期下方柔和指示圆点 + 图例 */
+.history-cell-dot.is-palette {
+  width: 6px;
+  height: 6px;
+  opacity: 0.92;
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.72), 0 2px 6px -2px rgba(90, 80, 130, 0.5);
+}
+.history-palette-legend {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin-top: 8px;
+  font-size: 10px;
+  color: #a49db8;
+}
+.history-palette-legend span { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
+.history-palette-legend i { width: 7px; height: 7px; border-radius: 50%; opacity: 0.85; }
+html[data-lang="en"] .history-palette-legend { gap: 10px; font-size: 9.5px; }
+
+/* ⑥ 点选当天日记组的高亮 */
+.history-day-group.is-focused-day > h2 { color: #7C5CFF; }
+
+/* ⑦ 紧凑垂直间距，消除日历与列表及底部的大面积留白 */
+.history-view .history-overview-card { margin-bottom: 12px; }
+.history-view .history-calendar { margin-bottom: 10px; padding-bottom: 8px; }
+.history-view .history-groups { margin-top: 10px; }
+.history-view .history-day-group { margin-bottom: 12px; }
+.history-view .history-summary { margin-bottom: 8px; }
+.main--history { padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px)); }
+
+/* ⑧ 每条日记卡片的轻量「聊聊这天」入口 */
+.history-entry-list > li {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 3px;
+}
+.history-entry-list > li > .history-entry { width: 100%; }
+.history-talk-btn {
+  align-self: flex-end;
+  border: 0;
+  background: transparent;
+  padding: 2px 8px 0;
+  font-size: 10.5px;
+  font-weight: 600;
+  color: #8b6cf0;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: color 200ms var(--ease-calm);
+}
+.history-talk-btn:hover { color: #6f52d8; }
+.history-talk-btn span { margin-left: 2px; }
+html[data-lang="en"] .history-talk-btn { font-size: 10px; }
+
+/* ⑨ 时间轴末尾一句克制的治愈结语 */
+.history-closing {
+  margin: 18px auto 4px;
+  text-align: center;
+  font-size: 11.5px;
+  letter-spacing: 0.04em;
+  line-height: 1.6;
+  color: #a49db8;
+}
+.history-closing span { color: #c9a6f0; margin-right: 4px; }
+html[data-lang="en"] .history-closing { font-size: 11px; }
+
+/* ⑩ 历史页隐藏右下角悬浮小云朵与常驻装饰宠物，仅保留顶部探头小云朵插画 */
+.app-shell:has(.history-view) .floating-mascot,
+.app-shell:has(.history-view) .global-pet { display: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .companion-chat .chat-controls .voice-call-btn,
+  .history-talk-btn { transition: none; }
+}

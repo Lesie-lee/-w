@@ -20,6 +20,8 @@ export default function App() {
   const [route, setRoute] = useState<Route>(routeFromHash)
   const [entries, setEntries] = useState<MoodEntry[]>(loadEntries)
   const [notice, setNotice] = useState<string | null>(null)
+  // 历史页「聊聊这天」携带的日记上下文；复用 CompanionView 既有 initialText 通道。
+  const [companionInitialText, setCompanionInitialText] = useState<string | null>(null)
 
   useEffect(() => {
     const onHashChange = () => setRoute(routeFromHash())
@@ -31,6 +33,12 @@ export default function App() {
     if (next !== 'history') setNotice(null)
     window.location.hash = `#/${next}`
     setRoute(next)
+  }
+
+  // 「聊聊这天」：把该条日记上下文交给 AI 陪伴页继续倾诉，不改对话接口/统计/轮询。
+  const talkAbout = (text: string) => {
+    setCompanionInitialText(text)
+    navigate('companion')
   }
 
   const handleSave = (content: string, sticker?: string, blocks?: string[]): SaveResult => {
@@ -59,6 +67,7 @@ export default function App() {
         <HistoryView
           entries={entries}
           onNavigate={navigate}
+          onTalkAbout={talkAbout}
           notice={notice}
           onNoticeConsumed={() => setNotice(null)}
         />
@@ -67,6 +76,8 @@ export default function App() {
         <CompanionView
           entries={entries}
           onSaveMood={handleSave}
+          initialText={companionInitialText}
+          onInitialTextConsumed={() => setCompanionInitialText(null)}
           voiceActive={route === 'voice'}
           onVoiceEnter={() => navigate('voice')}
           onVoiceExit={() => navigate('companion')}

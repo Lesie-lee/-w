@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import type { MoodEntry, Route } from '../types'
 import { formatTime, groupByDate, localDateKey, todayKey } from '../lib/date'
 import { blockLabels, representativeSticker } from '../lib/moodBlocks'
@@ -18,6 +18,8 @@ import {
 interface HistoryViewProps {
   entries: MoodEntry[]
   onNavigate: (route: Route) => void
+  /** 「聊聊这天」：携带该条日记上下文跳转至 AI 陪伴页继续倾诉（复用既有 initialText 通道）。 */
+  onTalkAbout?: (text: string) => void
   notice?: string | null
   onNoticeConsumed?: () => void
 }
@@ -47,11 +49,27 @@ const FALLBACK_VIEW: StickerView = {
   label: '记一笔', emoji: '📝', mood: 'idle', color: '#EFEAFB', dot: '#B9AEE8',
 }
 
+/* 情绪调色盘：日历圆点按三大情绪族柔和着色（纯展示层，不改任何统计规则）。
+   开心/期待→暖黄、幸福→暖粉，平静→浅绿，低落/疲惫/焦虑→雾蓝。 */
+const PALETTE_DOT: Record<StickerKey, string> = {
+  sun: '#F2C46B', star: '#F2C46B', heart: '#F0B9A6',
+  leaf: '#8FD19E',
+  moon: '#9FC5E8', cloud: '#9FC5E8',
+}
+
 function viewFor(entry: MoodEntry): StickerView {
   const key = isStickerKey(entry.sticker)
     ? entry.sticker
     : representativeSticker(entry.blocks ?? [])
   return key ? STICKER_VIEW[key] : FALLBACK_VIEW
+}
+
+/** 日历「情绪调色盘」圆点色：仅影响日期下方指示点，纯前端展示。 */
+function paletteDotFor(entry: MoodEntry): string {
+  const key = isStickerKey(entry.sticker)
+    ? entry.sticker
+    : representativeSticker(entry.blocks ?? [])
+  return key ? (PALETTE_DOT[key] ?? FALLBACK_VIEW.dot) : FALLBACK_VIEW.dot
 }
 
 function groupLabel(key: string): string {
@@ -87,8 +105,9 @@ function positiveStreak(entries: MoodEntry[]): number {
   return streak
 }
 
-export function HistoryView({ entries, onNavigate, notice, onNoticeConsumed }: HistoryViewProps) {
+export function HistoryView({ entries, onNavigate, onTalkAbout, notice, onNoticeConsumed }: HistoryViewProps) {
   const { t, lang } = useI18n()
+  const peekRef = useRef<HTMLDivElement>(null)
   const glabel = (key: string) => (lang === 'en' ? groupLabelEn(key) : groupLabel(key))
   const groups = useMemo(() => groupByDate(entries), [entries])
   const now = new Date()
@@ -163,6 +182,15 @@ export function HistoryView({ entries, onNavigate, notice, onNoticeConsumed }: H
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
   }, [detailEntry])
+
+  // 情绪调色盘点选某天：自动平滑定位到当天手账卡/日记组（无 scrollIntoView 时静默跳过）。
+  useEffect(() => {
+    if (!focusDate) return
+    const el = peekRef.current ?? document.querySelector('.history-day-group')
+    if (el && typeof (el as HTMLElement).scrollIntoView === 'function') {
+      ;(el as HTMLElement).scrollIntoView({ behavior: 'smooth', block: 'nearest' })
+    }
+  }, [focusDate])
 
   const shiftMonth = (delta: number) => {
     const next = new Date(viewYear, viewMonth + delta, 1)
@@ -320,10 +348,21 @@ export function HistoryView({ entries, onNavigate, notice, onNoticeConsumed }: H
                     onClick={() => setFocusDate((prev) => (prev === key ? null : key))}
                   >
                     <span className="history-cell-day">{day}</span>
-                    {view && <span className="history-cell-dot" style={{ background: view.dot }} />}
+                    {view && (
+                      <span
+                        className="history-cell-dot is-palette"
+                        style={{ background: paletteDotFor(dayEntries[dayEntries.length - 1]) }}
+                      />
+                    )}
                   </button>
                 )
               })}
+            </div>
+            {/* 情绪调色盘图例：温柔解释日期下方的小圆点 */}
+            <div className="history-palette-legend" aria-hidden="true">
+              <span><i style={{ background: '#F2C46B' }} />{t('开心')}</span>
+              <span><i style={{ background: '#8FD19E' }} />{t('平静')}</span>
+              <span><i style={{ background: '#9FC5E8' }} />{t('低落')}</span>
             </div>
             <div className="history-calendar-foot">
               {focusDate && (
@@ -334,7 +373,7 @@ export function HistoryView({ entries, onNavigate, notice, onNoticeConsumed }: H
           </section>
 
           {focusDate && peekEntries.length > 0 && (
-            <div className="history-day-peek" role="group" aria-label={`${glabel(focusDate)}${t('的心情手账')}`}>
+            <div ref={peekRef} className="history-day-peek" role="group" aria-label={`${glabel(focusDate)}${t('的心情手账')}`}>
               <div className="history-day-peek-head">
                 <span className="history-day-peek-title">{glabel(focusDate)}{t(' · 手账')}</span>
                 <span className="history-day-peek-count">{peekEntries.length}{t(' 条')}</span>
@@ -380,7 +419,10 @@ export function HistoryView({ entries, onNavigate, notice, onNoticeConsumed }: H
             <div className="history-groups">
               <p className="history-summary">{lang === 'en' ? `${entries.length} entries in total` : `共 ${entries.length} 条记录`}</p>
               {shownGroups.map((group) => (
-                <section key={group.date} className="history-day-group">
+                <section
+                  key={group.date}
+                  className={focusDate && group.date === focusDate ? 'history-day-group is-focused-day' : 'history-day-group'}
+                >
                   <h2>
                     {glabel(group.date)}
                     {group.date === todayKey() && <span className="history-today-badge">{t('今天')}</span>}
@@ -416,12 +458,25 @@ export function HistoryView({ entries, onNavigate, notice, onNoticeConsumed }: H
                             </span>
                             <span className="history-entry-arrow" aria-hidden="true">›</span>
                           </button>
+                          {/* 「聊聊这天」：携带该条日记上下文跳转至 AI 陪伴页继续倾诉 */}
+                          <button
+                            type="button"
+                            className="history-talk-btn"
+                            aria-label={t('聊聊这天')}
+                            onClick={() => onTalkAbout?.(`${t('想聊聊那天的心情：')}${entry.content}`)}
+                          >
+                            {t('聊聊这天')} <span aria-hidden="true">›</span>
+                          </button>
                         </li>
                       )
                     })}
                   </ul>
                 </section>
               ))}
+              {/* 时间轴末尾一句克制的治愈结语 */}
+              <p className="history-closing">
+                <span aria-hidden="true">✦</span> {t('每一天的情绪都值得被好好安放')}
+              </p>
             </div>
           )}
 

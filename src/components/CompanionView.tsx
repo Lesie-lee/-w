@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type FormEvent } from 'react'
+import { Fragment, useEffect, useRef, useState, type FormEvent } from 'react'
 import type { ChatMessage, MoodEntry, SaveResult } from '../types'
 import { loadEntries } from '../lib/storage'
 import { todayKey } from '../lib/date'
@@ -38,17 +38,6 @@ const WELCOME: ChatMessage = {
   content: '嗨，今天过得怎么样？',
   createdAt: new Date(0).toISOString(),
 }
-
-/* 输入框上方单行轻量胶囊栏：所有快捷倾诉意图统一收敛于此。
-   mode 类只切换对话模式（沿用 sendText 的 chatMode），text 类只填入输入框，
-   不触碰大模型对话逻辑 / 心情上下文记忆 / 安全熔断 / 45 秒轮询。 */
-const QUICK_INTENTS = [
-  { label: '聊聊刚才记下的心情', kind: 'text', text: '想和你说说刚才记下的心情' },
-  { label: '只想被抱抱', kind: 'mode', mode: 'hug' },
-  { label: '帮我理理头绪', kind: 'mode', mode: 'sort' },
-  { label: '有点累', kind: 'text', text: '今天有点累，想跟你说说……' },
-  { label: '小确幸', kind: 'text', text: '想分享一个小确幸：' },
-] as const
 
 /* ── AI-Native 上下文闭环（纯前端：localStorage + 本地规则，零 API/轮询改动） ── */
 const STICKER_LABEL: Record<string, string> = {
@@ -134,8 +123,6 @@ export function CompanionView({ initialText, onInitialTextConsumed, voiceActive,
   const { t, lang } = useI18n()
   const moodEntries = entries ?? loadEntries()
   const moodEntry = recentMoodEntry(moodEntries)
-  // 跨模块情绪情境：仅当今天已记录心情时才显示带入话题胶囊（纯本地判断）。
-  const hasTodayMood = moodEntries.some((entry) => entry.date === todayKey())
   const [messages, setMessages] = useState<ChatMessage[]>([
     { ...WELCOME, content: greetingFromMood(moodEntry) ?? greetingWithMemory(loadCapsule()) ?? timeGreeting() },
   ])
@@ -153,7 +140,7 @@ export function CompanionView({ initialText, onInitialTextConsumed, voiceActive,
   const [warmMoments, setWarmMoments] = useState<WarmMoment[]>(() => loadWarmMoments())
   const [showWarm, setShowWarm] = useState(false)
   const [hugHintFor, setHugHintFor] = useState<string | null>(null)
-  const [chatMode, setChatMode] = useState<ChatMode>(DEFAULT_CHAT_MODE)
+  const [chatMode] = useState<ChatMode>(DEFAULT_CHAT_MODE)
   const [safetyCardOpen, setSafetyCardOpen] = useState(false)
   const [restHintOpen, setRestHintOpen] = useState(false)
   const [memoryCapsule, setMemoryCapsule] = useState<MemoryCapsule | null>(() => loadCapsule())
@@ -511,7 +498,8 @@ export function CompanionView({ initialText, onInitialTextConsumed, voiceActive,
               ? 'happy'
               : buddyState
             return (
-              <li key={message.id} className={bubbleClass}>
+              <Fragment key={message.id}>
+              <li className={bubbleClass}>
                 {message.role === 'assistant' && (
                   <span className="message-avatar" aria-hidden="true">
                     <XiaoWAvatar mood={avatarMood} size={38} />
@@ -546,10 +534,6 @@ export function CompanionView({ initialText, onInitialTextConsumed, voiceActive,
                         </>
                       )}
                     </p>
-                  )}
-                  {/* 顶部声明改为首条欢迎消息下方克制的浅灰小字（原独立横幅已移除） */}
-                  {message.id === 'welcome' && (
-                    <p className="chat-disclaimer">{t(notice.text)}</p>
                   )}
                   {message.id === 'welcome' && memoryCapsule && (
                     <div className="memory-capsule-note">
@@ -616,6 +600,13 @@ export function CompanionView({ initialText, onInitialTextConsumed, voiceActive,
                   {message.source === 'mock' && <span className="mock-badge">{t('模拟回复')}</span>}
                 </div>
               </li>
+              {/* 免责声明移出气泡：首条欢迎气泡下方居中的极浅灰系统提示小字，保持气泡纯粹陪伴感 */}
+              {message.id === 'welcome' && (
+                <li className="chat-system-note">
+                  <p className="chat-disclaimer">{t(notice.text)}</p>
+                </li>
+              )}
+              </Fragment>
             )
           })}
         </ul>
@@ -651,47 +642,8 @@ export function CompanionView({ initialText, onInitialTextConsumed, voiceActive,
       </section>
 
       <form className="chat-form chat-form--immersive" onSubmit={handleSend}>
-        {/* 快捷倾诉意图统一收敛为输入框上方单行横向滚动的轻量胶囊栏 */}
-        <div className="ai-prompt-chips" role="group" aria-label={t('快捷倾诉')}>
-          {QUICK_INTENTS.map((intent) => {
-            const active = intent.kind === 'mode' && chatMode === intent.mode
-            const isContext = intent.label === '聊聊刚才记下的心情' && hasTodayMood
-            return (
-              <button
-                key={intent.label}
-                type="button"
-                className={[
-                  'ai-prompt-chip',
-                  active ? 'is-active' : '',
-                  isContext ? 'is-context' : '',
-                ].filter(Boolean).join(' ')}
-                aria-pressed={intent.kind === 'mode' ? active : undefined}
-                disabled={waiting}
-                onClick={() => {
-                  if (intent.kind === 'mode') setChatMode(intent.mode)
-                  else {
-                    setInput(t(intent.text))
-                    inputRef.current?.focus()
-                  }
-                }}
-              >
-                {t(intent.label)}
-              </button>
-            )
-          })}
-        </div>
+        {/* 输入栏上方仅保留一行紧凑功能入口：深呼吸 / 小表情（快捷胶囊栏已彻底移除） */}
         <div className="chat-tools">
-          <button
-            type="button"
-            className="voice-entry"
-            aria-label={t('语音陪伴')}
-            onClick={() => onVoiceEnter?.()}
-          >
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M6.6 3.5 9.3 8.8 7.4 10.7a12 12 0 0 0 5.9 5.9l1.9-1.9 5.3 2.7-1 3.2c-.2.7-.9 1.2-1.7 1.2A16.8 16.8 0 0 1 3.6 6.2c0-.8.5-1.5 1.2-1.7z" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" />
-            </svg>
-            <span>{t('语音陪伴')}</span>
-          </button>
           <BreathingCard />
           <div className="sticker-send">
             <button
@@ -732,9 +684,24 @@ export function CompanionView({ initialText, onInitialTextConsumed, voiceActive,
             placeholder={t('此刻你在想什么？')}
             autoComplete="off"
           />
-          <button type="submit" className="primary-btn" disabled={waiting || !input.trim()}>
-            {t('发送')}
-          </button>
+          {/* 输入框为空 → 柔和语音通话图标按钮；输入文字后自动切换为发送按钮 */}
+          {input.trim() ? (
+            <button type="submit" className="primary-btn" disabled={waiting}>
+              {t('发送')}
+            </button>
+          ) : (
+            <button
+              type="button"
+              className="voice-call-btn"
+              aria-label={t('语音通话')}
+              title={t('语音通话')}
+              onClick={() => onVoiceEnter?.()}
+            >
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M6.6 3.5 9.3 8.8 7.4 10.7a12 12 0 0 0 5.9 5.9l1.9-1.9 5.3 2.7-1 3.2c-.2.7-.9 1.2-1.7 1.2A16.8 16.8 0 0 1 3.6 6.2c0-.8.5-1.5 1.2-1.7z" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" />
+              </svg>
+            </button>
+          )}
         </div>
       </form>
     </div>

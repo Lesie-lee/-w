@@ -545,6 +545,12 @@ const EN: Record<string, string> = {
 
   /* ── Step 33：陪伴页极简去重（单行快捷倾诉胶囊栏，仅追加） ── */
   '快捷倾诉': 'Quick prompts',
+
+  /* ── Step 34：陪伴页纯粹化 + 历史页情绪手账本（仅追加） ── */
+  '语音通话': 'Voice call',
+  '聊聊这天': 'Talk about this day',
+  '想聊聊那天的心情：': `I'd like to talk about that day's feelings: `,
+  '每一天的情绪都值得被好好安放': 'Every feeling deserves a gentle place to rest',
 }
 
 /* ── 英文态的动态文案（只新增，不改动原函数） ───────────── */

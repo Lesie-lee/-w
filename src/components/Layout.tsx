@@ -27,9 +27,10 @@ interface LayoutProps {
 }
 
 export function Layout({ route, onNavigate, children }: LayoutProps) {
-  // 陪伴页已有页面内的小W（摸摸头形象），不再挂载右下角悬浮小云朵，避免角色重复。
-  const MASCOT_ROUTES: Route[] = ['mood', 'history', 'author']
-  const { t } = useI18n()
+  // 陪伴页（页面内摸摸头小W）与历史页（顶部探头小云朵）均已有专属形象，
+  // 不再挂载右下角悬浮小云朵，避免角色重复。
+  const MASCOT_ROUTES: Route[] = ['mood', 'author']
+  const { t, lang } = useI18n()
   return (
     <div className="app-shell">
       {MASCOT_ROUTES.includes(route) && <FloatingMascot route={route} />}
@@ -51,7 +52,7 @@ export function Layout({ route, onNavigate, children }: LayoutProps) {
                 </svg>
               )}
             </span>
-            <span className="chat-top-title">{route === 'author' ? 'Letter' : 'Chat'}</span>
+            <span className="chat-top-title">{route === 'author' ? 'Letter' : lang === 'en' ? 'Chat' : t('小W')}</span>
             <button
               type="button"
               className="chat-top-icon chat-top-icon--grid"
