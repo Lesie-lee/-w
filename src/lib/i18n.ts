@@ -359,6 +359,16 @@ const EN: Record<string, string> = {
   '寄出中': 'Sending',
   '仅用于与作者沟通，请勿填写身份证号、住址等敏感信息。': 'For messages to the author only. Please do not include sensitive details such as ID numbers or addresses.',
 
+  /* ── VoiceCallView · 音色切换（Step 31） ─────────────── */
+  '选择音色': 'Choose voice',
+  '音色': 'Voice',
+  '龙小夏': 'Longxiaoxia',
+  '沉稳温暖 · 推荐': 'Calm & warm · recommended',
+  '龙应聆': 'Longyingling',
+  '温柔共情': 'Gentle & empathetic',
+  '龙安洋': 'Longanyang',
+  '清朗男声': 'Clear male voice',
+
   /* ── VoiceCallView ───────────────────────────────────── */
   '返回文字聊天': 'Back to text chat',
   '和小W聊一会儿': 'Talk with XiaoW',

@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { createAutoVoiceAdapter, createCloudVoiceAdapter } from '../lib/voiceAdapter'
+import { createAutoVoiceAdapter, createCloudVoiceAdapter, decodeTtsResponse } from '../lib/voiceAdapter'
 import type { CallState, VoiceAdapterEvents } from '../lib/voiceTypes'
 
 interface Events {
@@ -126,6 +126,45 @@ afterEach(() => {
   vi.restoreAllMocks()
 })
 
+describe('TTS 响应解码（网关 base64 兼容，修复机械音根因）', () => {
+  const toBase64 = (bytes: Uint8Array): string => btoa(String.fromCharCode(...bytes))
+  const readBlob = (blob: Blob): Promise<Uint8Array> => new Promise((resolve, reject) => {
+    const reader = new FileReader()
+    reader.onload = () => resolve(new Uint8Array(reader.result as ArrayBuffer))
+    reader.onerror = () => reject(new Error('read failed'))
+    reader.readAsArrayBuffer(blob)
+  })
+
+  it('base64 文本（SUQz=ID3）被解码成真 MP3 二进制', async () => {
+    // 真实 MP3 头 ID3 的 base64 前缀即 "SUQz"
+    const rawMp3 = Uint8Array.from([0x49, 0x44, 0x33, 0x03, 0x00, 0x00, 0x00, 0x00, 0x00, 0x0d])
+    const base64 = toBase64(rawMp3)
+    expect(base64.startsWith('SUQz')).toBe(true)
+    const bytes = new TextEncoder().encode(base64)
+    const blob = decodeTtsResponse(bytes.buffer, 'audio/mpeg')
+    expect(Array.from(await readBlob(blob))).toEqual(Array.from(rawMp3))
+  })
+
+  it('已是二进制 MP3 时原样返回，不二次解码', async () => {
+    const rawMp3 = Uint8Array.from([0x49, 0x44, 0x33, 0x04, 0x00, 0x00, 0xff, 0xfb])
+    const blob = decodeTtsResponse(rawMp3.buffer, 'audio/mpeg')
+    expect(Array.from(await readBlob(blob))).toEqual(Array.from(rawMp3))
+  })
+
+  it('MPEG 帧同步头（无 ID3）也被识别为二进制', async () => {
+    const rawMp3 = Uint8Array.from([0xff, 0xfb, 0x90, 0x64])
+    const blob = decodeTtsResponse(rawMp3.buffer, 'audio/mpeg')
+    expect(Array.from(await readBlob(blob))).toEqual(Array.from(rawMp3))
+  })
+
+  it('data URI 形态的 base64 音频也能解码', async () => {
+    const rawMp3 = Uint8Array.from([0x49, 0x44, 0x33, 0x03, 0x00, 0x00])
+    const dataUri = `data:audio/mpeg;base64,${toBase64(rawMp3)}`
+    const blob = decodeTtsResponse(new TextEncoder().encode(dataUri).buffer, 'audio/mpeg')
+    expect(Array.from(await readBlob(blob))).toEqual(Array.from(rawMp3))
+  })
+})
+
 describe('真实云端语音 Adapter', () => {
   it('health.voiceReady=true 时选择真实云端链路，false 时降级本地', async () => {
     const readyEvents = makeEvents()
@@ -173,6 +212,105 @@ describe('真实云端语音 Adapter', () => {
     expect(record.states).toContain('thinking')
     expect(record.states).toContain('speaking')
     expect(playCalls).toBe(1)
+    adapter.stop()
+  })
+
+  it('TTS 请求携带指定音色与 0.92 舒缓语速', async () => {
+    const record = makeEvents()
+    const captured: { body: Record<string, unknown> | null } = { body: null }
+    const baseFetch = makeFetch()
+    const fetchImpl = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+      if (String(input).includes('/api/speech/tts')) {
+        captured.body = JSON.parse(String(init?.body ?? '{}')) as Record<string, unknown>
+      }
+      return baseFetch(input, init)
+    }) as unknown as typeof fetch
+    const adapter = createCloudVoiceAdapter(record.events, {
+      fetchImpl,
+      voice: 'longxiaoxia_v3',
+      rate: 0.92,
+      nativeFallback: false,
+    })
+    await adapter.start()
+
+    FakeMediaRecorder.emitData = true
+    rmsLevel = 1
+    await new Promise((resolve) => setTimeout(resolve, 260))
+    rmsLevel = 0
+    await new Promise((resolve) => setTimeout(resolve, 1300))
+
+    expect(captured.body).not.toBeNull()
+    expect(captured.body?.voice).toBe('longxiaoxia_v3')
+    expect(captured.body?.rate).toBe(0.92)
+    adapter.stop()
+  })
+
+  it('setVoice 运行时切换音色，下一次合成即使用新音色', async () => {
+    const record = makeEvents()
+    const ttsVoices: string[] = []
+    const baseFetch = makeFetch()
+    const fetchImpl = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+      if (String(input).includes('/api/speech/tts')) {
+        const body = JSON.parse(String(init?.body ?? '{}')) as Record<string, unknown>
+        ttsVoices.push(String(body.voice))
+      }
+      return baseFetch(input, init)
+    }) as unknown as typeof fetch
+    const adapter = createCloudVoiceAdapter(record.events, {
+      fetchImpl,
+      voice: 'longxiaoxia_v3',
+      nativeFallback: false,
+    })
+    await adapter.start()
+
+    // 第一轮：默认小夏
+    FakeMediaRecorder.emitData = true
+    rmsLevel = 1
+    await new Promise((resolve) => setTimeout(resolve, 260))
+    rmsLevel = 0
+    await new Promise((resolve) => setTimeout(resolve, 1300))
+
+    // 切换到男声后再说一轮
+    adapter.setVoice?.('longanyang')
+    FakeMediaRecorder.emitData = true
+    rmsLevel = 1
+    await new Promise((resolve) => setTimeout(resolve, 260))
+    rmsLevel = 0
+    await new Promise((resolve) => setTimeout(resolve, 1300))
+
+    expect(ttsVoices.length).toBeGreaterThanOrEqual(2)
+    expect(ttsVoices[0]).toBe('longxiaoxia_v3')
+    expect(ttsVoices.at(-1)).toBe('longanyang')
+    adapter.stop()
+  })
+
+  it('auto adapter 在 start 前 setVoice 也能带入音色', async () => {
+    const record = makeEvents()
+    let ttsVoice = ''
+    const baseFetch = makeFetch()
+    const fetchImpl = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+      if (String(input).includes('/api/speech/tts')) {
+        const body = JSON.parse(String(init?.body ?? '{}')) as Record<string, unknown>
+        ttsVoice = String(body.voice)
+      }
+      return baseFetch(input, init)
+    }) as unknown as typeof fetch
+    const adapter = createAutoVoiceAdapter(record.events, {
+      fetchImpl,
+      voice: 'longxiaoxia_v3',
+      nativeFallback: false,
+    })
+    // 通话开始前切换——此时 inner 尚未创建
+    adapter.setVoice?.('longyingling_v3')
+    await adapter.start()
+
+    FakeMediaRecorder.emitData = true
+    rmsLevel = 1
+    await new Promise((resolve) => setTimeout(resolve, 260))
+    rmsLevel = 0
+    await new Promise((resolve) => setTimeout(resolve, 1300))
+
+    expect(ttsVoice).toBe('longyingling_v3')
     adapter.stop()
   })
 

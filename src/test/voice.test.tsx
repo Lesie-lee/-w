@@ -161,6 +161,19 @@ describe('语音陪伴通话页', () => {
     expect(screen.getByText(/录音仅在本次请求内转写/)).toBeTruthy()
   })
 
+  it('显示音色分段切换，默认选中龙小夏且可切换', () => {
+    renderCall()
+    const group = screen.getByRole('group', { name: '选择音色' })
+    expect(group).toBeTruthy()
+    const xia = screen.getByRole('button', { name: /龙小夏/ }) as HTMLButtonElement
+    expect(xia.getAttribute('aria-pressed')).toBe('true')
+
+    fireEvent.click(screen.getByRole('button', { name: /龙安洋/ }))
+    const yang = screen.getByRole('button', { name: /龙安洋/ }) as HTMLButtonElement
+    expect(yang.getAttribute('aria-pressed')).toBe('true')
+    expect(xia.getAttribute('aria-pressed')).toBe('false')
+  })
+
   it('说话态出现打断按钮，点击后回到聆听态', () => {
     const { harness } = renderCall({ bargeIn: true })
     fireEvent.click(screen.getByRole('button', { name: '开始通话' }))

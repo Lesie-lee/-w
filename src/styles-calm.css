@@ -3081,3 +3081,52 @@ html[data-lang="en"] .mood-context-chip { white-space: normal; text-align: left;
   color: var(--accent, #7C5CFF);
   line-height: 1.6;
 }
+
+/* ── Step 31 · 语音音色分段切换（纯追加，不动整体排版） ────── */
+.voice-timbre {
+  margin: 14px 0 4px;
+  padding: 0 2px;
+}
+.voice-timbre-label {
+  display: block;
+  margin: 0 0 8px;
+  font-size: 11px;
+  letter-spacing: .08em;
+  color: var(--ed-muted-ink, #8f8ba3);
+}
+.voice-timbre-options {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+.voice-timbre-option {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  min-height: 52px;
+  padding: 8px 4px;
+  border: 1px solid rgba(124, 92, 255, .12);
+  border-radius: 14px;
+  background: #fff;
+  color: var(--ed-ink, #343247);
+  cursor: pointer;
+  transition: background .18s ease, border-color .18s ease, transform .18s ease;
+}
+.voice-timbre-option:hover { border-color: rgba(124, 92, 255, .32); }
+.voice-timbre-option:active { transform: scale(.97); }
+.voice-timbre-option.is-active {
+  border-color: rgba(124, 92, 255, .48);
+  background: rgba(124, 92, 255, .07);
+  box-shadow: inset 0 0 0 1px rgba(124, 92, 255, .12);
+}
+.voice-timbre-name { font-size: 13px; font-weight: 600; line-height: 1.2; }
+.voice-timbre-hint { font-size: 10px; color: var(--ed-muted-ink, #8f8ba3); line-height: 1.3; }
+.voice-timbre-option.is-active .voice-timbre-name { color: var(--accent, #7C5CFF); }
+.voice-timbre-option:focus-visible { outline: 2px solid rgba(124, 92, 255, .42); outline-offset: 2px; }
+html[data-lang="en"] .voice-timbre-hint { font-size: 9px; }
+@media (prefers-reduced-motion: reduce) {
+  .voice-timbre-option { transition: none; }
+  .voice-timbre-option:active { transform: none; }
+}

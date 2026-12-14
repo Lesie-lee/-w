@@ -51,6 +51,11 @@ export interface VoiceAdapter {
   stop(): void
   setMuted(muted: boolean): void
   setSpeakerEnabled(enabled: boolean): void
+  /**
+   * 运行时切换云端 TTS 音色（CosyVoice）。可选：本地 Adapter 与测试替身无需实现。
+   * 仅改变下一次合成使用的音色，不影响当前播放与通话状态。
+   */
+  setVoice?(voice: string): void
   /** 打断当前 AI 语音播放（Barge-in）。不支持的实现可留空。 */
   bargeIn?(): void
   dispose(): void

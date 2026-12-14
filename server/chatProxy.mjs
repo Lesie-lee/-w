@@ -72,7 +72,7 @@ const config = {
   // 云端语音：密钥复用 DASHSCOPE_API_KEY，仅服务端读取，绝不下发前端。
   voiceTtsUrl: process.env.VOICE_TTS_URL ?? 'https://dashscope.aliyuncs.com/api/v1/services/audio/tts/SpeechSynthesizer',
   voiceTtsModel: process.env.VOICE_TTS_MODEL ?? 'cosyvoice-v3-flash',
-  voiceTtsVoice: process.env.VOICE_TTS_VOICE ?? 'longyingtao_v3',
+  voiceTtsVoice: process.env.VOICE_TTS_VOICE ?? 'longxiaoxia_v3',
   voiceTtsFormat: process.env.VOICE_TTS_FORMAT ?? 'mp3',
   voiceTtsSampleRate: num(process.env.VOICE_TTS_SAMPLE_RATE, 24000, 'VOICE_TTS_SAMPLE_RATE'),
   voiceTtsRate: num(process.env.VOICE_TTS_RATE, 0.92, 'VOICE_TTS_RATE'),

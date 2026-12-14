@@ -29,7 +29,7 @@ const config = {
   timeoutMs: num(process.env.AI_UPSTREAM_TIMEOUT_MS, 20000, 'AI_UPSTREAM_TIMEOUT_MS'),
   voiceTtsUrl: process.env.VOICE_TTS_URL || 'https://dashscope.aliyuncs.com/api/v1/services/audio/tts/SpeechSynthesizer',
   voiceTtsModel: process.env.VOICE_TTS_MODEL || 'cosyvoice-v3-flash',
-  voiceTtsVoice: process.env.VOICE_TTS_VOICE || 'longyingtao_v3',
+  voiceTtsVoice: process.env.VOICE_TTS_VOICE || 'longxiaoxia_v3',
   voiceTtsFormat: process.env.VOICE_TTS_FORMAT || 'mp3',
   voiceTtsSampleRate: num(process.env.VOICE_TTS_SAMPLE_RATE, 24000, 'VOICE_TTS_SAMPLE_RATE'),
   voiceTtsRate: num(process.env.VOICE_TTS_RATE, 0.92, 'VOICE_TTS_RATE'),

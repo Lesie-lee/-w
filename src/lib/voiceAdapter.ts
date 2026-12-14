@@ -389,6 +389,44 @@ function audioContextCtor(): (new () => AudioContext) | null {
   return scope.AudioContext ?? scope.webkitAudioContext ?? null
 }
 
+/**
+ * 把 TTS 响应解码成可直接播放的音频 Blob。
+ *
+ * CloudBase HTTP 网关在部分部署形态下不会解码云函数的 isBase64Encoded，
+ * 会把 base64 文本当作 audio/mpeg 原样返回（首字节 `SUQz` = "ID3" 的 base64）。
+ * 直接把这段文本塞进 <audio> 会 onerror → 降级浏览器机械音，CosyVoice 音色失效。
+ * 这里做兼容解码：识别二进制 MP3 / base64 文本 / data URI 三种形态，
+ * 已是真二进制则原样返回，零副作用。
+ */
+export function decodeTtsResponse(buffer: ArrayBuffer, contentType = ''): Blob {
+  const bytes = new Uint8Array(buffer)
+  const mimeType = contentType || 'audio/mpeg'
+  // 真二进制 MP3：ID3 头 或 MPEG 帧同步 0xFF 0xEx。
+  if (bytes.length >= 2 && (bytes[0] === 0x49 && bytes[1] === 0x44 || bytes[0] === 0xff && (bytes[1] & 0xe0) === 0xe0)) {
+    return new Blob([buffer], { type: mimeType })
+  }
+  // 可能是 base64 文本（网关未解码）或 data URI。
+  let text = ''
+  try {
+    text = new TextDecoder('utf-8', { fatal: true }).decode(bytes).trim()
+  } catch {
+    return new Blob([buffer], { type: mimeType })
+  }
+  const comma = text.indexOf(',')
+  const base64 = text.startsWith('data:') && comma >= 0 ? text.slice(comma + 1) : text
+  if (!base64 || base64.length % 4 !== 0 || !/^[A-Za-z0-9+/]+={0,2}$/.test(base64)) {
+    return new Blob([buffer], { type: mimeType })
+  }
+  try {
+    const binary = atob(base64)
+    const out = new Uint8Array(binary.length)
+    for (let index = 0; index < binary.length; index += 1) out[index] = binary.charCodeAt(index)
+    return new Blob([out], { type: mimeType })
+  } catch {
+    return new Blob([buffer], { type: mimeType })
+  }
+}
+
 function blobToDataUri(blob: Blob): Promise<string> {
   return new Promise((resolve, reject) => {
     const reader = new FileReader()
@@ -458,6 +496,8 @@ export function createCloudVoiceAdapter(
   const fetchImpl = options.fetchImpl ?? ((...args: Parameters<typeof fetch>) => fetch(...args))
   const sessionId = options.sessionId ?? randomId('voice')
   const nativeFallback = options.nativeFallback !== false
+  // 当前音色可变：setVoice() 后下一次合成即使用新音色，无需重建 adapter。
+  let currentVoice = options.voice
   const ttsAvailable = typeof window !== 'undefined'
     && typeof window.speechSynthesis !== 'undefined'
     && typeof window.SpeechSynthesisUtterance === 'function'
@@ -602,12 +642,13 @@ export function createCloudVoiceAdapter(
           'Content-Type': 'application/json',
           'X-Session-Id': sessionId,
         },
-        body: JSON.stringify({ text, voice: options.voice, rate: options.rate }),
+        body: JSON.stringify({ text, voice: currentVoice, rate: options.rate }),
         signal: controller.signal,
       })
       dropController(controller)
       if (!response.ok) throw new Error(`TTS ${response.status}`)
-      const blob = await response.blob()
+      const buffer = await response.arrayBuffer()
+      const blob = decodeTtsResponse(buffer, response.headers?.get?.('content-type') ?? '')
       await playAudio(blob)
       if (!stopped && !disposed) beginListening()
     } catch {
@@ -875,6 +916,11 @@ export function createCloudVoiceAdapter(
       if (!enabled) stopAudio()
     },
 
+    setVoice(voice: string) {
+      // 只接受非空字符串；白名单校验在服务端 validateTtsPayload 也有兜底。
+      if (typeof voice === 'string' && voice.trim()) currentVoice = voice.trim()
+    },
+
     bargeIn() {
       if (!stopped && !disposed) doBargeIn()
     },
@@ -954,6 +1000,11 @@ export function createAutoVoiceAdapter(
     },
     setSpeakerEnabled(enabled: boolean) {
       inner?.setSpeakerEnabled(enabled)
+    },
+    setVoice(voice: string) {
+      // 通话未开始前 inner 可能为 null：把音色暂存到 options，start() 创建 inner 时自然带上。
+      options.voice = voice
+      inner?.setVoice?.(voice)
     },
     bargeIn() {
       inner?.bargeIn?.()
