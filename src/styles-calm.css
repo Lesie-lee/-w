@@ -2501,4 +2501,278 @@ html[data-lang="en"] .history-day-peek-head {
   .language-toggle { right: 52px; min-width: 32px; padding: 0 7px; }
 }
 
+/* ==========================================================================
+   小W · 杂志级排版与视觉系统重构（Step 22 / frontend-design）
+   --------------------------------------------------------------------------
+   纯样式增量：不改任何 TSX、文案、i18n、接口、Payload、轮询或单测锚点。
+   主题：夜灯下的信纸 + 植物标本册；纸面微暖、墨色偏紫、手势克制。
+   回滚：删除本段即可回到 Step 21 视觉基线。
+   ========================================================================== */
+:root {
+  --ed-paper: #FCFAF7;
+  --ed-canvas: #F0EFF7;
+  --ed-ink: #343247;
+  --ed-ink-soft: #77748C;
+  --ed-accent: #7C5CFF;
+  --ed-sage: #7E9B86;
+  --ed-gutter: clamp(18px, 5vw, 26px);
+  --ed-r-shell: 32px;
+  --ed-r-card: 22px;
+  --ed-r-inset: 14px;
+  --ed-r-bubble: 18px;
+  --ed-shadow-1: 0 2px 6px -3px rgba(72, 64, 110, 0.16);
+  --ed-shadow-2: 0 14px 34px -22px rgba(72, 64, 110, 0.36), 0 2px 8px -5px rgba(72, 64, 110, 0.16);
+  --ed-shadow-3: 0 24px 54px -30px rgba(72, 64, 110, 0.44), 0 6px 18px -12px rgba(72, 64, 110, 0.22);
+  --ed-font: "Avenir Next", "SF Pro Rounded", "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif;
+}
+
+body,
+button,
+input,
+textarea { font-family: var(--ed-font); }
+
+.app-shell {
+  background:
+    radial-gradient(78% 46% at 12% 0%, rgba(203, 186, 255, 0.24), transparent 62%),
+    radial-gradient(66% 44% at 92% 100%, rgba(126, 155, 134, 0.2), transparent 64%),
+    var(--ed-canvas);
+}
+.phone-frame {
+  background: var(--ed-paper);
+  border-radius: var(--ed-r-shell);
+}
+.app-bar { padding: 18px var(--ed-gutter) 10px; }
+
+/* 字阶：标题承担层级，正文保持低压力行高，说明文字退到第二层 */
+h1,
+.home-heading,
+.history-hero h1,
+.view-header h1,
+.privacy-header h1 {
+  margin-bottom: 12px;
+  color: var(--ed-ink);
+  font-size: clamp(25px, 6.6vw, 29px);
+  line-height: 1.24;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+h2,
+.home-card-head h2,
+.history-day-peek-title,
+.history-detail-head h3,
+.privacy-sections h3 {
+  color: var(--ed-ink);
+  font-size: 16px;
+  line-height: 1.4;
+  font-weight: 650;
+  letter-spacing: -0.005em;
+}
+.home-card-head p,
+.intro-copy,
+.view-header p,
+.history-hero p,
+.home-date,
+.author-chat-status,
+.history-stat small {
+  color: var(--ed-ink-soft);
+  font-size: 12px;
+  line-height: 1.65;
+}
+.companion-chat .message p,
+.history-detail-content,
+.privacy-sections p { font-size: 13.5px; line-height: 1.75; }
+
+/* 卡片层级：纸卡、内嵌控件、气泡三种圆角与三层阴影，拒绝同款卡片套件 */
+.home-card,
+.history-overview-card,
+.history-calendar,
+.privacy-sections section,
+.warm-panel,
+.history-detail,
+.receipt-dialog,
+.landing-overlay .landing-panel {
+  border: 1px solid rgba(108, 96, 150, 0.1);
+  border-top-color: rgba(255, 255, 255, 0.92);
+  border-radius: var(--ed-r-card);
+  box-shadow: var(--ed-shadow-2);
+}
+.history-stat,
+.history-entry,
+.pick-option,
+.mood-write textarea,
+.companion-chat .chat-controls input,
+.author-inbox-view .author-form .chat-controls input {
+  border-radius: var(--ed-r-inset);
+}
+.companion-chat .message-body,
+.author-inbox-view .message-body { border-radius: var(--ed-r-bubble); }
+
+/* 今日心情：首屏不做卡，标题就是记忆点 */
+.main--home,
+.main--history { padding-left: var(--ed-gutter); padding-right: var(--ed-gutter); }
+.mood-home { gap: 18px; }
+.home-hero { min-height: 156px; padding: 8px 4px 4px; }
+.home-hero-copy { flex: 1 1 auto; min-width: 0; }
+.home-heading { margin-bottom: 12px; }
+.home-date { letter-spacing: 0.02em; }
+.home-hero-buddy { width: 118px; height: 118px; }
+.home-buddy--resting { width: 122px; height: 122px; }
+.home-card { padding: 20px; }
+.home-card-head { margin-bottom: 18px; }
+.mood-pick-grid { gap: 8px; }
+.pick-option { padding: 10px 2px 9px; }
+.pick-face { width: 42px; height: 42px; }
+.mood-write textarea {
+  min-height: 104px;
+  padding: 14px;
+  font-size: 13.5px;
+  line-height: 1.75;
+}
+.home-save-btn {
+  width: 100%;
+  padding: 14px 18px;
+  font-size: 14px;
+  box-shadow: var(--ed-shadow-1);
+}
+.mood-calm-actions { gap: 10px; margin-top: 2px; }
+.calm-pill,
+.history-week-cta,
+.history-receipt-btn {
+  border: 1px solid rgba(124, 92, 255, 0.16);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.72);
+  box-shadow: var(--ed-shadow-1);
+}
+.history-week-cta { color: #6F55B8; }
+.suggest-chip { color: var(--ed-accent); }
+
+/* 历史记录：数据与日历呼吸更均匀，标题与数字成为导航锚点 */
+.history-hero { min-height: 156px; margin-bottom: 20px; }
+.history-overview-card { margin-bottom: 16px; padding: 20px 18px; }
+.history-stats { gap: 10px; }
+.history-stat { padding: 14px 8px; }
+.history-stat strong { font-size: 20px; font-variant-numeric: tabular-nums; }
+.history-calendar { padding: 18px 16px; }
+.history-calendar-grid { gap: 6px; }
+.history-cell { border-radius: 12px; }
+.history-day-peek { margin-top: 14px; padding: 16px; }
+.history-entry { padding: 14px; }
+.history-entry-title { font-size: 13.5px; }
+
+/* AI 陪伴：对话优先，输入栏与建议胶囊收敛为安静的次级层 */
+.companion-chat .message-list { gap: 18px; padding-top: 8px; }
+.companion-chat .message-body { padding: 14px 16px; }
+.companion-chat .message-role { color: var(--ed-ink-soft); font-size: 10.5px; }
+.companion-chat .chat-form--immersive {
+  padding: 14px 16px 16px;
+  border-top: 1px solid rgba(108, 96, 150, 0.1);
+  background: rgba(252, 250, 247, 0.88);
+}
+.companion-chat .chat-controls input { padding: 12px 14px; font-size: 13.5px; }
+.companion-chat .primary-btn { padding: 12px 18px; border-radius: var(--ed-r-inset); }
+.suggest-chip {
+  padding: 8px 12px;
+  border: 1px solid rgba(124, 92, 255, 0.16);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.72);
+}
+.warm-panel { padding: 16px; }
+
+/* 找作者聊聊吧：信纸页保留独立气质，仅统一输入与空态节奏 */
+.author-inbox-view .author-notice { border-radius: var(--ed-r-card); }
+.author-inbox-view .message-list { gap: 14px; }
+.author-inbox-view .author-form { padding: 14px 16px; }
+.author-inbox-view .author-form .chat-controls input { padding: 12px 14px; font-size: 13.5px; }
+.author-inbox-view .author-form .primary-btn { padding: 12px 18px; border-radius: var(--ed-r-inset); }
+.author-empty { min-height: 46%; }
+
+/* 弹窗：统一纸面高光与柔和抬升，不新增任何文案或结构 */
+.history-detail-backdrop .history-detail,
+.receipt-backdrop .receipt-dialog,
+.landing-overlay .landing-panel {
+  box-shadow: var(--ed-shadow-3);
+}
+.landing-panel .landing-tip,
+.receipt-dialog .receipt-meta,
+.history-detail-head p { color: var(--ed-ink-soft); }
+.safety-care-card { border-radius: var(--ed-r-card); box-shadow: var(--ed-shadow-2); }
+
+/* 微交互：只响应用户动作，按下压缩阴影，释放回弹 */
+.primary-btn,
+.home-save-btn,
+.calm-pill,
+.suggest-chip,
+.voice-entry,
+.companion-chat .primary-btn {
+  transition: transform 180ms var(--ease-calm), box-shadow 180ms var(--ease-calm),
+    background-color 180ms var(--ease-calm), border-color 180ms var(--ease-calm);
+}
+.home-save-btn:hover,
+.companion-chat .primary-btn:hover:not(:disabled) { transform: translateY(-1px); box-shadow: var(--ed-shadow-2); }
+.home-save-btn:active:not(:disabled),
+.companion-chat .primary-btn:active:not(:disabled),
+.calm-pill:active,
+.suggest-chip:active,
+.voice-entry:active {
+  transform: translateY(1px) scale(0.985);
+  box-shadow: var(--ed-shadow-1);
+}
+
+/* 空间避让：底部呼吸 shelf 给隐私入口与伙伴留出独立带，正文不再被压 */
+.main--home,
+.main--history { padding-bottom: calc(118px + env(safe-area-inset-bottom, 0px)); }
+.privacy-corner {
+  bottom: calc(94px + env(safe-area-inset-bottom, 0px));
+  padding: 6px 8px;
+  border-radius: 999px;
+  background: rgba(252, 250, 247, 0.78);
+  color: var(--ed-ink-soft);
+  font-size: 10.5px;
+}
+.global-pet { width: 40px; height: 40px; opacity: 0.58; }
+.global-pet--companion,
+.global-pet--author { width: 30px; height: 30px; opacity: 0.5; }
+.floating-mascot__body { filter: drop-shadow(0 10px 16px rgba(64, 54, 96, 0.2)); }
+.floating-mascot__bubble {
+  border-radius: var(--ed-r-inset);
+  box-shadow: var(--ed-shadow-2);
+  font-size: 11.5px;
+}
+
+/* 桌面端：外壳微放大，内容栏保持编辑式左对齐 */
+@media (min-width: 720px) {
+  .app-shell { padding-top: 36px; padding-bottom: 36px; }
+  .phone-frame { border-radius: 36px; }
+  .global-pet { left: calc(50% - 230px + 18px); }
+}
+
+/* 英文态：新规则追加在最末，重新断言防溢出（中文态不生效） */
+html[data-lang="en"] .home-heading,
+html[data-lang="en"] .history-hero h1,
+html[data-lang="en"] .view-header h1,
+html[data-lang="en"] .home-card-head h2,
+html[data-lang="en"] .history-day-peek-title,
+html[data-lang="en"] .companion-chat .message-body,
+html[data-lang="en"] .author-notice {
+  overflow-wrap: anywhere;
+  text-wrap: pretty;
+}
+html[data-lang="en"] .pick-label,
+html[data-lang="en"] .nav-label { white-space: normal; }
+
+@media (prefers-reduced-motion: reduce) {
+  .primary-btn,
+  .home-save-btn,
+  .calm-pill,
+  .suggest-chip,
+  .voice-entry,
+  .companion-chat .primary-btn { transition: none !important; }
+  .home-save-btn:active:not(:disabled),
+  .companion-chat .primary-btn:active:not(:disabled),
+  .calm-pill:active,
+  .suggest-chip:active,
+  .voice-entry:active { transform: none; }
+}
+
 
