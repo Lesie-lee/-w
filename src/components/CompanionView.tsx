@@ -94,6 +94,21 @@ function timeGreeting(): string {
   return '夜深了，把今天轻轻放下来吧。'
 }
 
+/**
+ * 真实时段节律氛围提示：返回中文原文作为 t() 的 key，
+ * 英文态由 i18n 字典映射，纯前端按本地时间计算，零网络请求。
+ */
+function timeAmbienceKey(): string {
+  const hour = new Date().getHours()
+  if (hour < 5) return '夜还很长，我陪你安静待会儿'
+  if (hour < 9) return '清晨好，新的一天慢慢来'
+  if (hour < 12) return '上午好，愿你此刻安稳'
+  if (hour < 14) return '中午好，记得给自己喘口气'
+  if (hour < 18) return '午后好，辛苦了，歇一歇'
+  if (hour < 22) return '晚上好，今天想聊点什么？'
+  return '夜深了，把今天轻轻放下来'
+}
+
 type Mode = 'checking' | 'mock' | 'ready' | 'unavailable'
 
 interface CompanionViewProps {
@@ -116,6 +131,8 @@ export function CompanionView({ initialText, onInitialTextConsumed, voiceActive,
   const { t, lang } = useI18n()
   const moodEntries = entries ?? loadEntries()
   const moodEntry = recentMoodEntry(moodEntries)
+  // 跨模块情绪情境：仅当今天已记录心情时才显示带入话题胶囊（纯本地判断）。
+  const hasTodayMood = moodEntries.some((entry) => entry.date === todayKey())
   const [messages, setMessages] = useState<ChatMessage[]>([
     { ...WELCOME, content: greetingFromMood(moodEntry) ?? greetingWithMemory(loadCapsule()) ?? timeGreeting() },
   ])
@@ -436,6 +453,12 @@ export function CompanionView({ initialText, onInitialTextConsumed, voiceActive,
         <CompanionBuddy state={buddyState} action={buddyAction} />
       </div>
 
+      {/* 真实时段节律氛围：柔和一行提示，不抢占对话主视觉，中英随语言切换 */}
+      <p className="time-ambience" aria-live="off">
+        <span className="time-ambience__glyph" aria-hidden="true">✦</span>
+        {t(timeAmbienceKey())}
+      </p>
+
       <section className="chat chat-immersive" aria-label={t('对话记录')}>
         {/* 紧急安全守护卡：命中高危词后常驻对话区顶部，不阻断发送 */}
         <SafetyCareCard open={safetyCardOpen} onClose={() => setSafetyCardOpen(false)} />
@@ -584,7 +607,8 @@ export function CompanionView({ initialText, onInitialTextConsumed, voiceActive,
         )}
         {waiting && (
           <p className="typing" aria-live="polite">
-            {t(waitLong ? '小W正在为你整理温暖的回应…' : '小W正在认真倾听…')}
+            <span className="typing-orb" aria-hidden="true"><i /><i /><i /></span>
+            <span className="typing-caption">{t(waitLong ? '小W正在为你整理温暖的回应…' : '小W正在认真倾听，慢慢把话组织好…')}</span>
           </p>
         )}
         {fallbackText && (
@@ -641,6 +665,21 @@ export function CompanionView({ initialText, onInitialTextConsumed, voiceActive,
       <form className="chat-form chat-form--immersive" onSubmit={handleSend}>
         {/* 渐进收起：尚无用户发言时保留模式破冰入口，进入多轮后让位于聊天阅读空间 */}
         {!hasUserMessage && <ChatModeSwitch value={chatMode} onChange={setChatMode} disabled={waiting} />}
+        {/* 跨模块情绪情境：今日已有心情记录时，一键把「聊聊刚才记下的心情」带入输入框 */}
+        {hasTodayMood && (
+          <button
+            type="button"
+            className="mood-context-chip"
+            disabled={waiting}
+            onClick={() => {
+              setInput(t('想和你说说刚才记下的心情'))
+              inputRef.current?.focus()
+            }}
+          >
+            <span className="mood-context-chip__glyph" aria-hidden="true">✿</span>
+            {t('聊聊刚才记下的心情')}
+          </button>
+        )}
         <div className="chat-tools">
           <button
             type="button"

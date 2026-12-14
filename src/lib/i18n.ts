@@ -494,6 +494,21 @@ const EN: Record<string, string> = {
   '我是小W，点我可以摸摸头 ❤️': 'I am XiaoW — tap to pet me ❤️',
   '摸摸小W的头': 'Pet XiaoW on the head',
   '摸摸小W': 'Pet XiaoW',
+
+  /* ── Step 23：分段语言切换器 / 时段氛围 / 倾听律动 / 情绪情境（仅追加） ── */
+  '语言切换': 'Language',
+  '切换到中文': 'Switch to Chinese',
+  '切换到英文': 'Switch to English',
+  '夜还很长，我陪你安静待会儿': 'The night is long — I will sit quietly with you',
+  '清晨好，新的一天慢慢来': 'Good morning — let the day unfold slowly',
+  '上午好，愿你此刻安稳': 'Good morning — may this moment feel steady',
+  '中午好，记得给自己喘口气': 'Good afternoon — remember to take a breath',
+  '午后好，辛苦了，歇一歇': 'Good afternoon — you have done enough, rest a while',
+  '晚上好，今天想聊点什么？': 'Good evening — what is on your mind?',
+  '夜深了，把今天轻轻放下来': 'It is late — set the day down gently',
+  '小W正在认真倾听，慢慢把话组织好…': 'XiaoW is listening closely, gently finding the words…',
+  '聊聊刚才记下的心情': 'Talk about the mood I just logged',
+  '想和你说说刚才记下的心情': 'I would like to talk about how I felt earlier',
 }
 
 /* ── 英文态的动态文案（只新增，不改动原函数） ───────────── */

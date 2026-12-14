@@ -2775,4 +2775,206 @@ html[data-lang="en"] .nav-label { white-space: normal; }
   .voice-entry:active { transform: none; }
 }
 
+/* ==========================================================================
+   小W · Step 23 简洁治愈系排版重审 + 真实陪伴微细节（纯增量）
+   --------------------------------------------------------------------------
+   仅追加；不删除任何旧规则。回滚：删除本段至文件末尾即可回到 Step 22 视觉。
+   主题：夜灯信纸的减法——纸感微色差替代硬边框，行高更舒展，
+        主流分段胶囊、时段氛围、倾听律动、情绪情境胶囊、温柔微反馈。
+   ========================================================================== */
+:root {
+  --s23-hairline: rgba(108, 96, 150, 0.07);
+  --s23-paper-top: rgba(255, 255, 255, 0.96);
+  --s23-ease: cubic-bezier(0.22, 0.8, 0.28, 1);
+}
+
+/* ── 视觉降噪：卡片由硬描边改为纸边微差，正文行高更舒展 ── */
+.home-card,
+.history-overview-card,
+.history-calendar,
+.privacy-sections section,
+.warm-panel,
+.history-detail,
+.receipt-dialog,
+.landing-overlay .landing-panel {
+  border-color: var(--s23-hairline);
+  border-top-color: var(--s23-paper-top);
+}
+.companion-chat .message p,
+.history-detail-content,
+.privacy-sections p,
+.home-card p,
+.history-entry-summary,
+.author-notice,
+.mood-write-note,
+.view-header p,
+.history-hero p,
+.home-date {
+  line-height: 1.68;
+}
+
+/* ── 主流分段滑动胶囊：[🌐 中 | EN] ── */
+.lang-segment {
+  position: absolute;
+  top: 15px;
+  right: 66px;
+  z-index: 60;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+.lang-segment__globe {
+  font-size: 11px;
+  line-height: 1;
+  opacity: 0.72;
+  filter: saturate(0.72);
+}
+.lang-segment__track {
+  position: relative;
+  display: inline-flex;
+  padding: 2px;
+  border-radius: 999px;
+  background: rgba(122, 116, 150, 0.11);
+  box-shadow: inset 0 1px 2px rgba(72, 64, 110, 0.07);
+}
+.lang-segment__thumb {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 28px;
+  height: 24px;
+  border-radius: 999px;
+  background: var(--ed-paper);
+  box-shadow: var(--ed-shadow-1);
+  transition: transform 260ms var(--s23-ease);
+}
+.lang-segment--en .lang-segment__thumb { transform: translateX(28px); }
+.lang-segment__opt {
+  position: relative;
+  z-index: 1;
+  width: 28px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ed-ink-soft);
+  font-family: var(--ed-font);
+  font-size: 10.5px;
+  font-weight: 650;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  transition: color 200ms ease;
+}
+.lang-segment__opt.is-active { color: var(--ed-accent); }
+.lang-segment__opt:focus-visible {
+  outline: 2px solid var(--ed-accent);
+  outline-offset: 2px;
+}
+.lang-segment__opt:disabled { cursor: default; }
+
+/* ── 真实时段节律氛围提示 ── */
+.time-ambience {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin: 0 16px 4px;
+  color: var(--ed-ink-soft);
+  font-size: 11px;
+  line-height: 1.5;
+  letter-spacing: 0.02em;
+  text-wrap: pretty;
+}
+.time-ambience__glyph { color: var(--ed-accent); opacity: 0.7; font-size: 10px; }
+html[data-lang="en"] .time-ambience { font-size: 10.5px; }
+
+/* ── 拟人化倾听：三点律动 + 柔光，替代整体闪烁 ── */
+.companion-chat .typing {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 12px 0 0;
+  animation: none;
+}
+.typing-orb { display: inline-flex; align-items: center; gap: 4px; }
+.typing-orb i {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--ed-accent);
+  opacity: 0.34;
+  animation: s23-listen 1400ms ease-in-out infinite;
+}
+.typing-orb i:nth-child(2) { animation-delay: 180ms; }
+.typing-orb i:nth-child(3) { animation-delay: 360ms; }
+@keyframes s23-listen {
+  0%, 100% { opacity: 0.3; transform: translateY(0); }
+  50% { opacity: 1; transform: translateY(-3px); }
+}
+.typing-caption { color: var(--ed-ink-soft); font-size: 12px; line-height: 1.5; }
+
+/* ── 跨模块情绪情境胶囊 ── */
+.mood-context-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 10px;
+  padding: 7px 12px;
+  border: 1px solid rgba(124, 92, 255, 0.14);
+  border-radius: 999px;
+  background: linear-gradient(135deg, rgba(255, 252, 244, 0.92), rgba(244, 238, 255, 0.92));
+  color: var(--ed-accent);
+  font-family: var(--ed-font);
+  font-size: 11.5px;
+  font-weight: 600;
+  box-shadow: var(--ed-shadow-1);
+  transition: transform 160ms ease, box-shadow 160ms ease;
+}
+.mood-context-chip__glyph { color: var(--ed-sage); font-size: 12px; }
+.mood-context-chip:active:not(:disabled) { transform: scale(0.97); box-shadow: none; }
+.mood-context-chip:disabled { opacity: 0.5; }
+.mood-context-chip:focus-visible { outline: 2px solid var(--ed-accent); outline-offset: 2px; }
+
+/* ── 治愈系微反馈：收藏金句/心情的一次性柔光收敛 ── */
+.companion-chat .warm-toggle[aria-pressed="true"],
+.companion-chat .mood-save-chip[aria-pressed="true"] {
+  animation: s23-save-glow 520ms var(--s23-ease) both;
+}
+@keyframes s23-save-glow {
+  0% { box-shadow: 0 0 0 0 rgba(124, 92, 255, 0.34); }
+  60% { box-shadow: 0 0 0 6px rgba(124, 92, 255, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(124, 92, 255, 0); }
+}
+
+/* ── 陪伴页隐私入口避让输入区：降到底部导航上方空隙，零遮挡 ── */
+.phone-frame:has(.companion-chat) .privacy-corner {
+  bottom: calc(88px + env(safe-area-inset-bottom, 0px));
+  right: 16px;
+  font-size: 9px;
+  opacity: 0.72;
+}
+/* 输入表单层级高于隐私入口：即便窄屏几何相遇也不拦截发送点击 */
+.companion-chat .chat-form--immersive { position: relative; z-index: 25; }
+
+/* ── 英文态防溢出：新增组件同样限定作用域 ── */
+html[data-lang="en"] .time-ambience,
+html[data-lang="en"] .typing-caption,
+html[data-lang="en"] .mood-context-chip { overflow-wrap: anywhere; text-wrap: pretty; }
+html[data-lang="en"] .mood-context-chip { white-space: normal; text-align: left; }
+
+@media (max-width: 400px) {
+  .lang-segment { right: 60px; top: 14px; }
+}
+
+/* ── 减弱动效偏好：微动效全关 ── */
+@media (prefers-reduced-motion: reduce) {
+  .lang-segment__thumb,
+  .lang-segment__opt,
+  .mood-context-chip,
+  .companion-chat .warm-toggle[aria-pressed="true"],
+  .companion-chat .mood-save-chip[aria-pressed="true"] { transition: none !important; animation: none !important; }
+  .typing-orb i { animation: none !important; opacity: 0.7; }
+}
+
 
