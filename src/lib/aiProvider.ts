@@ -39,7 +39,10 @@ function sessionId(): string {
   }
 }
 
-function wireMessages(messages: ChatMessage[], chatMode?: ChatMode) {
+// 英文模式下仅追加到「发往接口的文本副本」末尾的语言约束；中文模式不追加。
+const ENGLISH_REPLY_HINT = '\n\n(Please reply warmly, concisely, and naturally in English only.)'
+
+function wireMessages(messages: ChatMessage[], chatMode?: ChatMode, lang?: 'zh' | 'en') {
   const wired = messages
     .filter((message) => message.role === 'user' || message.role === 'assistant')
     .slice(-10)
@@ -50,6 +53,14 @@ function wireMessages(messages: ChatMessage[], chatMode?: ChatMode) {
     const last = wired[wired.length - 1]
     if (last && last.role === 'user') {
       last.content = `${chatModeInstruction(chatMode)}\n\n${last.content}`
+    }
+  }
+  // 英文模式：仅在发送副本末尾追加语言约束；wired 为独立对象，UI 气泡仍用原始输入。
+  // lang 非 'en'（含未传）时不追加，中文模式请求文本与改动前完全一致。
+  if (lang === 'en') {
+    const last = wired[wired.length - 1]
+    if (last && last.role === 'user') {
+      last.content = `${last.content}${ENGLISH_REPLY_HINT}`
     }
   }
   return wired
@@ -78,6 +89,7 @@ export async function sendChat(
   messages: ChatMessage[],
   signal?: AbortSignal,
   chatMode?: ChatMode,
+  lang?: 'zh' | 'en',
 ): Promise<ChatResult> {
   if (getProviderName() === 'mock') {
     const lastUser = [...messages].reverse().find((message) => message.role === 'user')
@@ -93,7 +105,7 @@ export async function sendChat(
         'X-Session-Id': sessionId(),
       },
       body: JSON.stringify({
-        messages: wireMessages(messages, chatMode),
+        messages: wireMessages(messages, chatMode, lang),
         // 非 'voice' 值在云函数侧安全忽略，仅作请求上下文的模式标识。
         ...(chatMode ? { mode: chatMode } : {}),
       }),

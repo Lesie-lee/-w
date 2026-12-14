@@ -281,7 +281,7 @@ export function CompanionView({ initialText, onInitialTextConsumed, voiceActive,
       controller.abort()
     }, 30000)
     try {
-      const result = await sendChat([...messages, userMessage], controller.signal, chatMode)
+      const result = await sendChat([...messages, userMessage], controller.signal, chatMode, lang)
       const replyMessage: ChatMessage = {
         id: localId(),
         role: 'assistant',
