@@ -2,16 +2,12 @@ import { useEffect, useRef, useState } from 'react'
 import { XiaoWAvatar, type XiaoWMood } from './XiaoWAvatar'
 import { createAutoVoiceAdapter } from '../lib/voiceAdapter'
 import {
-  VOICE_OPTIONS,
+  DEFAULT_VOICE_ID,
   VOICE_RATE,
-  loadVoiceId,
-  persistVoiceId,
 } from '../lib/voicePreference'
 import {
   CALL_HINT,
   CALL_STATUS,
-  CLOUD_VOICE_NOTICE,
-  LOCAL_VOICE_NOTICE,
   type CallState,
   type VoiceAdapter,
   type VoiceAdapterEvents,
@@ -51,7 +47,6 @@ export function VoiceCallView({ onBack, adapterFactory }: VoiceCallViewProps) {
   const [muted, setMuted] = useState(false)
   const [speakerOn, setSpeakerOn] = useState(true)
   const [captionsOn, setCaptionsOn] = useState(true)
-  const [voiceId, setVoiceId] = useState<string>(() => loadVoiceId())
 
   const eventsRef = useRef<VoiceAdapterEvents | null>(null)
   if (!eventsRef.current) {
@@ -70,7 +65,7 @@ export function VoiceCallView({ onBack, adapterFactory }: VoiceCallViewProps) {
   const adapterRef = useRef<VoiceAdapter | null>(null)
   if (!adapterRef.current) {
     const factory = adapterFactory
-      ?? ((events: VoiceAdapterEvents) => createAutoVoiceAdapter(events, { voice: voiceId, rate: VOICE_RATE }))
+      ?? ((events: VoiceAdapterEvents) => createAutoVoiceAdapter(events, { voice: DEFAULT_VOICE_ID, rate: VOICE_RATE }))
     adapterRef.current = factory(eventsRef.current)
   }
 
@@ -86,7 +81,7 @@ export function VoiceCallView({ onBack, adapterFactory }: VoiceCallViewProps) {
   const startCall = async () => {
     if (!adapterRef.current) {
       const factory = adapterFactory
-        ?? ((events: VoiceAdapterEvents) => createAutoVoiceAdapter(events, { voice: voiceId, rate: VOICE_RATE }))
+        ?? ((events: VoiceAdapterEvents) => createAutoVoiceAdapter(events, { voice: DEFAULT_VOICE_ID, rate: VOICE_RATE }))
       adapterRef.current = factory(eventsRef.current as VoiceAdapterEvents)
     }
     setMuted(false)
@@ -114,13 +109,6 @@ export function VoiceCallView({ onBack, adapterFactory }: VoiceCallViewProps) {
     const next = !speakerOn
     setSpeakerOn(next)
     adapterRef.current?.setSpeakerEnabled(next)
-  }
-
-  const chooseVoice = (next: string) => {
-    if (next === voiceId) return
-    setVoiceId(next)
-    persistVoiceId(next)
-    adapterRef.current?.setVoice?.(next)
   }
 
   const retry = () => {
@@ -169,29 +157,25 @@ export function VoiceCallView({ onBack, adapterFactory }: VoiceCallViewProps) {
         )}
       </section>
 
-      {captionsOn && (
+      {captionsOn && subtitles.length > 0 && (
       <section className="voice-subtitles" aria-label={t('通话字幕')}>
-        {subtitles.length === 0 ? (
-          <p className="voice-subtitle-empty">{t('开始通话后，你说的话和小W的回复会出现在这里。')}</p>
-        ) : (
-          <ul>
-            {subtitles.map((item) => (
-              <li
-                key={item.id}
-                className={
-                  item.role === 'assistant'
-                    ? item === latestAssistant
-                      ? 'voice-line voice-line--w voice-line--latest'
-                      : 'voice-line voice-line--w'
-                    : 'voice-line voice-line--me'
-                }
-              >
-                <span className="voice-line-role">{t(item.role === 'user' ? '我' : '小W')}</span>
-                <p>{item.text}</p>
-              </li>
-            ))}
-          </ul>
-        )}
+        <ul>
+          {subtitles.map((item) => (
+            <li
+              key={item.id}
+              className={
+                item.role === 'assistant'
+                  ? item === latestAssistant
+                    ? 'voice-line voice-line--w voice-line--latest'
+                    : 'voice-line voice-line--w'
+                  : 'voice-line voice-line--me'
+              }
+            >
+              <span className="voice-line-role">{t(item.role === 'user' ? '我' : '小W')}</span>
+              <p>{item.text}</p>
+            </li>
+          ))}
+        </ul>
       </section>
       )}
 
@@ -259,24 +243,6 @@ export function VoiceCallView({ onBack, adapterFactory }: VoiceCallViewProps) {
         )}
       </div>
 
-      <div className="voice-timbre" role="group" aria-label={t('选择音色')}>
-        <span className="voice-timbre-label">{t('音色')}</span>
-        <div className="voice-timbre-options">
-          {VOICE_OPTIONS.map((option) => (
-            <button
-              key={option.id}
-              type="button"
-              className={option.id === voiceId ? 'voice-timbre-option is-active' : 'voice-timbre-option'}
-              aria-pressed={option.id === voiceId}
-              onClick={() => chooseVoice(option.id)}
-            >
-              <span className="voice-timbre-name">{t(option.labelZh)}</span>
-              <span className="voice-timbre-hint">{t(option.hintZh)}</span>
-            </button>
-          ))}
-        </div>
-      </div>
-
       <div className="voice-secondary">
         <button
           type="button"
@@ -293,7 +259,7 @@ export function VoiceCallView({ onBack, adapterFactory }: VoiceCallViewProps) {
 
       {!captionsOn && <p className="voice-caption-off" role="note">{t('字幕已关闭')}</p>}
       <p className="voice-privacy-note" role="note">
-        {t(adapterRef.current?.capabilities.realAiVoice ? CLOUD_VOICE_NOTICE : LOCAL_VOICE_NOTICE)}
+        {t('语音仅用于实时对话，请勿透露个人敏感信息')}
       </p>
     </div>
   )

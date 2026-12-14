@@ -73,7 +73,7 @@ export const CALL_STATUS: Record<CallState, string> = {
 }
 
 export const CALL_HINT: Record<CallState, string> = {
-  idle: '点击开始通话后，才会申请麦克风权限',
+  idle: '点击开始通话后开启麦克风',
   connecting: '正在准备麦克风与语音识别',
   listening: '小W 在认真听，说完停顿一下就好',
   thinking: '正在组织一句更适合说出来的话',

@@ -79,9 +79,10 @@ function renderCall(capabilities?: Partial<VoiceCapabilities>) {
 }
 
 describe('语音陪伴通话页', () => {
-  it('未开始时不申请麦克风，显示开始按钮', () => {
+  it('未开始时不申请麦克风，显示开始按钮与精简副标题', () => {
     const { harness } = renderCall()
     expect(screen.getByText('准备好了吗？我们聊一会儿吧')).toBeTruthy()
+    expect(screen.getByText('点击开始通话后开启麦克风')).toBeTruthy()
     expect(screen.getByRole('button', { name: '开始通话' })).toBeTruthy()
     expect(harness.calls.start).toBe(0)
   })
@@ -123,8 +124,12 @@ describe('语音陪伴通话页', () => {
     expect(document.querySelectorAll('.voice-line--latest').length).toBe(1)
   })
 
-  it('字幕开关可以关闭与开启字幕区', () => {
-    renderCall()
+  it('字幕开关可以在通话中关闭与开启字幕区', () => {
+    const { harness } = renderCall()
+    fireEvent.click(screen.getByRole('button', { name: '开始通话' }))
+    act(() => {
+      harness.events.onSubtitle({ id: 'u1', role: 'user', text: '今天有点累', final: true })
+    })
     fireEvent.click(screen.getByRole('button', { name: '关闭字幕' }))
     expect(screen.queryByLabelText('通话字幕')).toBeNull()
     expect(screen.getByText('字幕已关闭')).toBeTruthy()
@@ -156,22 +161,23 @@ describe('语音陪伴通话页', () => {
     expect(harness.calls.dispose).toBe(1)
   })
 
-  it('真实云端路径显示云端数据处理声明', () => {
+  it('底部隐私提示精简为一行克制文案', () => {
     renderCall({ realAiVoice: true })
-    expect(screen.getByText(/录音仅在本次请求内转写/)).toBeTruthy()
+    expect(screen.getByText('语音仅用于实时对话，请勿透露个人敏感信息')).toBeTruthy()
   })
 
-  it('显示音色分段切换，默认选中龙小夏且可切换', () => {
-    renderCall()
-    const group = screen.getByRole('group', { name: '选择音色' })
-    expect(group).toBeTruthy()
-    const xia = screen.getByRole('button', { name: /龙小夏/ }) as HTMLButtonElement
-    expect(xia.getAttribute('aria-pressed')).toBe('true')
+  it('音色选择器已移除；待机态不渲染空字幕框，字幕按需出现', () => {
+    const { harness } = renderCall()
+    expect(screen.queryByRole('group', { name: '选择音色' })).toBeNull()
+    expect(document.querySelectorAll('.voice-timbre').length).toBe(0)
+    expect(screen.queryByLabelText('通话字幕')).toBeNull()
+    expect(screen.queryByText('开始通话后，你说的话和小W的回复会出现在这里。')).toBeNull()
 
-    fireEvent.click(screen.getByRole('button', { name: /龙安洋/ }))
-    const yang = screen.getByRole('button', { name: /龙安洋/ }) as HTMLButtonElement
-    expect(yang.getAttribute('aria-pressed')).toBe('true')
-    expect(xia.getAttribute('aria-pressed')).toBe('false')
+    fireEvent.click(screen.getByRole('button', { name: '开始通话' }))
+    act(() => {
+      harness.events.onSubtitle({ id: 'u1', role: 'user', text: '今天有点累', final: true })
+    })
+    expect(screen.getByLabelText('通话字幕')).toBeTruthy()
   })
 
   it('说话态出现打断按钮，点击后回到聆听态', () => {

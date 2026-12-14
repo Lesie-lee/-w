@@ -3130,3 +3130,13 @@ html[data-lang="en"] .voice-timbre-hint { font-size: 9px; }
   .voice-timbre-option { transition: none; }
   .voice-timbre-option:active { transform: none; }
 }
+
+/* ── Step 32 · 语音页极简减法（纯追加）：顶部头像留白 + 一行浅灰隐私提示 ── */
+.voice-view .voice-stage { padding-top: 30px; }
+.voice-view .voice-avatar { overflow: visible; }
+.voice-view .voice-privacy-note {
+  font-size: 10px;
+  color: var(--ed-muted-ink, #8f8ba3);
+  white-space: nowrap;
+}
+html[data-lang="en"] .voice-view .voice-privacy-note { font-size: 9px; }

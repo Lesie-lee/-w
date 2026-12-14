@@ -397,6 +397,8 @@ const EN: Record<string, string> = {
   '切换文字聊天': 'Switch to text chat',
   '字幕已关闭': 'Captions are off',
   '准备好了吗？我们聊一会儿吧': 'Ready? Let’s talk for a while',
+  '点击开始通话后开启麦克风': 'Tap Start call to turn on the microphone',
+  '语音仅用于实时对话，请勿透露个人敏感信息': 'Voice is for live chat only — please avoid sensitive details.',
   '正在连接小W……': 'Connecting to XiaoW…',
   '我在听': 'I am listening',
   '让我想一想……': 'Let me think…',
