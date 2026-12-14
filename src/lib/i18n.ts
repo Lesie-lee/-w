@@ -551,6 +551,9 @@ const EN: Record<string, string> = {
   '聊聊这天': 'Talk about this day',
   '想聊聊那天的心情：': `I'd like to talk about that day's feelings: `,
   '每一天的情绪都值得被好好安放': 'Every feeling deserves a gentle place to rest',
+
+  /* ── Step 35：聊天页免责导语温柔化（仅追加） ── */
+  '小W 是陪你聊天的树洞朋友，不能替代专业心理咨询哦': 'XiaoW is a supportive companion, not a substitute for professional mental health care.',
 }
 
 /* ── 英文态的动态文案（只新增，不改动原函数） ───────────── */

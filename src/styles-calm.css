@@ -3389,3 +3389,22 @@ html[data-lang="en"] .history-closing { font-size: 11px; }
   .companion-chat .chat-controls .voice-call-btn,
   .history-talk-btn { transition: none; }
 }
+
+/* ==========================================================================
+   Step 35 · 聊天页免责导语温柔化与视觉轻量化（纯追加，仅 UI 层）
+   - 文案改由 i18n 恒定温柔句渲染；字号克制在 11–12px 区间下限 11px
+   - 更淡的极浅灰 + 居中窄栏，降低存在感、不打断沉浸式聊天氛围
+   ========================================================================== */
+.companion-chat .chat-system-note .chat-disclaimer {
+  font-size: 11px;
+  line-height: 1.6;
+  color: #c6c3d1;
+  letter-spacing: 0.01em;
+  max-width: 34ch;
+  text-wrap: pretty;
+}
+html[data-lang="en"] .companion-chat .chat-system-note .chat-disclaimer {
+  font-size: 11px;
+  max-width: 42ch;
+  overflow-wrap: anywhere;
+}

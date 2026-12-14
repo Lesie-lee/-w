@@ -406,24 +406,9 @@ export function CompanionView({ initialText, onInitialTextConsumed, voiceActive,
     hugTimer.current = window.setTimeout(() => setHugHintFor(null), 2600)
   }
 
-  const notice = {
-    checking: {
-      title: '小W 正在靠近',
-      text: '稍等一下，我们慢慢开始。小W 不是心理医生，不能替代专业心理治疗。',
-    },
-    mock: {
-      title: '小W 在这里',
-      text: '慢慢说，我在听。小W 不是心理医生，不能替代专业心理治疗。',
-    },
-    ready: {
-      title: '小W 在这里',
-      text: '想说什么都可以慢慢讲。小W 不是心理医生，不能替代专业心理治疗。',
-    },
-    unavailable: {
-      title: '小W 在这里',
-      text: '服务稍微歇一会儿，陪伴还在。小W 不是心理医生，不能替代专业心理治疗。',
-    },
-  }[mode]
+  // 免责导语：温柔拟人化表达，与 mode 解耦、恒定呈现，消除冷硬的“声明感”。
+  // 英文态由 i18n 字典映射到自然英文，避免过渡/降级态漏出生硬免责后缀。
+  const CHAT_DISCLAIMER = '小W 是陪你聊天的树洞朋友，不能替代专业心理咨询哦'
 
   // 多条对话后平滑折叠顶部欢迎区（仅 UI 状态，不触碰消息 / 轮询 / 记忆逻辑）。
   const welcomeCollapsed = messages.length > 2
@@ -603,7 +588,7 @@ export function CompanionView({ initialText, onInitialTextConsumed, voiceActive,
               {/* 免责声明移出气泡：首条欢迎气泡下方居中的极浅灰系统提示小字，保持气泡纯粹陪伴感 */}
               {message.id === 'welcome' && (
                 <li className="chat-system-note">
-                  <p className="chat-disclaimer">{t(notice.text)}</p>
+                  <p className="chat-disclaimer">{t(CHAT_DISCLAIMER)}</p>
                 </li>
               )}
               </Fragment>

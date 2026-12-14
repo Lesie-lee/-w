@@ -43,7 +43,7 @@ describe('小W 产品闭环', () => {
     render(<App />)
     fireEvent.click(screen.getByRole('button', { name: 'AI 陪伴' }))
 
-    expect(screen.getByText(/慢慢说，我在听/)).toBeTruthy()
+    expect(screen.getByText(/树洞朋友/)).toBeTruthy()
     fireEvent.change(screen.getByLabelText('写下想说的话'), {
       target: { value: '我有点焦虑' },
     })
@@ -237,7 +237,11 @@ describe('小W 产品闭环', () => {
     expect(document.querySelector('.suggest-chips')).toBeNull()
     expect(screen.queryByText('收藏的温暖瞬间 · 0')).toBeNull()
     expect(document.querySelector('.floating-mascot')).toBeNull()
-    expect(document.querySelector('.chat-disclaimer')?.textContent).toContain('不是心理医生')
+    const disclaimer = document.querySelector('.chat-disclaimer')?.textContent ?? ''
+    expect(disclaimer).toContain('树洞朋友')
+    expect(disclaimer).toContain('不能替代专业心理咨询哦')
+    // 冷硬的“声明感”已消除：与 mode 解耦后恒定温柔文案，任何态都不再漏出旧声明
+    expect(disclaimer).not.toContain('不是心理医生')
     // 顶部摸摸头小W 与时段问候语仍保留
     expect(screen.getByRole('button', { name: '摸摸小W的头' })).toBeTruthy()
     expect(document.querySelector('.time-ambience')).not.toBeNull()
