@@ -3,6 +3,7 @@
 const { randomUUID } = require('crypto')
 const tcb = require('@cloudbase/node-sdk')
 const { createAuthorInboxService } = require('./authorInboxCloud')
+const { createCloudProfileService } = require('./cloudProfileCloud')
 
 const ENV_ID = process.env.TCB_ENV || 'xiaow-web-d1g8bym8nda5a1cda'
 const app = tcb.init({
@@ -58,6 +59,8 @@ const authorInbox = createAuthorInboxService(rdb, {
   adminUrl: config.authorAdminUrl,
   logger: console,
 })
+
+const cloudProfile = createCloudProfileService(rdb, { logger: console })
 
 const VOICE_SYSTEM_PROMPT = [
   '你是小W，一个让人放松的陪伴者。这是语音通话，用户正在用耳朵听你说话。',
@@ -424,6 +427,7 @@ async function route(req, res, id) {
       providerReady: Boolean(config.apiKey),
       voiceReady: Boolean(config.apiKey),
       authorInboxReady: authorInbox.isAdminConfigured,
+      cloudProfileReady: true,
       voice: {
         ttsModel: config.voiceTtsModel,
         ttsVoice: config.voiceTtsVoice,
@@ -440,6 +444,24 @@ async function route(req, res, id) {
         reserveTokensPerRequest: config.reserveTokens,
       },
     })
+  }
+
+  // Anonymous cloud data substrate (zero-login). No quota consumption: these
+  // endpoints only mirror the client's localStorage snapshot and are intentionally
+  // independent of the AI chat quota and rate limits.
+  if (pathname === '/sync/pull' && req.method === 'GET') {
+    const deviceUid = url.searchParams.get('deviceUid') || ''
+    const result = await cloudProfile.get(deviceUid)
+    return res.json(200, { ok: true, snapshot: result ? result.snapshot : null })
+  }
+
+  if (pathname === '/sync/push' && req.method === 'POST') {
+    const payload = parseJsonBody(req.body)
+    if (!payload || typeof payload !== 'object' || Array.isArray(payload)) {
+      throw new AppError(400, 'INVALID_BODY', '请求格式不正确。')
+    }
+    const result = await cloudProfile.upsert(payload.deviceUid, payload.snapshot)
+    return res.json(200, { ok: true, updatedAt: result.updatedAt })
   }
 
   if (pathname === '/chat' && req.method === 'POST') {

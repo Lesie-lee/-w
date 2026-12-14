@@ -22,6 +22,11 @@ import {
 } from 'node:crypto'
 import { createAuthorInboxService } from './authorInbox.mjs'
 
+// Anonymous cloud profile - local dev mirror (in-memory; production uses PG).
+// Mirrors the xiaow-api /sync endpoints so local preview matches线上 behavior.
+const cloudProfileStore = new Map()
+const DEVICE_UID_PATTERN = /^dw_[a-f0-9]{32}$/
+
 const here = fileURLToPath(new URL('.', import.meta.url))
 const distRoot = resolve(here, '..', 'dist')
 
@@ -732,6 +737,7 @@ const server = createServer(async (req, res) => {
         providerReady: Boolean(config.apiKey),
         voiceReady: Boolean(config.apiKey),
         authorInboxReady: authorInbox.isAdminConfigured,
+        cloudProfileReady: true,
         voice: {
           ttsModel: config.voiceTtsModel,
           ttsVoice: config.voiceTtsVoice,
@@ -748,6 +754,29 @@ const server = createServer(async (req, res) => {
           reserveTokensPerRequest: config.reserveTokens,
         },
       }, id)
+      return
+    }
+
+    // Anonymous cloud data substrate (local in-memory mirror of the PG store).
+    if (url.pathname === '/api/sync/pull' && req.method === 'GET') {
+      const deviceUid = url.searchParams.get('deviceUid') || ''
+      const row = DEVICE_UID_PATTERN.test(deviceUid) ? cloudProfileStore.get(deviceUid) : null
+      sendJson(res, 200, { ok: true, snapshot: row ? row.snapshot : null }, id)
+      return
+    }
+
+    if (url.pathname === '/api/sync/push' && req.method === 'POST') {
+      const payload = await readJsonBody(req, 256 * 1024)
+      if (!payload || typeof payload !== 'object' || Array.isArray(payload)
+        || !DEVICE_UID_PATTERN.test(payload.deviceUid || '')
+        || !payload.snapshot || payload.snapshot.version !== 1) {
+        throw new AppError(400, 'INVALID_SYNC', '同步数据格式不正确。')
+      }
+      cloudProfileStore.set(payload.deviceUid, {
+        snapshot: payload.snapshot,
+        updatedAt: new Date().toISOString(),
+      })
+      sendJson(res, 200, { ok: true, updatedAt: new Date().toISOString() }, id)
       return
     }
 

@@ -509,6 +509,27 @@ const EN: Record<string, string> = {
   '小W正在认真倾听，慢慢把话组织好…': 'XiaoW is listening closely, gently finding the words…',
   '聊聊刚才记下的心情': 'Talk about the mood I just logged',
   '想和你说说刚才记下的心情': 'I would like to talk about how I felt earlier',
+
+  /* ── Step 25：匿名云端同步 / 恢复码（仅追加） ── */
+  '同步后的心情记录保存在哪里': 'Where mood entries are saved after sync',
+  '心情记录不会自动上传到云端供任何人查看；唯一的云端副本以随机匿名编号保存，只用于你换设备时找回，整个过程无需登录。': 'Your mood entries are never uploaded for anyone to view; the only cloud copy is stored under a random anonymous ID, used solely so you can restore them on another device. No sign-in needed.',
+  '同步后数据会怎样丢失': 'How synced data could be lost',
+  '清除浏览器数据会移除本地记录；云端镜像会在网络恢复后自动补传。建议复制下方恢复码妥善保存，换设备时用它找回数据。': 'Clearing browser data removes the local copy; the cloud mirror catches up automatically when the network returns. Keep the recovery code below safe — use it on a new device to restore your data.',
+  '匿名同步与恢复码': 'Anonymous sync & recovery code',
+  '小W 为每台设备生成一个随机匿名编号，不用注册也能把心情记录同步到云端。这个编号就是你的恢复码。': 'XiaoW creates a random anonymous ID for each device, so your mood entries sync to the cloud without an account. This ID is your recovery code.',
+  '我的恢复码': 'My recovery code',
+  '复制': 'Copy',
+  '已复制': 'Copied',
+  '在另一台设备恢复数据': 'Restore data on another device',
+  '粘贴另一台设备的恢复码，即可取回同一份数据（会与本机数据合并，不会覆盖丢失）。': 'Paste the recovery code from another device to retrieve the same data (it is merged with local data, never overwritten).',
+  '输入恢复码': 'Enter recovery code',
+  '恢复': 'Restore',
+  '恢复码无效，请检查后重试': 'Invalid recovery code — please check and try again',
+  '已切换设备身份，正在同步数据': 'Device identity switched — syncing data',
+  '同步状态': 'Sync status',
+  '已同步': 'Synced',
+  '离线中，恢复后会自动补传': 'Offline — will sync automatically when back online',
+  '正在等待首次同步': 'Waiting for the first sync',
 }
 
 /* ── 英文态的动态文案（只新增，不改动原函数） ───────────── */

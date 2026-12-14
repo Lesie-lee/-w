@@ -6,6 +6,7 @@ import './styles-calm.css'
 import { WelcomeGate } from './components/WelcomeGate'
 import { BreathingLanding } from './components/BreathingLanding'
 import { CalmMotionHost } from './components/CalmMotionHost'
+import { CloudSyncHost } from './components/CloudSyncHost'
 import { I18nProvider } from './lib/i18n'
 
 createRoot(document.getElementById('root')!).render(
@@ -13,6 +14,7 @@ createRoot(document.getElementById('root')!).render(
     <I18nProvider>
       <WelcomeGate>
         <CalmMotionHost />
+        <CloudSyncHost />
         <BreathingLanding />
         <App />
       </WelcomeGate>
