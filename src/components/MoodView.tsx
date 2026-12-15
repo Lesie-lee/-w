@@ -148,7 +148,7 @@ export function MoodView({ entries, onSave, onNavigate }: MoodViewProps) {
     return entries.some((entry) => entry.date === localDateKey(date))
   }).filter(Boolean).length
 
-  const submitMood = (): boolean => {
+  const submitMood = (celebrateMs = 800): boolean => {
     const result = onSave(content, sticker ?? undefined)
     if (!result.ok) {
       setFeedback(result)
@@ -175,13 +175,14 @@ export function MoodView({ entries, onSave, onNavigate }: MoodViewProps) {
     celebrateTimer.current = window.setTimeout(() => {
       setCelebrating(false)
       onNavigate('history')
-    }, 800)
+    }, celebrateMs)
     return true
   }
 
   /** 「仅自己看」：沿用原私密保存流程，额外给一句温柔轻提示。 */
   const savePrivate = () => {
-    if (!submitMood()) return
+    // 轻提示需要足够阅读时间，仅延长本卡片的微庆祝节奏；表单提交路径仍为 800ms。
+    if (!submitMood(1800)) return
     if (import.meta.env.MODE !== 'test') showToast(t('已为你妥善收进情绪手账'))
   }
 
