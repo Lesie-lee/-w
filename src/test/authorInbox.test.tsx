@@ -33,8 +33,10 @@ describe('作者信箱前端', () => {
     vi.stubGlobal('fetch', fetchMock)
 
     const first = render(<App />)
-    expect(screen.getAllByRole('button', { name: /今日心情|心情历史|AI 陪伴|找作者聊聊吧/ })).toHaveLength(4)
-    fireEvent.click(screen.getByRole('button', { name: '找作者聊聊吧' }))
+    expect(screen.getAllByRole('button', { name: /今日心情|心情历史|AI 陪伴|树洞信箱/ })).toHaveLength(4)
+    fireEvent.click(screen.getByRole('button', { name: '树洞信箱' }))
+    // 第 4 Tab 升级为「树洞信箱」，顶部轻量导航切到「给作者留言」后进入原信箱（45s 轮询不变）。
+    fireEvent.click(screen.getByRole('button', { name: '给作者留言' }))
 
     expect(await screen.findByText('信箱还空着')).toBeTruthy()
     expect(screen.getByText(/不是冰冷的自动回复/)).toBeTruthy()
@@ -66,7 +68,8 @@ describe('作者信箱前端', () => {
     })
     vi.stubGlobal('fetch', fetchMock)
     render(<App />)
-    fireEvent.click(screen.getByRole('button', { name: '找作者聊聊吧' }))
+    fireEvent.click(screen.getByRole('button', { name: '树洞信箱' }))
+    fireEvent.click(screen.getByRole('button', { name: '给作者留言' }))
     await screen.findByText('信箱还空着')
 
     fireEvent.change(screen.getByLabelText('写给作者的消息'), {

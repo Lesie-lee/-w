@@ -10,6 +10,17 @@ import { MoodSupportCard } from './MoodSupportCard'
 import { WorryShredder } from './WorryShredder'
 import { isNegativeMood, openBreathing, supportLine as supportLineText } from '../lib/wellness'
 import { formatDateLabelEn, useI18n, weekdayEn } from '../lib/i18n'
+import { loadOrCreateDeviceUid } from '../lib/deviceIdentity'
+import {
+  createBottleId, createNickname, loadLocalBottles, persistLocalBottles,
+  publishDriftBottle, validateDriftContent, type DriftBottle,
+} from '../lib/driftBottle'
+import { BottleIcon, DriftConfirmDialog, LockIcon, ToastNotice } from './DriftUI'
+
+/** 命中拦截时的温柔提示：不公开、仅留在本地历史记录。 */
+const DRIFT_BLOCK_HIGH_RISK = '这段文字可能让你此刻很难受，已为你仅保存在本地历史记录中，先陪你安静待一会儿。'
+const DRIFT_BLOCK_PRIVACY = '这里好像有需要替你保护的信息，已为你仅保存在本地历史记录中，没有放进公开树洞。'
+const DRIFT_TOAST_GO = '你的漂流瓶已顺着晚风出发啦，去树洞看看 ➔'
 
 interface MoodViewProps {
   entries: MoodEntry[]
@@ -109,11 +120,22 @@ export function MoodView({ entries, onSave, onNavigate }: MoodViewProps) {
   const [supportOpen, setSupportOpen] = useState(false)
   const [supportLine, setSupportLine] = useState('')
   const [celebrating, setCelebrating] = useState(false)
+  const [driftOpen, setDriftOpen] = useState(false)
+  const [toast, setToast] = useState<{ text: string; action?: () => void } | null>(null)
+  const [deviceUid] = useState(loadOrCreateDeviceUid)
   const celebrateTimer = useRef<number | null>(null)
-  // 卸载时清理微庆祝定时器，避免路由切换后回调触发。
+  const toastTimer = useRef<number | null>(null)
+  // 卸载时清理微庆祝与轻提示定时器，避免路由切换后回调触发。
   useEffect(() => () => {
     if (celebrateTimer.current !== null) window.clearTimeout(celebrateTimer.current)
+    if (toastTimer.current !== null) window.clearTimeout(toastTimer.current)
   }, [])
+
+  const showToast = (text: string, action?: () => void) => {
+    setToast({ text, action })
+    if (toastTimer.current !== null) window.clearTimeout(toastTimer.current)
+    toastTimer.current = window.setTimeout(() => setToast(null), 4600)
+  }
   const today = todayKey()
   const weekday = lang === 'en' ? weekdayEn(new Date().getDay()) : WEEKDAYS[new Date().getDay()]
   const todayEntries = entries
@@ -126,11 +148,11 @@ export function MoodView({ entries, onSave, onNavigate }: MoodViewProps) {
     return entries.some((entry) => entry.date === localDateKey(date))
   }).filter(Boolean).length
 
-  const submitMood = () => {
+  const submitMood = (): boolean => {
     const result = onSave(content, sticker ?? undefined)
     if (!result.ok) {
       setFeedback(result)
-      return
+      return false
     }
     setFeedback(null)
     setContent('')
@@ -140,13 +162,13 @@ export function MoodView({ entries, onSave, onNavigate }: MoodViewProps) {
     if (isNegativeMood(sticker ?? undefined)) {
       setSupportLine(t(supportLineText(sticker ?? undefined)))
       setSupportOpen(true)
-      return
+      return true
     }
     setSupportOpen(false)
     // 正向情绪：0.8s 微庆祝后跳转。单测环境（MODE==='test'）保持同步跳转以兼容既有断言。
     if (import.meta.env.MODE === 'test') {
       onNavigate('history')
-      return
+      return true
     }
     setCelebrating(true)
     if (celebrateTimer.current !== null) window.clearTimeout(celebrateTimer.current)
@@ -154,6 +176,49 @@ export function MoodView({ entries, onSave, onNavigate }: MoodViewProps) {
       setCelebrating(false)
       onNavigate('history')
     }, 800)
+    return true
+  }
+
+  /** 「仅自己看」：沿用原私密保存流程，额外给一句温柔轻提示。 */
+  const savePrivate = () => {
+    if (!submitMood()) return
+    if (import.meta.env.MODE !== 'test') showToast(t('已为你妥善收进情绪手账'))
+  }
+
+  /** 「确认漂流」：先过安全/隐私校验，再同时写入个人历史与公共树洞集合。 */
+  const confirmDrift = () => {
+    setDriftOpen(false)
+    const text = content.trim()
+    const validation = validateDriftContent(text)
+    if (!validation.ok) {
+      if (validation.reason === 'high_risk' || validation.reason === 'privacy') {
+        // 禁止发布到公开树洞，仅保存在本地历史记录，并温和说明原因。
+        const saved = onSave(text, sticker ?? undefined)
+        if (saved.ok) { setContent(''); setSticker(null); setFeedback(null) }
+        showToast(t(validation.reason === 'high_risk' ? DRIFT_BLOCK_HIGH_RISK : DRIFT_BLOCK_PRIVACY))
+      } else {
+        setFeedback({ ok: false, message: validation.reason === 'too_long' ? '这段心事有点长，稍微缩短一点再漂流吧。' : '先写下此刻的感受，再放进树洞吧。' })
+      }
+      return
+    }
+    const saved = onSave(text, sticker ?? undefined)
+    if (!saved.ok) { setFeedback(saved); return }
+    const bottle: DriftBottle = {
+      id: createBottleId(),
+      deviceUid,
+      nickname: createNickname(),
+      content: text,
+      hugs: 0,
+      echoes: [],
+      createdAt: new Date().toISOString(),
+    }
+    // 本地优先写入，云端为 best-effort 公共集合；离线不影响本次闭环。
+    persistLocalBottles([...loadLocalBottles().filter((item) => item.id !== bottle.id), bottle])
+    void publishDriftBottle(bottle).catch(() => { /* 离线静默降级，本地仍可见 */ })
+    setContent('')
+    setSticker(null)
+    setFeedback(null)
+    showToast(t(DRIFT_TOAST_GO), () => onNavigate('author'))
   }
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
@@ -225,9 +290,28 @@ export function MoodView({ entries, onSave, onNavigate }: MoodViewProps) {
               {t('小W一直愿意听你说说 ♡')}
             </span>
           </div>
-          <button type="button" className="home-save-btn" aria-label={t('保存今天的心情')} onClick={submitMood}>
-            {t('保存今日心情')}
-          </button>
+          <div className="drift-choice-row" role="group" aria-label={t('选择保存方式')}>
+            <button
+              type="button"
+              className="drift-choice drift-choice--private"
+              aria-label={t('保存今天的心情')}
+              onClick={savePrivate}
+            >
+              <span className="drift-choice-icon" aria-hidden="true"><LockIcon /></span>
+              <span className="drift-choice-title">{t('仅自己看')}</span>
+              <span className="drift-choice-sub">{t('仅保存在个人历史记录中')}</span>
+            </button>
+            <button
+              type="button"
+              className="drift-choice drift-choice--public"
+              aria-label={t('放进树洞漂流')}
+              onClick={() => setDriftOpen(true)}
+            >
+              <span className="drift-choice-icon" aria-hidden="true"><BottleIcon size={22} /></span>
+              <span className="drift-choice-title">{t('放进树洞漂流')}</span>
+              <span className="drift-choice-sub">{t('匿名发布收获温暖抱抱')}</span>
+            </button>
+          </div>
         </form>
         {celebrating && (
           <p className="mood-celebrate" role="status" aria-live="polite">
@@ -302,6 +386,9 @@ export function MoodView({ entries, onSave, onNavigate }: MoodViewProps) {
           </ul>
         )}
       </section>
+
+      {driftOpen && <DriftConfirmDialog onCancel={() => setDriftOpen(false)} onConfirm={confirmDrift} />}
+      {toast && <ToastNotice text={toast.text} onClick={toast.action} />}
     </div>
   )
 }

@@ -3,7 +3,7 @@ import { Layout } from './components/Layout'
 import { MoodView } from './components/MoodView'
 import { HistoryView } from './components/HistoryView'
 import { CompanionView } from './components/CompanionView'
-import { AuthorInboxView } from './components/AuthorInboxView'
+import { TreeHoleMailboxView } from './components/TreeHoleMailboxView'
 import { AuthorAdminView } from './components/AuthorAdminView'
 import { PrivacyView } from './components/PrivacyView'
 import { loadEntries, saveEntry } from './lib/storage'
@@ -83,7 +83,7 @@ export default function App() {
           onVoiceExit={() => navigate('companion')}
         />
       )}
-      {route === 'author' && <AuthorInboxView />}
+      {route === 'author' && <TreeHoleMailboxView entries={entries} />}
       {route === 'privacy' && <PrivacyView />}
     </Layout>
   )

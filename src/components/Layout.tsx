@@ -17,7 +17,7 @@ const NAV: NavItem[] = [
   { key: 'mood', label: '今日心情', aria: '今日心情', icon: navIcon('M12 20.5c6-3.2 8.5-7 8.5-11A4.5 4.5 0 0 0 12 6.3a4.5 4.5 0 0 0-8.5 3.2c0 4 2.5 7.8 8.5 11Z') },
   { key: 'history', label: '历史记录', aria: '心情历史', icon: navIcon('M4 5.5h16v14.5H4zM4 10h16M9 3v4M15 3v4') },
   { key: 'companion', label: 'AI陪伴', aria: 'AI 陪伴', icon: navIcon('M20 12a7.5 7.5 0 0 1-10.6 6.8L4 20l1.2-5.4A7.5 7.5 0 1 1 20 12Z') },
-  { key: 'author', label: '找作者聊聊吧', aria: '找作者聊聊吧', icon: navIcon('M4 5.5h16v13H4zM4 7l8 6 8-6') },
+  { key: 'author', label: '树洞信箱', aria: '树洞信箱', icon: navIcon('M4 5.5h16v13H4zM4 7l8 6 8-6') },
 ]
 
 interface LayoutProps {
@@ -52,7 +52,7 @@ export function Layout({ route, onNavigate, children }: LayoutProps) {
                 </svg>
               )}
             </span>
-            <span className="chat-top-title">{route === 'author' ? 'Letter' : lang === 'en' ? 'Chat' : t('小W')}</span>
+            <span className="chat-top-title">{route === 'author' ? t('树洞信箱') : lang === 'en' ? 'Chat' : t('小W')}</span>
             <button
               type="button"
               className="chat-top-icon chat-top-icon--grid"

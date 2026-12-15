@@ -3408,3 +3408,215 @@ html[data-lang="en"] .companion-chat .chat-system-note .chat-disclaimer {
   max-width: 42ch;
   overflow-wrap: anywhere;
 }
+
+/* ==========================================================================
+   Step 36 · 保存双选 / 解释确认弹窗 / 树洞信箱（纯追加，零删除）
+   治愈奶白 + 柔薰衣草紫；所有网格 minmax(0,1fr)、长文 overflow-wrap:anywhere，
+   保证 390×844 与 1280×800 中英双态零横向溢出。
+   ========================================================================== */
+
+/* ── 一、今日心情：双卡片选择区 ─────────────────────────────── */
+.drift-choice-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 10px;
+  margin-top: 14px;
+}
+.drift-choice {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+  min-width: 0;
+  padding: 12px 11px 11px;
+  border: 1px solid rgba(169, 155, 208, 0.22);
+  border-radius: 16px;
+  background: linear-gradient(145deg, #fffdfa 0%, #faf6ff 100%);
+  color: #5d566c;
+  text-align: left;
+  cursor: pointer;
+  transition: transform 220ms var(--ease-calm), box-shadow 220ms var(--ease-calm), border-color 220ms var(--ease-calm);
+}
+.drift-choice:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(150, 132, 190, 0.14); }
+.drift-choice:active { transform: translateY(0); }
+.drift-choice--public { border-color: rgba(169, 155, 208, 0.42); background: linear-gradient(145deg, #fdfbff 0%, #f1ebfc 100%); }
+.drift-choice-icon { display: flex; align-items: center; height: 24px; color: #9c8dc9; }
+.drift-choice-title { font-size: 13.5px; font-weight: 600; letter-spacing: .01em; white-space: nowrap; }
+.drift-choice-sub {
+  font-size: 10.5px; color: #9b94a9; line-height: 1.45;
+  overflow-wrap: anywhere; word-break: break-word;
+}
+html[data-lang="en"] .drift-choice-title { font-size: 12px; white-space: normal; overflow-wrap: anywhere; }
+html[data-lang="en"] .drift-choice-sub { font-size: 9.5px; }
+
+/* ── 二、温柔解释确认弹窗 / 通用弹窗 ────────────────────────── */
+.soft-dialog-backdrop {
+  position: fixed; inset: 0; z-index: 80;
+  display: flex; align-items: center; justify-content: center;
+  padding: 22px;
+  background: rgba(74, 66, 92, 0.28);
+  backdrop-filter: blur(3px);
+}
+.soft-dialog {
+  width: min(340px, 100%);
+  max-height: min(78dvh, 620px);
+  overflow-y: auto;
+  padding: 24px 20px 18px;
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  border-radius: 24px;
+  background: linear-gradient(160deg, #fffdfa 0%, #f8f4ff 100%);
+  box-shadow: 0 22px 60px rgba(92, 78, 128, 0.22);
+  text-align: center;
+}
+.drift-dialog-icon { display: inline-flex; margin-bottom: 6px; }
+.soft-dialog-title { margin: 4px 0 10px; font-size: 16px; font-weight: 600; color: #554d68; }
+.soft-dialog-copy {
+  margin: 0 auto 18px; max-width: 30ch;
+  font-size: 12.5px; line-height: 1.75; color: #8b849b;
+  overflow-wrap: anywhere; word-break: break-word;
+}
+.soft-dialog-actions { display: flex; gap: 10px; justify-content: center; }
+.soft-btn {
+  flex: 1 1 0; min-width: 0;
+  padding: 10px 8px; border-radius: 999px; border: 1px solid transparent;
+  font-size: 13px; cursor: pointer; white-space: nowrap;
+  transition: transform 200ms var(--ease-calm), opacity 200ms var(--ease-calm);
+}
+.soft-btn:active { transform: scale(.97); }
+.soft-btn--ghost { background: #fff; border-color: rgba(169, 155, 208, .34); color: #8b83a0; }
+.soft-btn--primary { background: linear-gradient(120deg, #b7a8df 0%, #c8b9ea 100%); color: #fff; box-shadow: 0 6px 16px rgba(169, 155, 208, .3); }
+html[data-lang="en"] .soft-dialog-copy { max-width: 34ch; font-size: 11.5px; }
+html[data-lang="en"] .soft-btn { font-size: 11.5px; }
+
+/* 轻提示：整条可点击跳转树洞 */
+.mood-toast {
+  position: fixed; z-index: 95;
+  left: 50%; bottom: 92px; transform: translateX(-50%);
+  width: max-content; max-width: min(92vw, 420px);
+  margin: 0; padding: 11px 17px;
+  border: 1px solid rgba(255, 255, 255, .92);
+  border-radius: 999px;
+  background: rgba(255, 253, 250, .97);
+  box-shadow: 0 10px 30px rgba(120, 104, 158, .18);
+  color: #6f6582; font-size: 12px; line-height: 1.5; text-align: center;
+  overflow-wrap: anywhere; word-break: break-word;
+}
+button.mood-toast.is-action { cursor: pointer; color: #8a78bd; }
+html[data-lang="en"] .mood-toast { font-size: 10.5px; }
+
+/* ── 三、第 4 Tab 顶部轻量导航 ─────────────────────────────── */
+.mailbox-top-nav {
+  flex-shrink: 0;
+  display: flex; gap: 6px; justify-content: center;
+  padding: 9px 12px 4px;
+}
+.mailbox-tab {
+  min-width: 0; padding: 7px 14px;
+  border: 1px solid rgba(255, 255, 255, .8); border-radius: 999px;
+  background: rgba(255, 255, 255, .55); color: #8b849b;
+  font-size: 12px; cursor: pointer; white-space: nowrap;
+  transition: background-color 220ms var(--ease-calm), color 220ms var(--ease-calm);
+}
+.mailbox-tab.is-active { background: #fffdfa; color: #7b6ba9; box-shadow: 0 4px 14px rgba(150, 132, 190, .14); }
+html[data-lang="en"] .mailbox-tab { font-size: 10.5px; padding: 7px 10px; }
+
+/* ── 四、树洞漂流瓶视图 ────────────────────────────────────── */
+.treehole-view { flex: 1 1 0; min-height: 0; overflow-y: auto; padding: 8px 14px 18px; }
+.treehole-hero { display: flex; align-items: center; gap: 10px; margin: 4px 2px 14px; }
+.treehole-hero-icon { display: flex; flex-shrink: 0; }
+.treehole-hero h2 { margin: 0 0 3px; font-size: 16px; font-weight: 600; color: #554d68; }
+.treehole-hero p { margin: 0; font-size: 11px; line-height: 1.5; color: #9b94a9; overflow-wrap: anywhere; }
+.treehole-toolbar {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  margin-bottom: 12px;
+}
+.treehole-filters { display: flex; gap: 6px; min-width: 0; }
+.treehole-filter {
+  min-width: 0; padding: 6px 11px; border-radius: 999px;
+  border: 1px solid rgba(169, 155, 208, .24);
+  background: rgba(255, 255, 255, .68); color: #8b849b;
+  font-size: 11px; cursor: pointer; white-space: nowrap;
+}
+.treehole-filter.is-active { background: #efe9fb; border-color: rgba(169, 155, 208, .48); color: #7869a6; }
+.treehole-compose-entry {
+  flex-shrink: 0; padding: 6px 11px; border-radius: 999px;
+  border: 1px dashed rgba(169, 155, 208, .6);
+  background: rgba(255, 255, 255, .7); color: #8a78bd;
+  font-size: 11px; cursor: pointer; white-space: nowrap;
+}
+.treehole-mine-note { margin: -4px 2px 10px; font-size: 10.5px; color: #a19aae; overflow-wrap: anywhere; }
+.treehole-empty { padding: 36px 10px; text-align: center; color: #a19aae; }
+.treehole-empty p { margin: 10px 0 0; font-size: 12px; line-height: 1.7; overflow-wrap: anywhere; }
+html[data-lang="en"] .treehole-filter,
+html[data-lang="en"] .treehole-compose-entry { font-size: 9.5px; padding: 6px 8px; }
+html[data-lang="en"] .treehole-hero p { font-size: 10px; }
+
+/* 漂流瓶卡片 */
+.drift-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 11px; }
+.drift-card {
+  min-width: 0; padding: 13px 14px 11px;
+  border: 1px solid rgba(255, 255, 255, .9);
+  border-radius: 18px;
+  background: rgba(255, 253, 250, .9);
+  box-shadow: 0 6px 20px rgba(140, 124, 176, .08);
+}
+.drift-card.is-mine { background: linear-gradient(150deg, #fdfbff 0%, #f4eefc 100%); border-color: rgba(169, 155, 208, .34); }
+.drift-card-head { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; min-width: 0; }
+.drift-card-nick { font-size: 12px; font-weight: 600; color: #7b6ba9; overflow-wrap: anywhere; }
+.drift-card-head time { font-size: 10px; color: #b0a9bb; }
+.drift-mine-tag {
+  margin-left: auto; padding: 2px 8px; border-radius: 999px;
+  background: #eee7fb; color: #9a89c9; font-size: 9.5px; white-space: nowrap;
+}
+.drift-card-content {
+  margin: 8px 0 10px; font-size: 12.5px; line-height: 1.8; color: #5f5870;
+  overflow-wrap: anywhere; word-break: break-word;
+}
+.drift-echoes { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 10px; }
+.drift-echo {
+  padding: 3px 8px; border-radius: 999px; background: #f6f1fd;
+  color: #9a8fbb; font-size: 10px; line-height: 1.5; overflow-wrap: anywhere;
+}
+.drift-card-foot { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
+.drift-card-foot button {
+  min-width: 0; padding: 5px 10px; border-radius: 999px;
+  border: 1px solid rgba(169, 155, 208, .26); background: #fff;
+  color: #8b83a0; font-size: 10.5px; cursor: pointer; white-space: nowrap;
+  transition: transform 200ms var(--ease-calm), background-color 200ms var(--ease-calm);
+}
+.drift-card-foot button:active { transform: scale(.96); }
+.drift-hug-btn { background: #f9f5ff !important; color: #8a78bd !important; }
+.drift-recall-btn { margin-left: auto; color: #b3a9bd !important; border-style: dashed !important; }
+html[data-lang="en"] .drift-card-content { font-size: 11.5px; }
+html[data-lang="en"] .drift-card-foot button { font-size: 9.5px; padding: 5px 7px; }
+
+/* 投递心事 / 送一句温暖弹窗 */
+.drift-compose textarea,
+.soft-dialog textarea {
+  display: block; width: 100%; box-sizing: border-box;
+  margin: 0 0 12px; padding: 10px 12px;
+  border: 1px solid rgba(169, 155, 208, .3); border-radius: 14px;
+  background: #fffdfa; color: #5f5870; font: inherit; font-size: 12.5px;
+  line-height: 1.7; resize: vertical; overflow-wrap: anywhere;
+}
+.drift-compose-quick {
+  display: flex; flex-direction: column; align-items: flex-start; gap: 2px;
+  width: 100%; box-sizing: border-box; margin-bottom: 14px; padding: 9px 12px;
+  border: 1px dashed rgba(169, 155, 208, .5); border-radius: 14px;
+  background: #f8f4ff; color: #7b6ba9; font-size: 11.5px; text-align: left; cursor: pointer;
+  overflow-wrap: anywhere;
+}
+.drift-compose-quick small { font-size: 10px; color: #aaa2b8; overflow-wrap: anywhere; }
+.drift-phrase-list { display: grid; gap: 7px; margin-bottom: 16px; }
+.drift-phrase {
+  width: 100%; box-sizing: border-box; padding: 9px 12px;
+  border: 1px solid rgba(169, 155, 208, .22); border-radius: 12px;
+  background: #fffdfa; color: #6f6582; font-size: 11.5px; line-height: 1.6;
+  text-align: left; cursor: pointer; overflow-wrap: anywhere;
+}
+.drift-phrase:hover { background: #f6f1fd; }
+html[data-lang="en"] .drift-phrase { font-size: 10.5px; }
+
+/* 树洞视图已有专属漂流瓶形象，右下角悬浮小云朵去重 */
+.app-shell:has(.treehole-view) .floating-mascot,
+.app-shell:has(.treehole-view) .global-pet { display: none; }

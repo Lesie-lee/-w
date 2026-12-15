@@ -4,6 +4,7 @@ const { randomUUID } = require('crypto')
 const tcb = require('@cloudbase/node-sdk')
 const { createAuthorInboxService } = require('./authorInboxCloud')
 const { createCloudProfileService } = require('./cloudProfileCloud')
+const { createDriftBottleService } = require('./driftBottleCloud')
 
 const ENV_ID = process.env.TCB_ENV || 'xiaow-web-d1g8bym8nda5a1cda'
 const app = tcb.init({
@@ -61,6 +62,7 @@ const authorInbox = createAuthorInboxService(rdb, {
 })
 
 const cloudProfile = createCloudProfileService(rdb, { logger: console })
+const driftBottles = createDriftBottleService(rdb, { logger: console })
 
 const VOICE_SYSTEM_PROMPT = [
   '你是小W，一个让人放松的陪伴者。这是语音通话，用户正在用耳朵听你说话。',
@@ -428,6 +430,7 @@ async function route(req, res, id) {
       voiceReady: Boolean(config.apiKey),
       authorInboxReady: authorInbox.isAdminConfigured,
       cloudProfileReady: true,
+      driftBottleReady: true,
       voice: {
         ttsModel: config.voiceTtsModel,
         ttsVoice: config.voiceTtsVoice,
@@ -462,6 +465,31 @@ async function route(req, res, id) {
     }
     const result = await cloudProfile.upsert(payload.deviceUid, payload.snapshot)
     return res.json(200, { ok: true, updatedAt: result.updatedAt })
+  }
+
+  // 公共树洞漂流瓶集合（匿名、零登录）。列表不下发 deviceUid，撤回按设备鉴权。
+  if (pathname === '/drift' && req.method === 'GET') {
+    const bottles = await driftBottles.list()
+    return res.json(200, { ok: true, bottles })
+  }
+
+  if (pathname === '/drift' && req.method === 'POST') {
+    const payload = parseJsonBody(req.body, 16384)
+    const bottle = await driftBottles.publish(payload)
+    log('info', 'drift_bottle_published', { requestId: id, id: bottle && bottle.id })
+    return res.json(201, { ok: true, bottle })
+  }
+
+  if (pathname === '/drift/recall' && req.method === 'POST') {
+    const payload = parseJsonBody(req.body, 16384)
+    const result = await driftBottles.recall(payload && payload.id, payload && payload.deviceUid)
+    return res.json(200, result)
+  }
+
+  if (pathname === '/drift/hug' && req.method === 'POST') {
+    const payload = parseJsonBody(req.body, 16384)
+    const bottle = await driftBottles.hug(payload && payload.id, payload && payload.phrase)
+    return res.json(200, { ok: true, bottle })
   }
 
   if (pathname === '/chat' && req.method === 'POST') {

@@ -25,7 +25,19 @@ import { createAuthorInboxService } from './authorInbox.mjs'
 // Anonymous cloud profile - local dev mirror (in-memory; production uses PG).
 // Mirrors the xiaow-api /sync endpoints so local preview matches线上 behavior.
 const cloudProfileStore = new Map()
+const driftBottleStore = new Map()
 const DEVICE_UID_PATTERN = /^dw_[a-f0-9]{32}$/
+const WARM_PHRASES = [
+  '抱抱你，今天也辛苦啦',
+  '你已经做得很好了，慢慢来',
+  '晚风会替我轻轻抱一下你',
+  '愿明天有一点点小确幸落到你身上',
+  '我在这里听着呢，你不是一个人',
+]
+const publicDriftBottle = (row) => ({
+  id: row.id, nickname: row.nickname, content: row.content,
+  hugs: row.hugs, echoes: row.echoes, createdAt: row.createdAt,
+})
 
 const here = fileURLToPath(new URL('.', import.meta.url))
 const distRoot = resolve(here, '..', 'dist')
@@ -738,6 +750,7 @@ const server = createServer(async (req, res) => {
         voiceReady: Boolean(config.apiKey),
         authorInboxReady: authorInbox.isAdminConfigured,
         cloudProfileReady: true,
+        driftBottleReady: true,
         voice: {
           ttsModel: config.voiceTtsModel,
           ttsVoice: config.voiceTtsVoice,
@@ -777,6 +790,55 @@ const server = createServer(async (req, res) => {
         updatedAt: new Date().toISOString(),
       })
       sendJson(res, 200, { ok: true, updatedAt: new Date().toISOString() }, id)
+      return
+    }
+
+    // 公共树洞漂流瓶集合：本地内存镜像（与云函数 PG 表同语义）。
+    if (url.pathname === '/api/drift' && req.method === 'GET') {
+      const bottles = [...driftBottleStore.values()]
+        .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
+        .slice(0, 60).map(publicDriftBottle)
+      sendJson(res, 200, { ok: true, bottles }, id)
+      return
+    }
+
+    if (url.pathname === '/api/drift' && req.method === 'POST') {
+      const payload = await readJsonBody(req, 16384)
+      const bottle = payload && payload.bottle
+      if (!bottle || typeof bottle.id !== 'string' || !/^db[_-][a-zA-Z0-9-]{6,80}$/.test(bottle.id)
+        || !DEVICE_UID_PATTERN.test(bottle.deviceUid || '')
+        || typeof bottle.nickname !== 'string' || !bottle.nickname.trim()
+        || typeof bottle.content !== 'string' || !bottle.content.trim() || bottle.content.length > 200) {
+        throw new AppError(400, 'INVALID_BOTTLE', '漂流瓶格式不正确。')
+      }
+      if (!driftBottleStore.has(bottle.id)) {
+        driftBottleStore.set(bottle.id, {
+          id: bottle.id, deviceUid: bottle.deviceUid, nickname: bottle.nickname.trim(),
+          content: bottle.content.trim(), hugs: 0, echoes: [],
+          createdAt: typeof bottle.createdAt === 'string' ? bottle.createdAt : new Date().toISOString(),
+        })
+      }
+      sendJson(res, 201, { ok: true, bottle: publicDriftBottle(driftBottleStore.get(bottle.id)) }, id)
+      return
+    }
+
+    if (url.pathname === '/api/drift/recall' && req.method === 'POST') {
+      const payload = await readJsonBody(req, 16384)
+      const row = driftBottleStore.get(payload?.id)
+      if (row && row.deviceUid === payload?.deviceUid) driftBottleStore.delete(payload.id)
+      sendJson(res, 200, { ok: true }, id)
+      return
+    }
+
+    if (url.pathname === '/api/drift/hug' && req.method === 'POST') {
+      const payload = await readJsonBody(req, 16384)
+      const row = driftBottleStore.get(payload?.id)
+      if (row) {
+        row.hugs += 1
+        const phrase = payload?.phrase
+        if (typeof phrase === 'string' && WARM_PHRASES.includes(phrase)) row.echoes = [...row.echoes, phrase].slice(-8)
+      }
+      sendJson(res, 200, { ok: true, bottle: row ? publicDriftBottle(row) : null }, id)
       return
     }
 
