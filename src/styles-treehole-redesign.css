@@ -1,0 +1,456 @@
+/* ============================================================================
+   Step 38 · 树洞信箱页 —— 现代新中式 / 雅致信笺风（纯样式，零业务改动）
+   作用域严格限定：全部选择器以 .main--author 或 .treehole-view 为祖先前缀，
+   仅作用于第 4 个 Tab「树洞信箱」页面（含顶部二级 Tab、Banner、CTA、
+   筛选、漂流瓶卡片、弹窗、底部导航选中态）。其余页面零影响。
+   颜色：宣纸米白 #F7F4ED / 绢白 #FCFBF8 / 细框 #E5DFD3 /
+         远山黛蓝 #2B4C59 / 印章朱砂 #C84B31 / 暖琥珀金 #D98A4E。
+   字体：主标题衬线宋体 Noto Serif SC；正文无衬线，行高 1.7。
+   ========================================================================== */
+
+/* ── 0. 页面主背景：宣纸米白，营造纸质阅读感 ───────────────────── */
+/* 作用域仅 main--author（仅树洞信箱页使用该类），其余页面背景零改动。
+   顶部栏 chat-app-bar / LanguageToggle / bottom-nav 为全局公共组件且 DOM
+   位于 main 之外，按红线要求一律保持原样（保留中/EN 切换与通知图标）。 */
+.phone-frame--author .main--author {
+  background: #F7F4ED;
+}
+
+/* ── 1. 顶部与二级 Tab：书签式切换 ─────────────────────────────── */
+/* 去掉厚重底色，改为浅宣纸底 + 细线 */
+.phone-frame--author .mailbox-top-nav {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+  align-items: stretch;
+  padding: 10px 16px 6px;
+  background: transparent;
+  border-bottom: 1px solid rgba(229, 223, 211, 0.7);
+}
+
+.phone-frame--author .mailbox-tab {
+  position: relative;
+  min-width: 0;
+  padding: 8px 16px;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  color: #8A8578;
+  font-size: 12.5px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: color 200ms ease;
+}
+.phone-frame--author .mailbox-tab:hover { color: #2B4C59; }
+
+/* 选中项：文字加粗 + 底部黛蓝毛笔短横线指示器 */
+.phone-frame--author .mailbox-tab.is-active {
+  color: #2B4C59;
+  font-weight: 700;
+}
+.phone-frame--author .mailbox-tab.is-active::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: -1px;
+  transform: translateX(-50%);
+  width: 30px;
+  height: 3px;
+  border-radius: 3px;
+  background: #2B4C59;
+  opacity: 0.9;
+}
+html[data-lang="en"] .phone-frame--author .mailbox-tab { font-size: 11px; }
+
+/* ── 2. Banner 卡片：青瓷瓶 + 水墨远山流云装饰 ────────────────── */
+.main--author .treehole-view .treehole-hero {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 12px 14px 0;
+  padding: 16px 16px 18px;
+  border: 1px solid #E5DFD3;
+  border-radius: 16px;
+  background:
+    linear-gradient(120deg, rgba(252, 251, 248, 0.96) 0%, rgba(246, 242, 232, 0.9) 100%);
+  box-shadow: 0 6px 18px rgba(43, 76, 89, 0.06);
+  overflow: hidden;
+}
+/* 右侧水墨远山与流云渐变装饰（伪元素，纯视觉） */
+.main--author .treehole-view .treehole-hero::before {
+  content: "";
+  position: absolute;
+  right: -18px;
+  top: -22px;
+  width: 150px;
+  height: 150px;
+  background:
+    radial-gradient(circle at 78% 32%, rgba(217, 138, 78, 0.18) 0%, transparent 46%),
+    radial-gradient(circle at 30% 70%, rgba(43, 76, 89, 0.10) 0%, transparent 52%),
+    radial-gradient(ellipse at 60% 40%, rgba(255, 255, 255, 0.5) 0%, transparent 60%);
+  filter: blur(1px);
+  pointer-events: none;
+}
+/* 左下角淡墨山影 */
+.main--author .treehole-view .treehole-hero::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 120px;
+  height: 46px;
+  background: linear-gradient(135deg, rgba(43, 76, 89, 0.07) 0%, transparent 70%);
+  border-radius: 0 100% 0 0;
+  pointer-events: none;
+}
+
+.main--author .treehole-view .treehole-hero-icon {
+  position: relative;
+  z-index: 1;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 14px;
+  background: linear-gradient(150deg, #FBF9F3 0%, #EFE9DC 100%);
+  border: 1px solid #E5DFD3;
+  color: #2B4C59;
+}
+
+.main--author .treehole-view .treehole-hero h2 {
+  position: relative;
+  z-index: 1;
+  margin: 0 0 4px;
+  font-family: "Noto Serif SC", "Songti SC", "STSong", "SimSun", serif;
+  font-size: 17px;
+  font-weight: 700;
+  color: #2B4C59;
+  letter-spacing: 0.04em;
+}
+.main--author .treehole-view .treehole-hero p {
+  position: relative;
+  z-index: 1;
+  margin: 0;
+  font-size: 11.5px;
+  line-height: 1.7;
+  color: #8A8578;
+  overflow-wrap: anywhere;
+}
+html[data-lang="en"] .main--author .treehole-view .treehole-hero p { font-size: 10px; }
+
+/* ── 3. 通栏主行动按钮「+ 投递心事」── 全屏第一视觉焦点 ──────── */
+.main--author .treehole-view .treehole-cta {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: calc(100% - 28px);
+  margin: 12px 14px 0;
+  padding: 13px 18px;
+  border: 1px solid rgba(200, 75, 49, 0.25);
+  border-radius: 14px;
+  background: linear-gradient(115deg, #D98A4E 0%, #C84B31 100%);
+  box-shadow: 0 8px 20px rgba(200, 75, 49, 0.22);
+  color: #FFFDF8;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  cursor: pointer;
+  transition: transform 200ms ease, box-shadow 200ms ease;
+}
+.main--author .treehole-view .treehole-cta:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 10px 24px rgba(200, 75, 49, 0.28);
+}
+.main--author .treehole-view .treehole-cta:active { transform: translateY(0); }
+.main--author .treehole-view .treehole-cta .cta-icon { display: inline-flex; align-items: center; }
+.main--author .treehole-view .treehole-cta .cta-arrow { margin-left: 2px; opacity: 0.9; }
+html[data-lang="en"] .main--author .treehole-view .treehole-cta { font-size: 12.5px; }
+
+/* ── 4. 筛选栏：独立一行，小巧圆角标签 ─────────────────────────── */
+.main--author .treehole-view .treehole-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  margin: 14px 16px 10px;
+}
+.main--author .treehole-view .treehole-filters {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.main--author .treehole-view .treehole-filter {
+  min-width: 0;
+  padding: 6px 14px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background: #EFECE4;
+  color: #6E6A5F;
+  font-size: 11.5px;
+  font-weight: 500;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 180ms ease, color 180ms ease;
+}
+.main--author .treehole-view .treehole-filter.is-active {
+  background: #2B4C59;
+  color: #FFFDF8;
+  font-weight: 700;
+}
+html[data-lang="en"] .main--author .treehole-view .treehole-filter { font-size: 10px; padding: 6px 10px; }
+
+/* 「我放进的瓶子」提示条：做成浅宣纸细字 */
+.main--author .treehole-view .treehole-mine-note {
+  margin: -4px 16px 10px;
+  padding: 6px 12px;
+  border-left: 3px solid #D98A4E;
+  background: rgba(239, 236, 228, 0.5);
+  color: #8A8578;
+  font-size: 10.5px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+/* 空态：保持宣纸质感 */
+.main--author .treehole-view .treehole-empty {
+  padding: 40px 16px;
+  color: #A6A093;
+  text-align: center;
+}
+.main--author .treehole-view .treehole-empty p {
+  margin: 12px 0 0;
+  font-size: 12px;
+  line-height: 1.8;
+  color: #8A8578;
+  overflow-wrap: anywhere;
+}
+
+/* ── 5. 漂流瓶卡片：信笺卡片化 ─────────────────────────────────── */
+.main--author .treehole-view .drift-list {
+  display: grid;
+  gap: 14px;
+  margin: 0;
+  padding: 0 14px 20px;
+}
+.main--author .treehole-view .drift-card {
+  min-width: 0;
+  padding: 14px 15px 12px;
+  border: 1px solid #E5DFD3;
+  border-radius: 14px;
+  background: #FCFBF8;
+  box-shadow: 0 4px 14px rgba(43, 76, 89, 0.05);
+}
+/* 我的瓶子：信笺淡朱砂底 */
+.main--author .treehole-view .drift-card.is-mine {
+  background: linear-gradient(150deg, #FCFBF8 0%, #FBF3EC 100%);
+  border-color: rgba(200, 75, 49, 0.24);
+}
+
+/* 卡片头部：昵称 + 中式意象图标 + 时间 */
+.main--author .treehole-view .drift-card-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+.main--author .treehole-view .drift-card-mark {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+  color: #2B4C59;
+}
+.main--author .treehole-view .drift-card-nick {
+  font-size: 12px;
+  font-weight: 600;
+  color: #2B4C59;
+  letter-spacing: 0.02em;
+  overflow-wrap: anywhere;
+}
+.main--author .treehole-view .drift-card-head time {
+  font-size: 9.5px;
+  color: #B4ADA0;
+}
+
+/* 「我的瓶子」→ 朱砂红印章样式 */
+.main--author .treehole-view .drift-mine-tag {
+  margin-left: auto;
+  padding: 2px 9px;
+  border: 1.2px solid #C84B31;
+  border-radius: 5px;
+  background: rgba(200, 75, 49, 0.06);
+  color: #C84B31;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+}
+
+/* 正文：行高 1.7，留白 */
+.main--author .treehole-view .drift-card-content {
+  margin: 9px 0 11px;
+  font-size: 12.5px;
+  line-height: 1.7;
+  color: #4E4A40;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+html[data-lang="en"] .main--author .treehole-view .drift-card-content { font-size: 11.5px; }
+
+/* 温暖回复条：浅米色小便签纸条 */
+.main--author .treehole-view .drift-echoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 11px;
+}
+.main--author .treehole-view .drift-echo {
+  padding: 5px 10px;
+  border: 1px solid rgba(217, 138, 78, 0.22);
+  border-radius: 3px 10px 3px 10px;
+  background: #FBF3E4;
+  color: #A56B3C;
+  font-size: 10px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+/* 底部互动：细边框素雅标签按钮 */
+.main--author .treehole-view .drift-card-foot {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+.main--author .treehole-view .drift-card-foot button {
+  min-width: 0;
+  padding: 5px 11px;
+  border: 1px solid #E5DFD3;
+  border-radius: 999px;
+  background: #FCFBF8;
+  color: #6E6A5F;
+  font-size: 10.5px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 180ms ease, color 180ms ease, border-color 180ms ease;
+}
+.main--author .treehole-view .drift-card-foot button:active { transform: scale(0.97); }
+/* 抱抱按钮：素雅标签，悬停/已点赞暖朱砂 */
+.main--author .treehole-view .drift-hug-btn {
+  border-color: rgba(200, 75, 49, 0.32) !important;
+  color: #C84B31 !important;
+  background: rgba(200, 75, 49, 0.05) !important;
+  font-weight: 600;
+}
+.main--author .treehole-view .drift-hug-btn:hover { background: rgba(200, 75, 49, 0.12) !important; }
+/* 送一句温暖：黛蓝细边 */
+.main--author .treehole-view .drift-warm-btn {
+  border-color: rgba(43, 76, 89, 0.30) !important;
+  color: #2B4C59 !important;
+}
+.main--author .treehole-view .drift-warm-btn:hover { background: rgba(43, 76, 89, 0.07) !important; }
+/* 撤回漂流：右下角低调文字按钮 */
+.main--author .treehole-view .drift-recall-btn {
+  margin-left: auto;
+  border: none !important;
+  background: transparent !important;
+  color: #B4ADA0 !important;
+  font-size: 10px !important;
+}
+.main--author .treehole-view .drift-recall-btn:hover { color: #C84B31 !important; }
+html[data-lang="en"] .main--author .treehole-view .drift-card-foot button { font-size: 9.5px; padding: 5px 8px; }
+
+/* ── 6. 树洞页弹窗：信笺质感（仅限定 .drift-compose / .drift-warm-dialog）─ */
+.main--author .treehole-view .soft-dialog {
+  border: 1px solid #E5DFD3;
+  background: linear-gradient(160deg, #FCFBF8 0%, #F7F3EA 100%);
+  box-shadow: 0 18px 46px rgba(43, 76, 89, 0.16);
+}
+.main--author .treehole-view .soft-dialog-title {
+  font-family: "Noto Serif SC", "Songti SC", "STSong", serif;
+  font-size: 15.5px;
+  color: #2B4C59;
+}
+.main--author .treehole-view .soft-dialog-copy {
+  color: #8A8578;
+  font-size: 12px;
+  line-height: 1.75;
+}
+.main--author .treehole-view .soft-btn--primary {
+  background: linear-gradient(115deg, #D98A4E 0%, #C84B31 100%);
+  border: none;
+  color: #FFFDF8;
+  font-weight: 700;
+}
+.main--author .treehole-view .soft-btn--ghost {
+  background: #FCFBF8;
+  border: 1px solid #E5DFD3;
+  color: #8A8578;
+}
+.main--author .treehole-view textarea {
+  border: 1px solid #E5DFD3;
+  border-radius: 10px;
+  background: #FCFBF8;
+  color: #4E4A40;
+  font-size: 12.5px;
+  line-height: 1.7;
+}
+.main--author .treehole-view .drift-compose-quick {
+  border: 1px dashed rgba(217, 138, 78, 0.5);
+  background: #FBF3E4;
+  color: #A56B3C;
+  font-size: 11.5px;
+}
+.main--author .treehole-view .drift-compose-quick small { color: #C49B74; }
+.main--author .treehole-view .drift-phrase {
+  border: 1px solid #E5DFD3;
+  background: #FCFBF8;
+  color: #6E6A5F;
+  font-size: 11.5px;
+}
+.main--author .treehole-view .drift-phrase:hover { background: #F5EFE2; }
+
+/* ── 7. 顶部栏（树洞信箱页作用域内）──────────────────────────────
+   chat-app-bar / lang-segment / bottom-nav 渲染于 .phone-frame--author 内部，
+   以该前缀限定后仅作用于树洞信箱页，其余页面零影响（页面级作用域）。 */
+.phone-frame--author .app-bar.chat-app-bar {
+  border-bottom: 1px solid rgba(229, 223, 211, 0.6);
+  background: transparent;
+  box-shadow: none;
+}
+.phone-frame--author .chat-top-icon--message { color: #2B4C59; }
+.phone-frame--author .chat-top-title {
+  font-family: "Noto Serif SC", "Songti SC", "STSong", "SimSun", serif;
+  font-size: 15px;
+  font-weight: 700;
+  color: #2B4C59;
+  letter-spacing: 0.06em;
+}
+.phone-frame--author .chat-top-icon--grid { color: #2B4C59; }
+.phone-frame--author .lang-segment {
+  background: rgba(252, 251, 248, 0.85);
+  border: 1px solid #E5DFD3;
+  box-shadow: 0 2px 8px rgba(43, 76, 89, 0.05);
+}
+.phone-frame--author .lang-segment__opt.is-active { color: #2B4C59; }
+
+/* ── 8. 底部导航（树洞信箱页作用域内）──────────────────────────── */
+.phone-frame--author .bottom-nav .nav-item.is-active {
+  color: #2B4C59;
+  background: linear-gradient(135deg, rgba(43, 76, 89, 0.10) 0%, rgba(43, 76, 89, 0.04) 100%);
+}
+.phone-frame--author .bottom-nav .nav-item.is-active .nav-label { font-weight: 700; }
+.phone-frame--author .bottom-nav .nav-icon svg {
+  width: 21px;
+  height: 21px;
+}
+
+/* 页面主背景作用域内再强化一次（防 .main 背景色透出） */
+.phone-frame--author .main--author .treehole-view {
+  background: #F7F4ED;
+}

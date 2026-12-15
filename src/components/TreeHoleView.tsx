@@ -16,6 +16,54 @@ const BLOCK_HIGH_RISK = '这段文字可能让你此刻很难受，先不把它�
 const BLOCK_PRIVACY = '这里好像有需要替你保护的信息，先不把它放进公开树洞哦。'
 const PUBLISHED = '你的漂流瓶已顺着晚风出发啦'
 
+/** 青瓷瓶线稿：树洞 Banner 主视觉（极简中式描边，纯装饰）。 */
+function VaseIcon({ size = 40 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 40 40" aria-hidden="true" focusable="false">
+      <path
+        d="M20 4c1.6 0 2.6 1.1 2.6 2.6v2.6c0 1 .7 1.7 1.6 2.2 2.5 1.5 3.8 3.9 3.8 6.8 0 5.4-3.6 10.2-8 10.2s-8-4.8-8-10.2c0-2.9 1.3-5.3 3.8-6.8.9-.5 1.6-1.2 1.6-2.2V6.6C17.4 5.1 18.4 4 20 4Z"
+        fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round"
+      />
+      <path d="M14.6 14.2h10.8" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" />
+      <path d="M15.4 20.6c1.2 1.8 3 2.9 4.6 2.9s3.4-1.1 4.6-2.9" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" />
+      <path d="M12.6 31.4h14.8" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+    </svg>
+  )
+}
+
+/** 中式意象小图标：卡片昵称前缀（竹叶 / 星月 / 灯塔三态轮换）。 */
+const MARK_PATHS = [
+  // 竹叶
+  'M5 15c4-6 9-8 13-7-2 4-6 7-13 7M5 15c2-3 5-5 8-5.5',
+  // 星月
+  'M13 6a5.4 5.4 0 1 0 4.6 8.2A6.6 6.6 0 0 1 13 6M6 5l.7 1.6L8.3 7.3 6.7 8 6 9.6 5.3 8 3.7 7.3 5.3 6.6Z',
+  // 灯塔
+  'M10 15V7.5l3-3 3 3V15M7 15h8v3H7zM10 4V2',
+]
+
+function MarkIcon({ seed, size = 15 }: { seed: number; size?: number }) {
+  const d = MARK_PATHS[Math.abs(seed) % MARK_PATHS.length]
+  return (
+    <svg width={size} height={size} viewBox="0 0 18 18" aria-hidden="true" focusable="false">
+      <path d={d} fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  )
+}
+
+/** 飞鸽线稿：通栏主按钮右侧点缀（纯装饰）。 */
+function DoveIcon({ size = 16 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 18 18" aria-hidden="true" focusable="false">
+      <path
+        d="M2.5 11.2c3.2-1.4 4.6-3.6 5.2-7.2.6 1.6 2 2.8 4.8 3.4-1 1.8-1.4 3.6-1.2 5.8-2.6.4-5-.4-6.4-2Z"
+        fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinejoin="round"
+      />
+      <path d="M11.6 7.4l3.6-1.2-1 3.2" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M1.2 15.6h4M11.8 15.6h5" fill="none" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" />
+    </svg>
+  )
+}
+
 function driftTime(value: string, lang: 'zh' | 'en'): string {
   const date = new Date(value)
   if (Number.isNaN(date.getTime())) return ''
@@ -133,12 +181,18 @@ export function TreeHoleView({ entries }: { entries: MoodEntry[] }) {
   return (
     <div className="view treehole-view">
       <header className="treehole-hero">
-        <span className="treehole-hero-icon" aria-hidden="true"><BottleIcon size={40} /></span>
+        <span className="treehole-hero-icon" aria-hidden="true"><VaseIcon size={34} /></span>
         <div>
           <h2>{t('树洞漂流瓶')}</h2>
           <p>{t('把心事交给晚风，也接住别人轻轻递来的温暖')}</p>
         </div>
       </header>
+
+      <button type="button" className="treehole-cta" onClick={() => setComposeOpen(true)}>
+        <span>{t('+ 投递心事')}</span>
+        <span className="cta-icon" aria-hidden="true"><DoveIcon size={16} /></span>
+        <span className="cta-arrow" aria-hidden="true">➔</span>
+      </button>
 
       <div className="treehole-toolbar">
         <div className="treehole-filters" role="group" aria-label={t('漂流瓶筛选')}>
@@ -155,9 +209,6 @@ export function TreeHoleView({ entries }: { entries: MoodEntry[] }) {
             onClick={() => setFilter('mine')}
           >{t('我放进的瓶子')}</button>
         </div>
-        <button type="button" className="treehole-compose-entry" onClick={() => setComposeOpen(true)}>
-          {t('+ 投递心事')}
-        </button>
       </div>
 
       {filter === 'mine' && (
@@ -178,6 +229,9 @@ export function TreeHoleView({ entries }: { entries: MoodEntry[] }) {
             return (
               <li key={bottle.id} className={own ? 'drift-card is-mine' : 'drift-card'}>
                 <div className="drift-card-head">
+                  <span className="drift-card-mark" aria-hidden="true">
+                    <MarkIcon seed={bottle.id.length + bottle.nickname.length} />
+                  </span>
                   <span className="drift-card-nick">{displayNick(bottle.nickname)}</span>
                   <time dateTime={bottle.createdAt}>{driftTime(bottle.createdAt, lang)}</time>
                   {own && <span className="drift-mine-tag">{t('我的瓶子')}</span>}
