@@ -638,6 +638,12 @@ const EN: Record<string, string> = {
   '一个人搬完了最后一箱书，坐在地板上喝了杯温水。虽然房间还乱着，但这是完完全全属于我的角落了。': 'I carried the last box of books in by myself, then sat on the floor with a glass of warm water. The room is still messy, but this corner is entirely mine.',
   '很久没联系的朋友忽然发来一张旧合照，说「想起你了」。原来被人记得是这样轻又这样暖的一件事。': 'A friend I had not heard from in ages sent an old photo and said "thought of you". Being remembered turns out to be such a light, warm thing.',
   '今天什么都没做成，只是把被子晒了、给绿植浇了水。晚上躺下来闻到太阳的味道，决定不责怪自己了。': 'I got nothing done today — just aired the quilt and watered the plants. Lying down tonight, smelling the sun on the sheets, I decided not to blame myself.',
+
+  /* ── Step 37：首页新中式视觉重设计（仅追加，逐字对齐设计图） ── */
+  '选一个最能代表你此刻心情的表情吧': 'Pick the face that best represents how you feel right now',
+  '有什么想说的？把你的心情告诉小W吧～': 'What would you like to say? Tell XiaoW how you feel ~',
+  '普通': 'Neutral',
+  '小W · 一直在你身边': 'XiaoW · always by your side',
 }
 
 /* ── 英文态的动态文案（只新增，不改动原函数） ───────────── */

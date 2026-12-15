@@ -1,21 +1,18 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import type { MoodEntry, Route, SaveResult } from '../types'
-import { formatDateLabel, formatTime, localDateKey, todayKey } from '../lib/date'
+import { formatDateLabel, localDateKey, todayKey } from '../lib/date'
 import { MAX_CONTENT_LENGTH } from '../lib/storage'
 import type { StickerKey } from '../lib/stickers'
-import { blockLabels, normalizeBlocks } from '../lib/moodBlocks'
-import { MoodSticker } from './MoodSticker'
 import { XiaoWAvatar } from './XiaoWAvatar'
 import { MoodSupportCard } from './MoodSupportCard'
-import { WorryShredder } from './WorryShredder'
-import { isNegativeMood, openBreathing, supportLine as supportLineText } from '../lib/wellness'
+import { isNegativeMood, supportLine as supportLineText } from '../lib/wellness'
 import { formatDateLabelEn, useI18n, weekdayEn } from '../lib/i18n'
 import { loadOrCreateDeviceUid } from '../lib/deviceIdentity'
 import {
   createBottleId, createNickname, loadLocalBottles, persistLocalBottles,
   publishDriftBottle, validateDriftContent, type DriftBottle,
 } from '../lib/driftBottle'
-import { BottleIcon, DriftConfirmDialog, LockIcon, ToastNotice } from './DriftUI'
+import { BottleIcon, DriftConfirmDialog, ToastNotice } from './DriftUI'
 
 /** 命中拦截时的温柔提示：不公开、仅留在本地历史记录。 */
 const DRIFT_BLOCK_HIGH_RISK = '这段文字可能让你此刻很难受，已为你仅保存在本地历史记录中，先陪你安静待一会儿。'
@@ -28,23 +25,29 @@ interface MoodViewProps {
   onNavigate: (route: Route) => void
 }
 
-type FaceKind = 'happy' | 'calm' | 'blessed' | 'down' | 'anxious'
+type FaceKind = 'happy' | 'calm' | 'plain' | 'down' | 'anxious'
 
+/* 五种心情 · 标签逐字对齐新中式设计图（aria 保留既有可访问性语义，避免破坏基线查询） */
 const HOME_MOODS = [
   { key: 'sun', label: '开心', face: 'happy', aria: '小确幸' },
   { key: 'leaf', label: '平静', face: 'calm', aria: '很平静' },
-  { key: 'heart', label: '幸福', face: 'blessed', aria: '想抱抱' },
+  { key: 'heart', label: '普通', face: 'plain', aria: '想抱抱' },
   { key: 'moon', label: '低落', face: 'down', aria: '有点低落' },
   { key: 'cloud', label: '焦虑', face: 'anxious', aria: '有点累' },
 ] as const
 
 const WEEKDAYS = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'] as const
 
+/** 新中式柔色表情（对齐设计图：开心黄 / 平静绿 / 普通蓝 / 低落紫 / 焦虑橙） */
 function YellowFace({ kind, size = 46 }: { kind: FaceKind; size?: number }) {
   let eyes
   let mouth
   let extra = null
+  let faceFill
+  let faceStroke
   if (kind === 'happy') {
+    faceFill = 'url(#xy-face-sun)'
+    faceStroke = '#F2B843'
     eyes = (
       <>
         <path d="M13 20 Q18 14 23 20" stroke="#6b4a2f" strokeWidth="2.4" fill="none" strokeLinecap="round" />
@@ -58,30 +61,38 @@ function YellowFace({ kind, size = 46 }: { kind: FaceKind; size?: number }) {
       </>
     )
   } else if (kind === 'calm') {
+    faceFill = 'url(#xy-face-leaf)'
+    faceStroke = '#b9cf9e'
     eyes = (
       <>
-        <path d="M14 21 Q18 18 22 21" stroke="#6b4a2f" strokeWidth="2.2" fill="none" strokeLinecap="round" />
-        <path d="M26 21 Q30 18 34 21" stroke="#6b4a2f" strokeWidth="2.2" fill="none" strokeLinecap="round" />
+        <path d="M14 21 Q18 18 22 21" stroke="#5c6b45" strokeWidth="2.2" fill="none" strokeLinecap="round" />
+        <path d="M26 21 Q30 18 34 21" stroke="#5c6b45" strokeWidth="2.2" fill="none" strokeLinecap="round" />
       </>
     )
-    mouth = <path d="M19 29 Q24 32 29 29" stroke="#6b4a2f" strokeWidth="2.2" fill="none" strokeLinecap="round" />
-  } else if (kind === 'blessed') {
+    mouth = <path d="M19 29 Q24 32 29 29" stroke="#5c6b45" strokeWidth="2.2" fill="none" strokeLinecap="round" />
+  } else if (kind === 'plain') {
+    faceFill = 'url(#xy-face-plain)'
+    faceStroke = '#93b8d9'
     eyes = (
       <>
-        <path d="M18 23 C14 19 16 16 19 18 C22 16 24 19 20 23 Z" fill="#e05a6a" />
-        <path d="M28 23 C24 19 26 16 29 18 C32 16 34 19 30 23 Z" fill="#e05a6a" />
+        <circle cx="18" cy="21" r="2.2" fill="#41546b" />
+        <circle cx="30" cy="21" r="2.2" fill="#41546b" />
       </>
     )
-    mouth = <path d="M19 29 Q24 34 29 29" stroke="#6b4a2f" strokeWidth="2.2" fill="none" strokeLinecap="round" />
+    mouth = <path d="M19 29 Q24 33 29 29" stroke="#41546b" strokeWidth="2.2" fill="none" strokeLinecap="round" />
   } else if (kind === 'down') {
+    faceFill = 'url(#xy-face-moon)'
+    faceStroke = '#c3aee4'
     eyes = (
       <>
-        <path d="M14 19 Q18 23 22 19" stroke="#6b4a2f" strokeWidth="2.2" fill="none" strokeLinecap="round" />
-        <path d="M26 19 Q30 23 34 19" stroke="#6b4a2f" strokeWidth="2.2" fill="none" strokeLinecap="round" />
+        <path d="M14 19 Q18 23 22 19" stroke="#5b4a6b" strokeWidth="2.2" fill="none" strokeLinecap="round" />
+        <path d="M26 19 Q30 23 34 19" stroke="#5b4a6b" strokeWidth="2.2" fill="none" strokeLinecap="round" />
       </>
     )
-    mouth = <path d="M19 32 Q24 27 29 32" stroke="#6b4a2f" strokeWidth="2.2" fill="none" strokeLinecap="round" />
+    mouth = <path d="M19 32 Q24 27 29 32" stroke="#5b4a6b" strokeWidth="2.2" fill="none" strokeLinecap="round" />
   } else {
+    faceFill = 'url(#xy-face-cloud)'
+    faceStroke = '#e0a25e'
     eyes = (
       <>
         <path d="M13 17 L21 19" stroke="#6b4a2f" strokeWidth="2" fill="none" strokeLinecap="round" />
@@ -97,12 +108,28 @@ function YellowFace({ kind, size = 46 }: { kind: FaceKind; size?: number }) {
   return (
     <svg width={size} height={size} viewBox="0 0 48 48" className="yellow-face" aria-hidden="true">
       <defs>
-        <radialGradient id={`yellow-face-${kind}`} cx="38%" cy="28%" r="72%">
+        <radialGradient id="xy-face-sun" cx="38%" cy="28%" r="72%">
           <stop offset="0%" stopColor="#FFEAA6" />
           <stop offset="100%" stopColor="#FFC93C" />
         </radialGradient>
+        <radialGradient id="xy-face-leaf" cx="38%" cy="28%" r="72%">
+          <stop offset="0%" stopColor="#eef2dc" />
+          <stop offset="100%" stopColor="#cfe0b4" />
+        </radialGradient>
+        <radialGradient id="xy-face-plain" cx="38%" cy="28%" r="72%">
+          <stop offset="0%" stopColor="#e4f0fa" />
+          <stop offset="100%" stopColor="#a9cbe4" />
+        </radialGradient>
+        <radialGradient id="xy-face-moon" cx="38%" cy="28%" r="72%">
+          <stop offset="0%" stopColor="#efe7fa" />
+          <stop offset="100%" stopColor="#c7b0e4" />
+        </radialGradient>
+        <radialGradient id="xy-face-cloud" cx="38%" cy="28%" r="72%">
+          <stop offset="0%" stopColor="#ffe9c4" />
+          <stop offset="100%" stopColor="#f0c37c" />
+        </radialGradient>
       </defs>
-      <circle cx="24" cy="24" r="20" fill={`url(#yellow-face-${kind})`} stroke="#F2B843" strokeWidth="1" />
+      <circle cx="24" cy="24" r="20" fill={faceFill} stroke={faceStroke} strokeWidth="1" />
       <ellipse cx="13" cy="28" rx="4" ry="2.4" fill="#FF9E9E" opacity="0.65" />
       <ellipse cx="35" cy="28" rx="4" ry="2.4" fill="#FF9E9E" opacity="0.65" />
       {eyes}
@@ -138,9 +165,6 @@ export function MoodView({ entries, onSave, onNavigate }: MoodViewProps) {
   }
   const today = todayKey()
   const weekday = lang === 'en' ? weekdayEn(new Date().getDay()) : WEEKDAYS[new Date().getDay()]
-  const todayEntries = entries
-    .filter((entry) => entry.date === today)
-    .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
 
   const recentDayCount = Array.from({ length: 7 }, (_, index) => {
     const date = new Date()
@@ -158,14 +182,13 @@ export function MoodView({ entries, onSave, onNavigate }: MoodViewProps) {
     setContent('')
     setSticker(null)
     // 偏负向情绪：完成记录后在本页平滑弹出情绪疏导卡片（不跳转）。
-    // 正向情绪保持原有反馈：直接进入历史页。
     if (isNegativeMood(sticker ?? undefined)) {
       setSupportLine(t(supportLineText(sticker ?? undefined)))
       setSupportOpen(true)
       return true
     }
     setSupportOpen(false)
-    // 正向情绪：0.8s 微庆祝后跳转。单测环境（MODE==='test'）保持同步跳转以兼容既有断言。
+    // 正向情绪：0.8s 微庆祝后跳转。单测环境保持同步跳转以兼容既有断言。
     if (import.meta.env.MODE === 'test') {
       onNavigate('history')
       return true
@@ -179,9 +202,8 @@ export function MoodView({ entries, onSave, onNavigate }: MoodViewProps) {
     return true
   }
 
-  /** 「仅自己看」：沿用原私密保存流程，额外给一句温柔轻提示。 */
+  /** 主按钮「保存今日心情」：沿用私密保存流程 + 温柔轻提示。 */
   const savePrivate = () => {
-    // 轻提示需要足够阅读时间，仅延长本卡片的微庆祝节奏；表单提交路径仍为 800ms。
     if (!submitMood(1800)) return
     if (import.meta.env.MODE !== 'test') showToast(t('已为你妥善收进情绪手账'))
   }
@@ -229,9 +251,13 @@ export function MoodView({ entries, onSave, onNavigate }: MoodViewProps) {
 
   return (
     <div className="view mood-view mood-home">
+      {/* 飘落梅花瓣 · 极轻装饰点缀 */}
+      <span className="mood-petal mood-petal--a" aria-hidden="true" />
+      <span className="mood-petal mood-petal--b" aria-hidden="true" />
+      <span className="mood-petal mood-petal--c" aria-hidden="true" />
+
       <header className="home-hero">
         <span className="home-deco home-deco--glow" aria-hidden="true" />
-        <span className="home-deco home-deco--leaf" aria-hidden="true" />
         <div className="home-hero-copy">
           <h1 className="home-heading">{t('今天，也要')}<br />{t('好好照顾自己。')}</h1>
           <p className="home-date">{lang === 'en' ? formatDateLabelEn(today) : formatDateLabel(today)} · {weekday}</p>
@@ -247,7 +273,7 @@ export function MoodView({ entries, onSave, onNavigate }: MoodViewProps) {
       <section className="home-card mood-pick" aria-labelledby="pick-title">
         <div className="home-card-head">
           <h2 id="pick-title"><span className="head-icon">❤</span> {t('今天的心情怎么样？')}</h2>
-          <p>{t('选一个最接近你现在感受的表情吧')}</p>
+          <p>{t('选一个最能代表你此刻心情的表情吧')}</p>
         </div>
         <div className="mood-pick-grid" role="group" aria-label={t('今日心情选择')}>
           {HOME_MOODS.map((item) => {
@@ -272,7 +298,7 @@ export function MoodView({ entries, onSave, onNavigate }: MoodViewProps) {
       <section className="home-card mood-write mood-write--unified" aria-labelledby="write-title">
         <div className="home-card-head">
           <h2 id="write-title"><span className="head-icon">✏</span> {t('写下今天的心情')}</h2>
-          <p>{t('有什么事情让你产生了这样的感受？')}</p>
+          <p>{t('有什么想说的？把你的心情告诉小W吧～')}</p>
         </div>
         <form onSubmit={handleSubmit} noValidate>
           <label htmlFor="mood-content" className="sr-only">{t('今天的心情')}</label>
@@ -291,28 +317,29 @@ export function MoodView({ entries, onSave, onNavigate }: MoodViewProps) {
               {t('小W一直愿意听你说说 ♡')}
             </span>
           </div>
-          <div className="drift-choice-row" role="group" aria-label={t('选择保存方式')}>
-            <button
-              type="button"
-              className="drift-choice drift-choice--private"
-              aria-label={t('保存今天的心情')}
-              onClick={savePrivate}
-            >
-              <span className="drift-choice-icon" aria-hidden="true"><LockIcon /></span>
-              <span className="drift-choice-title">{t('仅自己看')}</span>
-              <span className="drift-choice-sub">{t('仅保存在个人历史记录中')}</span>
-            </button>
-            <button
-              type="button"
-              className="drift-choice drift-choice--public"
-              aria-label={t('放进树洞漂流')}
-              onClick={() => setDriftOpen(true)}
-            >
-              <span className="drift-choice-icon" aria-hidden="true"><BottleIcon size={22} /></span>
-              <span className="drift-choice-title">{t('放进树洞漂流')}</span>
-              <span className="drift-choice-sub">{t('匿名发布收获温暖抱抱')}</span>
-            </button>
-          </div>
+          <button
+            type="button"
+            className="home-save-btn"
+            aria-label={t('保存今天的心情')}
+            onClick={savePrivate}
+          >
+            {t('保存今日心情')}
+          </button>
+          <button
+            type="button"
+            className="home-drift-hint"
+            aria-label={t('放进树洞漂流')}
+            onClick={() => setDriftOpen(true)}
+          >
+            <BottleIcon size={15} />
+            <span>{t('放进树洞漂流')}</span>
+            <span className="drift-hint-arrow" aria-hidden="true">➔</span>
+          </button>
+          <p className="home-signature" aria-hidden="true">
+            <span className="home-signature-dash" />
+            <span className="home-signature-text">{t('小W · 一直在你身边')}</span>
+            <span className="home-signature-dash" />
+          </p>
         </form>
         {celebrating && (
           <p className="mood-celebrate" role="status" aria-live="polite">
@@ -322,13 +349,6 @@ export function MoodView({ entries, onSave, onNavigate }: MoodViewProps) {
         )}
       </section>
 
-      <div className="mood-calm-actions" aria-label={t('轻量解压入口')}>
-        <button type="button" className="calm-pill calm-pill--breath" onClick={() => openBreathing()}>
-          <span className="calm-pill-orb" aria-hidden="true" />
-          {t('呼吸着陆')}
-        </button>
-        <WorryShredder />
-      </div>
       {feedback && (
         <p className={feedback.ok ? 'feedback ok' : 'feedback error'} role="status">
           {t(feedback.message)}
@@ -338,10 +358,6 @@ export function MoodView({ entries, onSave, onNavigate }: MoodViewProps) {
       {supportOpen && (
         <MoodSupportCard
           line={supportLine}
-          onBreathe={() => {
-            setSupportOpen(false)
-            openBreathing()
-          }}
           onDismiss={() => setSupportOpen(false)}
         />
       )}
@@ -361,32 +377,6 @@ export function MoodView({ entries, onSave, onNavigate }: MoodViewProps) {
         )}
         <span className="mood-history-inline-arrow" aria-hidden="true">›</span>
       </a>
-
-      <section className="today-list" aria-label={lang === 'en' ? "Today's little collection" : '今天的小收集'}>
-        <h3>{t('今天的小收集 · ')}{todayEntries.length}</h3>
-        {todayEntries.length === 0 ? (
-          <p className="empty">{t('今天还没有记录。挑一个喜欢的表情，写下第一句话就好。')}</p>
-        ) : (
-          <ul className="entry-list">
-            {todayEntries.map((entry) => (
-              <li key={entry.id} className="entry">
-                {entry.sticker && <MoodSticker sticker={entry.sticker} size={34} className="entry-sticker" />}
-                <div className="entry-body">
-                  <time dateTime={entry.createdAt}>{formatTime(entry.createdAt)}</time>
-                  <p>{entry.content}</p>
-                  {normalizeBlocks(entry.blocks).length > 0 && (
-                    <div className="entry-blocks">
-                      {blockLabels(entry.blocks ?? []).map((label) => (
-                        <span key={label}>{t(label)}</span>
-                      ))}
-                    </div>
-                  )}
-                </div>
-              </li>
-            ))}
-          </ul>
-        )}
-      </section>
 
       {driftOpen && <DriftConfirmDialog onCancel={() => setDriftOpen(false)} onConfirm={confirmDrift} />}
       {toast && <ToastNotice text={toast.text} onClick={toast.action} />}

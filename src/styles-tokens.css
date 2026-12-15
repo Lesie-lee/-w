@@ -1,0 +1,58 @@
+/* ==========================================================================
+   小W · 新中式治愈风 Design Tokens（Step 37 · 全局皮肤令牌层）
+   --------------------------------------------------------------------------
+   范围：仅定义命名空间化的 CSS 变量（--xw-*），供首页皮肤层与后续
+         分阶段统一「历史记录 / AI陪伴 / 树洞信箱」视觉皮肤引用。
+   禁止：本文件不改动任何业务逻辑；styles.css 既有 :root 变量保持原样
+         （--bg / --surface / --sage / --peach 等仍被三核心页面引用）。
+   回滚：删除 src/main.tsx 中本文件的 import 一行即可，零副作用。
+   ========================================================================== */
+
+:root {
+  /* ── 底色 · 暖米白 / 奶油 ─────────────────────────────── */
+  --xw-bg-warm: #faf5ef;
+  --xw-surface-cream: #fffdf9;
+  --xw-surface-card: rgba(255, 255, 255, 0.94);
+
+  /* ── 主色 · 淡雅紫 ────────────────────────────────────── */
+  --xw-purple: #a78bda;
+  --xw-purple-deep: #8b6fc4;
+  --xw-purple-soft: #efe8fb;
+  --xw-purple-faint: #f7f3fd;
+
+  /* ── 点缀 · 竹青绿 / 梅花粉 ───────────────────────────── */
+  --xw-bamboo: #9cbb92;
+  --xw-bamboo-soft: #e8f0e4;
+  --xw-plum: #e79aab;
+  --xw-plum-soft: #fbeef1;
+
+  /* ── 墨色 · 文字 ──────────────────────────────────────── */
+  --xw-ink: #4c4440;
+  --xw-ink-soft: #6f655e;
+  --xw-ink-muted: #a49a92;
+  --xw-ink-faint: #c4bcb4;
+
+  /* ── 圆角 ─────────────────────────────────────────────── */
+  --xw-radius-card: 24px;
+  --xw-radius-pill: 999px;
+  --xw-radius-input: 18px;
+
+  /* ── 阴影 ─────────────────────────────────────────────── */
+  --xw-shadow-card: 0 14px 34px -22px rgba(150, 122, 190, 0.32), 0 2px 10px -6px rgba(150, 122, 190, 0.1);
+  --xw-shadow-float: 0 20px 44px -26px rgba(150, 122, 190, 0.4), 0 6px 18px -12px rgba(150, 122, 190, 0.16);
+  --xw-shadow-inner: inset 0 1px 5px rgba(150, 122, 190, 0.08);
+
+  /* ── 渐变 ─────────────────────────────────────────────── */
+  --xw-gradient-primary: linear-gradient(120deg, #b89bde 0%, #a98ad4 55%, #9f7fd0 100%);
+  --xw-gradient-card: linear-gradient(165deg, #fffdf9 0%, #fdf9ff 100%);
+  --xw-gradient-hero: linear-gradient(180deg, #fdf3ea 0%, #faf1f2 48%, #f6eef8 100%);
+
+  /* ── 间距 ─────────────────────────────────────────────── */
+  --xw-space-xs: 6px;
+  --xw-space-sm: 10px;
+  --xw-space-md: 16px;
+  --xw-space-lg: 22px;
+
+  /* ── 缓动（复用既有 calm 缓动曲线命名，保持统一节奏） ── */
+  --xw-ease: cubic-bezier(0.22, 0.61, 0.36, 1);
+}
