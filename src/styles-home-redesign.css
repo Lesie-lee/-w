@@ -1,0 +1,279 @@
+/* ==========================================================================
+   小W · 首页新中式治愈风皮肤层（Step 37）
+   --------------------------------------------------------------------------
+   范围：仅作用于「今日心情」首页（.mood-view / .main--home / .bottom-nav--home
+         及其子级），通过覆盖样式实现新中式治愈风。绝对不改动
+         .main--history / .main--chat / .main--author / .main--privacy 等
+         其他页面，也不改动 styles.css 的 :root 变量。
+   设计要素：暖米白底、淡雅紫主色、竹青绿与梅花粉点缀、水墨远山、梅花枝、
+             柔和日光、小W云朵形象、大留白圆润卡片、柔和紫色渐变按钮、
+             统一简洁线性底部导航。
+   回滚：删除 src/main.tsx 中本文件 import 一行即可，零副作用。
+   ========================================================================== */
+
+/* ── 0. 首页容器背景：暖米白 + 柔和紫晕 + 水墨远山剪影 ───────── */
+.main--home {
+  --xw-page-bg: var(--xw-bg-warm);
+  position: relative;
+  background:
+    radial-gradient(70% 42% at 12% -4%, rgba(244, 222, 206, 0.55), transparent 60%),
+    radial-gradient(64% 46% at 92% 6%, rgba(238, 214, 226, 0.5), transparent 62%),
+    radial-gradient(90% 60% at 50% 118%, rgba(232, 222, 246, 0.45), transparent 66%),
+    var(--xw-bg-warm);
+}
+
+/* 水墨远山（低透明度层叠 clip-path，置于页面底部两侧） */
+.main--home::before,
+.main--home::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 168px;
+  pointer-events: none;
+  z-index: 0;
+}
+.main--home::before {
+  background: linear-gradient(180deg, transparent 0%, rgba(196, 183, 216, 0.14) 58%, rgba(180, 168, 202, 0.22) 100%);
+  clip-path: polygon(0 62%, 10% 46%, 22% 58%, 34% 40%, 48% 54%, 62% 38%, 76% 52%, 88% 44%, 100% 58%, 100% 100%, 0 100%);
+}
+.main--home::after {
+  background: linear-gradient(180deg, transparent 0%, rgba(210, 196, 228, 0.18) 62%, rgba(188, 176, 212, 0.24) 100%);
+  clip-path: polygon(0 70%, 12% 56%, 26% 68%, 40% 52%, 54% 66%, 68% 50%, 82% 64%, 94% 56%, 100% 66%, 100% 100%, 0 100%);
+  opacity: 0.8;
+}
+
+/* 首页内容层置于远山之上 */
+.main--home > * { position: relative; z-index: 1; }
+
+/* ── 1. 顶部欢迎区：水墨远山 + 柔和日光 + 梅花枝 ──────────────── */
+.mood-home { gap: 18px; }
+
+.home-hero {
+  position: relative;
+  min-height: 176px;
+  padding: 10px 4px 6px;
+  overflow: visible;
+}
+
+/* 柔和日光（暖杏色光晕，替代原浅紫光晕） */
+.home-deco--glow {
+  right: 20px;
+  top: -18px;
+  width: 168px;
+  height: 168px;
+  background: radial-gradient(circle, rgba(247, 214, 170, 0.6), rgba(247, 214, 170, 0.2) 58%, transparent 72%);
+}
+
+/* 梅花枝（右上角内联装饰，纯 CSS 伪元素 + 花瓣） */
+.home-hero::after {
+  content: '';
+  position: absolute;
+  right: -6px;
+  top: -8px;
+  width: 96px;
+  height: 132px;
+  pointer-events: none;
+  background:
+    /* 花瓣 ×5 用径向渐变模拟 */
+    radial-gradient(circle at 62% 14%, var(--xw-plum) 0 4.5px, transparent 5px),
+    radial-gradient(circle at 74% 26%, #f2b6c2 0 4px, transparent 4.5px),
+    radial-gradient(circle at 82% 12%, var(--xw-plum) 0 3.6px, transparent 4px),
+    radial-gradient(circle at 52% 26%, #efc3cb 0 3.2px, transparent 3.8px),
+    radial-gradient(circle at 88% 32%, #f0aeba 0 3.4px, transparent 4px),
+    /* 枝干曲线 */
+    linear-gradient(115deg, transparent 44%, rgba(188, 142, 126, 0.55) 44% 46%, transparent 46%),
+    linear-gradient(78deg, transparent 40%, rgba(188, 142, 126, 0.4) 40% 42%, transparent 42%);
+  filter: drop-shadow(0 2px 3px rgba(200, 150, 140, 0.2));
+  opacity: 0.92;
+}
+
+/* 小W 云朵：略放大并柔化落点 */
+.home-buddy--resting {
+  width: 140px;
+  height: 140px;
+  transform: rotate(-7deg);
+  filter: drop-shadow(0 14px 18px rgba(196, 168, 210, 0.32));
+}
+.home-hero-buddy { width: 140px; height: 140px; }
+.home-heart { color: #eaa7b8; top: 26px; }
+
+/* ── 2. 大留白圆润卡片 ────────────────────────────────────── */
+.home-card {
+  background: var(--xw-surface-card);
+  border-radius: var(--xw-radius-card);
+  padding: 20px 18px;
+  box-shadow: var(--xw-shadow-card);
+  border: 1px solid rgba(255, 255, 255, 0.9);
+}
+.home-card-head { margin-bottom: 16px; }
+.home-card-head h2 {
+  font-size: 15.5px;
+  font-weight: 700;
+  color: var(--xw-ink);
+  letter-spacing: 0.01em;
+}
+.home-card-head p { font-size: 11.5px; color: var(--xw-ink-muted); }
+
+/* ── 3. 心情选择：五表情统一圆润视觉 ───────────────────────── */
+.mood-pick-grid { gap: 8px; }
+.pick-option {
+  border-radius: 18px;
+  padding: 10px 3px 8px;
+  color: var(--xw-ink-soft);
+  background: rgba(255, 255, 255, 0.4);
+  transition: transform 220ms var(--xw-ease), background-color 220ms var(--xw-ease), box-shadow 220ms var(--xw-ease);
+}
+.pick-option:hover { transform: translateY(-3px); box-shadow: 0 8px 18px -10px rgba(150, 122, 190, 0.3); }
+.pick-option.is-selected {
+  background: linear-gradient(180deg, var(--xw-purple-soft), #f3ecfb);
+  color: var(--xw-purple-deep);
+  box-shadow: 0 8px 18px -10px rgba(167, 139, 218, 0.4);
+}
+.pick-face { width: 50px; height: 50px; }
+.pick-option.is-selected .pick-face { transform: scale(1.06); }
+.pick-label { font-size: 11.5px; font-weight: 600; color: inherit; }
+.yellow-face { filter: drop-shadow(0 4px 6px rgba(167, 139, 218, 0.2)); }
+
+/* ── 4. 书写区：大留白 + 圆润输入框 ───────────────────────── */
+.mood-write form { gap: 10px; }
+.mood-write textarea {
+  border-radius: var(--xw-radius-input);
+  background: var(--xw-surface-cream);
+  box-shadow: var(--xw-shadow-inner);
+  border: 1px solid rgba(167, 139, 218, 0.12);
+  min-height: 108px;
+  font-size: 13.5px;
+  line-height: 1.7;
+  color: var(--xw-ink);
+  padding: 14px 16px;
+}
+.mood-write textarea::placeholder { color: var(--xw-ink-faint); }
+.mood-write textarea:focus { box-shadow: 0 0 0 3px rgba(167, 139, 218, 0.28), var(--xw-shadow-inner); border-color: rgba(167, 139, 218, 0.4); }
+.mood-write-foot { font-size: 10.5px; color: var(--xw-ink-muted); }
+.mood-write-mini-buddy { opacity: 0.85; }
+
+/* ── 5. 柔和紫色渐变主按钮（单一保存） ─────────────────────── */
+.home-save-btn {
+  border: 0;
+  border-radius: var(--xw-radius-pill);
+  padding: 13px 42px;
+  background: var(--xw-gradient-primary);
+  color: #fff;
+  font-size: 14.5px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  box-shadow: 0 14px 26px -14px rgba(167, 139, 218, 0.75), 0 4px 12px -6px rgba(167, 139, 218, 0.4);
+  transition: transform 220ms var(--xw-ease), box-shadow 220ms var(--xw-ease), filter 220ms var(--xw-ease);
+}
+.home-save-btn:hover { transform: translateY(-2px); box-shadow: 0 18px 30px -14px rgba(167, 139, 218, 0.8); }
+.home-save-btn:active { transform: translateY(0) scale(0.98); filter: brightness(0.97); }
+
+/* 保存按钮下方的漂流次级文字入口 */
+.home-drift-hint {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin: 12px auto 2px;
+  padding: 6px 14px;
+  border: 0;
+  background: transparent;
+  color: var(--xw-ink-muted);
+  font-size: 11px;
+  cursor: pointer;
+  transition: color 200ms var(--xw-ease);
+  overflow-wrap: anywhere;
+}
+.home-drift-hint:hover { color: var(--xw-purple-deep); }
+.home-drift-hint .drift-hint-arrow { font-size: 12px; }
+
+/* ── 6. 近 7 天 → 历史入口：轻盈协调 ──────────────────────── */
+.mood-history-inline {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin: 4px 2px 0;
+  padding: 11px 14px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.6);
+  border: 1px solid rgba(167, 139, 218, 0.1);
+  color: var(--xw-ink-soft);
+  font-size: 11px;
+  text-decoration: none;
+  line-height: 1.5;
+  box-shadow: none;
+  transition: background-color 200ms var(--xw-ease), transform 200ms var(--xw-ease);
+  overflow-wrap: anywhere;
+}
+.mood-history-inline:hover { background: rgba(255, 255, 255, 0.85); transform: translateY(-1px); }
+.mood-history-inline-icon { color: var(--xw-purple); font-size: 13px; }
+.mood-history-inline strong { color: var(--xw-purple-deep); font-weight: 700; }
+.mood-history-inline-arrow { margin-left: auto; color: var(--xw-purple); }
+
+/* ── 7. 底部导航：统一简洁线性图标（选中淡雅紫 / 未选暖灰） ──── */
+.bottom-nav--home {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  background: rgba(255, 253, 250, 0.97);
+  border-top: 1px solid rgba(196, 188, 218, 0.14);
+}
+.bottom-nav--home .nav-item { color: var(--xw-ink-muted); }
+.bottom-nav--home .nav-item.is-active {
+  color: var(--xw-purple-deep);
+  background: linear-gradient(135deg, var(--xw-purple-soft), #f5f0fb);
+}
+.bottom-nav--home .nav-icon svg { stroke: currentColor; }
+
+/* 隐私角标（首页沿用） */
+.privacy-corner { color: var(--xw-ink-muted); }
+
+/* 首页飘落梅花瓣（极轻点缀，纯装饰） */
+.mood-home .mood-petal {
+  position: absolute;
+  width: 9px;
+  height: 9px;
+  border-radius: 50% 50% 50% 0;
+  background: var(--xw-plum-soft);
+  opacity: 0.75;
+  pointer-events: none;
+  animation: home-petal-fall 7s var(--xw-ease) infinite;
+}
+.mood-home .mood-petal--a { right: 8%; top: 22px; animation-delay: 0.6s; }
+.mood-home .mood-petal--b { right: 20%; top: 52px; animation-delay: 2.8s; }
+.mood-home .mood-petal--c { left: 6%; top: 44px; animation-delay: 4.6s; }
+@keyframes home-petal-fall {
+  0% { transform: translateY(0) rotate(0deg); opacity: 0.75; }
+  100% { transform: translateY(140px) rotate(220deg); opacity: 0.25; }
+}
+
+/* 英文态微调（避免横向溢出） */
+html[data-lang="en"] .home-card-head p { font-size: 10.5px; }
+html[data-lang="en"] .pick-label { font-size: 10.5px; }
+html[data-lang="en"] .mood-history-inline { font-size: 10px; }
+html[data-lang="en"] .home-drift-hint { font-size: 10px; }
+
+/* prefers-reduced-motion：关闭装饰动效 */
+@media (prefers-reduced-motion: reduce) {
+  .mood-home .mood-petal { animation: none; opacity: 0.5; }
+  .home-hero::after { animation: none; }
+}
+
+/* 底部署名：小W · 一直在你身边（设计图底部分隔线） */
+.home-signature {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 14px 2px 0;
+  color: var(--xw-ink-muted);
+  font-size: 11px;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+.home-signature-dash {
+  flex: 1 1 auto;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(196, 188, 218, 0.5), transparent);
+}
+.home-signature-text { flex: 0 0 auto; opacity: 0.85; }
+html[data-lang="en"] .home-signature { font-size: 9.5px; }

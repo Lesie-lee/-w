@@ -4,8 +4,8 @@ import { useI18n } from '../lib/i18n'
 interface MoodSupportCardProps {
   /** 依据当前情绪给出的温柔引导文案 */
   line: string
-  /** 点击「立即呼吸放松」→ 打开沉浸式呼吸安抚浮层 */
-  onBreathe: () => void
+  /** 可选：点击「立即呼吸放松」→ 打开沉浸式呼吸安抚浮层（Step 37 起首页不再挂载浮层，通常省略） */
+  onBreathe?: () => void
   /** 点击「稍后再说」→ 关闭卡片 */
   onDismiss: () => void
 }
@@ -25,9 +25,11 @@ export function MoodSupportCard({ line, onBreathe, onDismiss }: MoodSupportCardP
       </div>
       <p className="mood-support-lead">{line}</p>
       <div className="mood-support-actions">
-        <button type="button" className="mood-support-primary" onClick={onBreathe}>
-          {t('立即呼吸放松')}
-        </button>
+        {onBreathe && (
+          <button type="button" className="mood-support-primary" onClick={onBreathe}>
+            {t('立即呼吸放松')}
+          </button>
+        )}
         <button type="button" className="mood-support-dismiss" onClick={onDismiss}>
           {t('稍后再说')}
         </button>

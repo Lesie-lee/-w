@@ -29,17 +29,16 @@ const goTreeHole = () => fireEvent.click(screen.getByRole('button', { name: '树
 
 beforeEach(() => { stubDriftApi() })
 
-describe('Step 36 · 保存心情双选 + 解释确认弹窗', () => {
-  it('双卡片替换单一保存按钮，副标题与图标齐备', () => {
+describe('Step 37 · 首页新中式：单一渐变保存按钮 + 漂流次级入口', () => {
+  it('主按钮为柔和紫渐变「保存今日心情」，漂流降级为下方轻量次级文字入口', () => {
     render(<App />)
-    expect(document.querySelector('.home-save-btn')).toBeNull()
-    expect(document.querySelectorAll('.drift-choice')).toHaveLength(2)
+    // 主按钮：单一渐变保存按钮（决策点 2）
+    expect(document.querySelector('.home-save-btn')).not.toBeNull()
     expect(screen.getByRole('button', { name: '保存今天的心情' })).toBeTruthy()
-    expect(screen.getByText('仅自己看')).toBeTruthy()
-    expect(screen.getByText('仅保存在个人历史记录中')).toBeTruthy()
-    expect(screen.getByText('放进树洞漂流')).toBeTruthy()
-    expect(screen.getByText('匿名发布收获温暖抱抱')).toBeTruthy()
-    expect(document.querySelectorAll('.drift-choice-icon svg').length).toBeGreaterThanOrEqual(2)
+    // 双卡片已收敛为轻量次级文字入口，不并排大按钮
+    expect(document.querySelectorAll('.drift-choice')).toHaveLength(0)
+    expect(document.querySelector('.home-drift-hint')).not.toBeNull()
+    expect(screen.getByRole('button', { name: '放进树洞漂流' })).toBeTruthy()
   })
 
   it('仅自己看：直接私密保存，原有历史记录流程与基线一致', () => {
