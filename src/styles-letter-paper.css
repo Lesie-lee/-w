@@ -489,3 +489,430 @@ html[data-lang="en"] .main--home .pick-label { font-size: 10px; }
   color: var(--xw-ink-blue) !important;
   background: linear-gradient(135deg, rgba(43, 76, 89, 0.10) 0%, rgba(43, 76, 89, 0.04) 100%) !important;
 }
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   Step 40 · 中国风混合渲染增强（纯 CSS + SVG 素材，零业务改动）
+   ----------------------------------------------------------------------------
+   1. 梅花枝独立 SVG 素材（public/assets/plum-branch.svg），以 .home-hero::before
+      挂载于首页顶部氛围层，替代原纯 CSS 伪元素花瓣（home-hero::after 保留兜底）。
+      · position:absolute + pointer-events:none 确保不遮挡顶部任何按钮点击。
+      · 用较高特异性覆盖 home-redesign 的 ::after 梅花，保持可缩放。
+   2. 三页面样式缺口补齐（mood 12 / history 32 / companion 31）。
+   3. 轻柔动效：letter-card-in（卡片淡入）、letter-bubble-float（气泡微浮），
+      全部包裹 @media (prefers-reduced-motion: reduce)。
+   ========================================================================== */
+
+/* ── 1. 梅花枝 SVG 顶部氛围层 ─────────────────────────────────────────── */
+.main--home .home-hero::before {
+  content: '';
+  position: absolute;
+  right: -10px;
+  top: -14px;
+  width: clamp(112px, 30vw, 168px);
+  height: clamp(150px, 40vw, 224px);
+  background: url('/assets/plum-branch.svg') no-repeat right top / contain;
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0.95;
+}
+/* 覆盖原纯 CSS 花瓣（home-hero::after），保留 SVG 作为主装饰；若 SVG 加载失败则 ::after 兜底 */
+.main--home .home-hero::after { opacity: 0.25; }
+
+/* ── 2. 轻柔动效（卡片淡入 + 气泡微浮） ───────────────────────────────── */
+@keyframes letter-card-in {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes letter-bubble-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-3px); }
+}
+
+.main--home .home-card,
+.main--history .history-overview-card,
+.main--history .history-day-peek {
+  animation: letter-card-in 340ms var(--xw-ease) both;
+}
+/* AI 气泡：入场淡入已由 .message 的 calm-message-in 承担，此处仅加持续微浮，避免双重位移 */
+.main--chat .message.assistant .message-body {
+  animation: letter-bubble-float 4.6s ease-in-out 1.4s infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .main--home .home-card,
+  .main--history .history-overview-card,
+  .main--history .history-day-peek,
+  .main--chat .message.assistant .message-body,
+  .main--home .home-hero::before {
+    animation: none !important;
+  }
+  .main--home .home-hero::before { opacity: 0.9; }
+}
+
+/* ── 3. 今日心情 · 缺口补齐（count / write-note / home-spark / mood-celebrate / 装饰） ── */
+.main--home .mood-write--unified .mood-write-foot {
+  color: var(--xw-ink-ghost);
+  font-size: 10.5px;
+}
+.main--home .mood-write--unified .write-note {
+  color: var(--xw-ink-faint2);
+  font-size: 10.5px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+.main--home .mood-write--unified .count {
+  color: var(--xw-ink-ghost);
+  font-variant-numeric: tabular-nums;
+}
+/* 顶部装饰光点：淡墨金（呼应琥珀点缀），纯装饰不遮挡 */
+.main--home .home-spark {
+  background: radial-gradient(circle, rgba(217, 138, 78, 0.55), transparent 70%);
+  opacity: 0.7;
+}
+.main--home .home-hero-copy {
+  position: relative;
+  z-index: 2;
+}
+/* 底部庆祝条：暖朱砂轻字 */
+.main--home .mood-celebrate {
+  color: var(--xw-cinnabar);
+  border: 1px solid var(--xw-cinnabar-line);
+  background: var(--xw-cinnabar-soft);
+  border-radius: 999px;
+  padding: 6px 14px;
+}
+.main--home .mood-celebrate-spark { color: var(--xw-amber); }
+
+/* 中文/英文态下首页内容不溢出 */
+html[data-lang="en"] .main--home .home-heading { font-size: 20px; }
+html[data-lang="en"] .main--home .home-signature { font-size: 10px; }
+
+/* ── 4. 历史记录 · 缺口补齐（信笺日历 + 黛蓝选中 + 朱砂印章 + 宣纸遮罩） ── */
+
+/* 顶部氛围：宣纸墨晕，保持与首页一致的留白气质 */
+.main--history .history-hero {
+  position: relative;
+}
+.main--history .history-hero-glow {
+  background: radial-gradient(circle at 78% 18%, rgba(217, 138, 78, 0.22), transparent 66%);
+  opacity: 0.8;
+}
+.main--history .history-hero-heart { color: var(--xw-cinnabar); opacity: 0.8; }
+.main--history .history-notice {
+  border: 1px solid var(--xw-letter-line);
+  background: var(--xw-letter);
+  border-radius: 10px;
+  color: var(--xw-ink-body);
+  font-size: 11.5px;
+  line-height: var(--xw-leading-body);
+}
+
+/* 隐私锁开关：黛蓝细框 + 宣纸底 */
+.main--history .history-lock-toggle {
+  border: 1px solid var(--xw-letter-line);
+  background: var(--xw-letter);
+  color: var(--xw-ink-body);
+  font-size: 11px;
+  box-shadow: none;
+}
+.main--history .history-lock-toggle.is-on {
+  border-color: var(--xw-cinnabar-line);
+  background: var(--xw-cinnabar-soft);
+  color: var(--xw-cinnabar);
+}
+.main--history .history-lock-toggle-icon { font-size: 12px; line-height: 1; }
+.main--history .history-lock-toggle-label { font-size: 11px; }
+
+/* 心情概览：信笺统计卡 */
+.main--history .history-stats {
+  gap: 6px;
+}
+.main--history .history-stat {
+  background: var(--xw-paper-soft);
+  border: 1px solid var(--xw-letter-line);
+  border-radius: 12px;
+  padding: 8px 4px;
+  box-shadow: none;
+}
+.main--history .history-stat-icon { color: var(--xw-cinnabar); opacity: 0.85; font-size: 13px; }
+.main--history .history-stat-icon--rate { color: #5E8570; }
+.main--history .history-stat-icon--score { color: var(--xw-amber); }
+.main--history .history-stat strong {
+  font-family: var(--xw-font-serif);
+  font-size: 17px;
+  color: var(--xw-ink-blue);
+}
+.main--history .history-week-cta {
+  background: var(--xw-gradient-cta);
+  border: 1px solid var(--xw-cinnabar-line);
+  color: #FFFDF8;
+  border-radius: 12px;
+  font-size: 13px;
+  font-weight: 600;
+  box-shadow: 0 6px 16px rgba(200, 75, 49, 0.2);
+}
+.main--history .history-week-foot { gap: 8px; }
+.main--history .history-receipt-icon { color: var(--xw-amber); }
+
+/* 月历：信笺网格 */
+.main--history .history-calendar-grid {
+  gap: 3px;
+}
+.main--history .history-calendar-grid .history-cell {
+  border-radius: 9px;
+}
+.main--history .history-cell-dot {
+  border: 1.5px solid rgba(43, 76, 89, 0.14);
+  box-shadow: 0 1px 2px rgba(43, 76, 89, 0.16);
+}
+.main--history .history-calendar-foot {
+  border-top: 1px solid var(--xw-letter-line);
+  padding-top: 10px;
+  margin-top: 8px;
+}
+.main--history .history-calendar-head { gap: 10px; }
+.main--history .history-month-btn {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: 1px solid var(--xw-letter-line);
+  background: var(--xw-paper-soft);
+  color: var(--xw-ink-blue);
+  font-size: 14px;
+}
+.main--history .history-month-btn:active { transform: scale(0.94); }
+
+/* 当日手账：信笺小卡 */
+.main--history .history-day-peek-head {
+  border-bottom: 1px dashed var(--xw-letter-line);
+  padding-bottom: 8px;
+  margin-bottom: 8px;
+}
+.main--history .history-day-peek-count {
+  background: var(--xw-ink-blue-soft);
+  color: var(--xw-ink-blue);
+  border-radius: 999px;
+  font-size: 10.5px;
+  padding: 2px 9px;
+}
+.main--history .history-day-peek-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.main--history .history-day-peek-face {
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px var(--xw-letter-line);
+}
+.main--history .history-day-peek--empty {
+  gap: 12px;
+  color: var(--xw-ink-faint2);
+  font-size: 12px;
+}
+.main--history .history-day-peek-go {
+  border: 1px solid var(--xw-cinnabar-line);
+  background: var(--xw-cinnabar-soft);
+  color: var(--xw-cinnabar);
+  border-radius: 999px;
+  font-size: 11.5px;
+}
+
+/* 记录分组与条目 */
+.main--history .history-groups { gap: 14px; }
+.main--history .history-summary {
+  color: var(--xw-ink-ghost);
+  font-size: 11px;
+  letter-spacing: 0.02em;
+}
+.main--history .history-entry-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.main--history .history-entry-avatar {
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px var(--xw-letter-line), var(--xw-letter-shadow);
+  background: var(--xw-letter);
+}
+.main--history .history-entry-main { min-width: 0; }
+.main--history .history-entry-title { font-size: 13px; }
+
+/* 详情弹窗：宣纸遮罩 + 绢白信笺 */
+.main--history .history-detail-backdrop {
+  background: rgba(247, 244, 237, 0.78);
+  backdrop-filter: blur(2px);
+}
+.main--history .history-detail-close {
+  color: var(--xw-ink-faint2);
+  border: 1px solid var(--xw-letter-line);
+  background: var(--xw-letter);
+  border-radius: 50%;
+}
+.main--history .history-detail-avatar {
+  background: var(--xw-letter);
+  border: 1px solid var(--xw-letter-line);
+  border-radius: 50%;
+}
+.main--history .history-detail-head { gap: 8px; }
+.main--history .history-detail-tags { gap: 4px; }
+
+/* 英文态：长标题收敛 */
+html[data-lang="en"] .main--history .history-hero-copy h1 { font-size: 22px; }
+html[data-lang="en"] .main--history .history-entry-title { font-size: 12.5px; }
+
+/* ── 5. AI 陪伴 · 缺口补齐（宣纸对话 + 便签互动 + 纸笺输入） ── */
+
+/* 顶部陪伴状态条：宣纸细线 */
+.main--chat .buddy-strip {
+  border-bottom: 1px solid var(--xw-letter-line);
+  background: var(--xw-paper-soft);
+}
+.main--chat .buddy-strip .buddy-caption { color: var(--xw-ink-blue); }
+.main--chat .buddy-strip .buddy-speech {
+  background: var(--xw-letter);
+  border: 1px solid var(--xw-letter-line);
+  color: var(--xw-ink-body);
+  box-shadow: var(--xw-letter-shadow);
+}
+
+/* 消息列表：纸面留白 */
+.main--chat .companion-chat .message-list { gap: 13px; }
+.main--chat .message-avatar {
+  border: 1px solid var(--xw-letter-line);
+  background: var(--xw-letter);
+  box-shadow: var(--xw-letter-shadow);
+}
+
+/* 系统提示（免责导语）：墨灰细字（覆盖 .chat-system-note） */
+.main--chat .chat-system-note {
+  background: transparent;
+  border: 0;
+  color: var(--xw-ink-ghost);
+  font-size: 10.5px;
+  line-height: var(--xw-leading-body);
+}
+.main--chat .chat-disclaimer {
+  color: var(--xw-ink-ghost);
+  font-size: 10.5px;
+  line-height: var(--xw-leading-body);
+}
+
+/* 模拟回复徽标 / 抱抱 / 提醒：素雅标签 */
+.main--chat .mock-badge {
+  background: var(--xw-paper-soft);
+  color: var(--xw-ink-faint2);
+  border: 1px solid var(--xw-letter-line);
+  border-radius: 999px;
+}
+.main--chat .hug-again {
+  background: var(--xw-cinnabar-soft);
+  color: var(--xw-cinnabar);
+  border: 1px solid var(--xw-cinnabar-line);
+}
+.main--chat .hug-hint { color: var(--xw-ink-faint2); }
+
+/* 温暖便签面板：绢白信笺 */
+.main--chat .warm-panel-body,
+.main--chat .companion-chat .warm-panel-body {
+  background: var(--xw-letter);
+  border: 1px solid var(--xw-letter-line);
+  border-radius: 14px;
+  box-shadow: var(--xw-letter-shadow);
+}
+.main--chat .warm-panel-body p { color: var(--xw-ink-body); line-height: var(--xw-leading-body); }
+.main--chat .warm-panel--compact { margin-top: 10px; }
+
+/* 记忆胶囊便签 */
+.main--chat .memory-capsule-note {
+  background: var(--xw-letter);
+  border: 1px solid var(--xw-letter-line);
+  border-left: 3px solid var(--xw-amber);
+  border-radius: 10px;
+  color: var(--xw-ink-body);
+  font-size: 11px;
+  line-height: var(--xw-leading-body);
+}
+.main--chat .memory-clear-btn {
+  border: 1px solid var(--xw-letter-line);
+  background: var(--xw-paper-soft);
+  color: var(--xw-ink-faint2);
+  border-radius: 999px;
+}
+
+/* 情绪存档行 */
+.main--chat .mood-save-row { gap: 6px; }
+.main--chat .mood-save-hint { color: var(--xw-ink-faint2); font-size: 10.5px; }
+
+/* 贴纸选择：宣纸小卡 */
+.main--chat .sticker-choice {
+  background: var(--xw-paper-soft);
+  border: 1px solid var(--xw-letter-line);
+  border-radius: 12px;
+  color: var(--xw-ink-body);
+}
+.main--chat .sticker-choice:hover { background: var(--xw-letter); border-color: var(--xw-ink-blue-line); }
+.main--chat .sticker-choice__label { color: var(--xw-ink-faint2); font-size: 10px; }
+.main--chat .sticker-send {
+  background: var(--xw-gradient-cta-blue);
+  color: #FFFDF8;
+  border: 1px solid rgba(43, 76, 89, 0.3);
+  border-radius: 12px;
+}
+.main--chat .sticker-send-panel {
+  background: var(--xw-letter);
+  border: 1px solid var(--xw-letter-line);
+  border-radius: 16px;
+  box-shadow: var(--xw-letter-shadow-lift);
+}
+
+/* 打字指示：朱砂呼吸点 */
+.main--chat .typing-orb i {
+  background: var(--xw-cinnabar);
+  opacity: 0.7;
+}
+.main--chat .typing-orb i:nth-child(2) { background: var(--xw-amber); }
+.main--chat .typing-orb i:nth-child(3) { background: var(--xw-ink-blue); }
+.main--chat .typing-caption { color: var(--xw-ink-ghost); }
+
+/* 休息提示：宣纸便签 */
+.main--chat .rest-hint {
+  background: var(--xw-letter);
+  border: 1px solid var(--xw-letter-line);
+  border-radius: 12px;
+  color: var(--xw-ink-body);
+  font-size: 11px;
+}
+.main--chat .rest-hint button {
+  border: 1px solid var(--xw-letter-line);
+  background: var(--xw-paper-soft);
+  color: var(--xw-ink-blue);
+  border-radius: 999px;
+}
+
+/* 安全守护兜底：宣纸便签 */
+.main--chat .chat-care-fallback {
+  background: var(--xw-letter);
+  border: 1px solid var(--xw-cinnabar-line);
+  border-radius: 12px;
+  color: var(--xw-ink-body);
+  font-size: 11px;
+  line-height: var(--xw-leading-body);
+}
+.main--chat .chat-care-retry {
+  border: 1px solid var(--xw-cinnabar-line);
+  background: var(--xw-cinnabar-soft);
+  color: var(--xw-cinnabar);
+  border-radius: 999px;
+}
+
+/* 工具行：纸笺输入栏容器 */
+.main--chat .chat-tools { gap: 8px; }
+.main--chat .chat-immersive { background: var(--xw-paper); }
+.main--chat .chat-form--immersive {
+  background: var(--xw-paper-soft);
+  border-top: 1px solid var(--xw-letter-line);
+}
+
+/* 英文态：长文案收敛 */
+html[data-lang="en"] .main--chat .chat-disclaimer,
+html[data-lang="en"] .main--chat .chat-system-note { font-size: 9.5px; }

@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 260" fill="none" aria-hidden="true" focusable="false">
+  <!-- 小W · 雅致低饱和梅花枝干与飘落花瓣（中国风混合渲染装饰）
+       定位：首页顶部氛围层；pointer-events:none 由 CSS 控制，不遮挡任何交互。
+       配色：低饱和赭石枝干 + 藕粉梅花 + 淡青花蕊，呼应宣纸/黛蓝/朱砂设计系统。 -->
+  <defs>
+    <linearGradient id="branch" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#A9826B"/>
+      <stop offset="1" stop-color="#8F6E5B"/>
+    </linearGradient>
+    <radialGradient id="petal" cx="0.38" cy="0.35" r="0.8">
+      <stop offset="0" stop-color="#F2C3CB"/>
+      <stop offset="1" stop-color="#E8A9B4"/>
+    </radialGradient>
+    <radialGradient id="petalSoft" cx="0.4" cy="0.36" r="0.8">
+      <stop offset="0" stop-color="#F5D3D9"/>
+      <stop offset="1" stop-color="#EDB8C1"/>
+    </radialGradient>
+  </defs>
+
+  <!-- 主枝干：从右下往左上舒展 -->
+  <path d="M186 252 C158 218 150 178 132 148 C118 124 96 108 76 96 C58 86 40 78 22 74"
+        stroke="url(#branch)" stroke-width="7" stroke-linecap="round" fill="none" opacity="0.9"/>
+  <!-- 第一条分叉 -->
+  <path d="M132 148 C126 132 118 118 106 108 C98 101 90 96 80 93"
+        stroke="url(#branch)" stroke-width="4.4" stroke-linecap="round" fill="none" opacity="0.85"/>
+  <!-- 第二条分叉 -->
+  <path d="M96 108 C92 96 86 86 76 80"
+        stroke="url(#branch)" stroke-width="3.6" stroke-linecap="round" fill="none" opacity="0.8"/>
+  <!-- 第三条细枝 -->
+  <path d="M118 124 C120 114 124 106 130 100"
+        stroke="url(#branch)" stroke-width="2.8" stroke-linecap="round" fill="none" opacity="0.7"/>
+
+  <!-- 梅花 · 五瓣（朵 1 主花，右下） -->
+  <g transform="translate(178,238) rotate(14)">
+    <g fill="url(#petal)" opacity="0.95">
+      <path d="M0 -13 C3.5 -9 3.5 -5 0 -3.5 C-3.5 -5 -3.5 -9 0 -13 Z"/>
+      <path d="M0 -13 C3.5 -9 3.5 -5 0 -3.5 C-3.5 -5 -3.5 -9 0 -13 Z" transform="rotate(72)"/>
+      <path d="M0 -13 C3.5 -9 3.5 -5 0 -3.5 C-3.5 -5 -3.5 -9 0 -13 Z" transform="rotate(144)"/>
+      <path d="M0 -13 C3.5 -9 3.5 -5 0 -3.5 C-3.5 -5 -3.5 -9 0 -13 Z" transform="rotate(216)"/>
+      <path d="M0 -13 C3.5 -9 3.5 -5 0 -3.5 C-3.5 -5 -3.5 -9 0 -13 Z" transform="rotate(288)"/>
+    </g>
+    <circle r="2.2" cx="0" cy="0" fill="#C98B4E" opacity="0.85"/>
+    <circle r="1" cx="0" cy="0" fill="#F3E2B8"/>
+  </g>
+
+  <!-- 梅花 · 朵 2（左中，半开） -->
+  <g transform="translate(84,92) rotate(-16) scale(0.82)">
+    <g fill="url(#petalSoft)" opacity="0.92">
+      <path d="M0 -13 C3.5 -9 3.5 -5 0 -3.5 C-3.5 -5 -3.5 -9 0 -13 Z"/>
+      <path d="M0 -13 C3.5 -9 3.5 -5 0 -3.5 C-3.5 -5 -3.5 -9 0 -13 Z" transform="rotate(72)"/>
+      <path d="M0 -13 C3.5 -9 3.5 -5 0 -3.5 C-3.5 -5 -3.5 -9 0 -13 Z" transform="rotate(144)"/>
+      <path d="M0 -13 C3.5 -9 3.5 -5 0 -3.5 C-3.5 -5 -3.5 -9 0 -13 Z" transform="rotate(216)"/>
+      <path d="M0 -13 C3.5 -9 3.5 -5 0 -3.5 C-3.5 -5 -3.5 -9 0 -13 Z" transform="rotate(288)"/>
+    </g>
+    <circle r="2" cx="0" cy="0" fill="#C98B4E" opacity="0.8"/>
+  </g>
+
+  <!-- 花苞（朵 3 枝头） -->
+  <g transform="translate(128,98) rotate(24)">
+    <path d="M0 -7 C4 -4 4 2 0 4 C-4 2 -4 -4 0 -7 Z" fill="#E9A9B4" opacity="0.95"/>
+    <path d="M0 4 C-1 1 1 1 0 4 Z" fill="#C98B4E" opacity="0.6"/>
+  </g>
+
+  <!-- 花苞（朵 4 细枝） -->
+  <g transform="translate(64,76) rotate(-30) scale(0.78)">
+    <path d="M0 -7 C4 -4 4 2 0 4 C-4 2 -4 -4 0 -7 Z" fill="#EDB4BE" opacity="0.92"/>
+    <path d="M0 4 C-1 1 1 1 0 4 Z" fill="#C98B4E" opacity="0.55"/>
+  </g>
+
+  <!-- 飘落花瓣（轻，供 CSS 动画微浮） -->
+  <path d="M148 210 C152 206 156 206 158 210 C156 214 150 215 148 210 Z" fill="#EFBEC7" opacity="0.55"/>
+  <path d="M120 182 C124 178 128 178 130 182 C128 186 122 187 120 182 Z" fill="#F2C8D0" opacity="0.45"/>
+  <path d="M156 172 C160 168 164 168 166 172 C164 176 158 177 156 172 Z" fill="#EFBEC7" opacity="0.4"/>
+</svg>
