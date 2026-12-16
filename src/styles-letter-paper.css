@@ -916,3 +916,101 @@ html[data-lang="en"] .main--history .history-entry-title { font-size: 12.5px; }
 /* 英文态：长文案收敛 */
 html[data-lang="en"] .main--chat .chat-disclaimer,
 html[data-lang="en"] .main--chat .chat-system-note { font-size: 9.5px; }
+
+/* Step 41: 70% live CSS structure / 20% authored ornament / 10% restrained motion.
+   Ratios describe visual responsibility, not source-code byte counts. */
+.phone-frame:has(> .main:is(.main--home,.main--history,.main--chat,.main--author)) {
+  --xw-final-paper: linear-gradient(155deg, #FDF6EE, #F7EFE6);
+  --xw-final-glass: rgba(255,255,255,.86);
+  --xw-final-shadow: 0 12px 32px -16px rgba(116,88,65,.16), inset 0 1px 0 rgba(255,255,255,.9);
+  background: var(--xw-final-paper);
+}
+.main:is(.main--home,.main--history,.main--chat,.main--author) {
+  position: relative;
+  isolation: isolate;
+  background: var(--xw-final-paper);
+}
+.main:is(.main--home,.main--history,.main--chat,.main--author) > * { position: relative; z-index: 2; }
+.main:is(.main--home,.main--history,.main--chat)::after {
+  content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 150px;
+  z-index: 1; pointer-events: none;
+  background: linear-gradient(180deg, transparent, rgba(90,118,119,.16));
+  clip-path: polygon(0 65%,12% 47%,23% 61%,37% 32%,50% 59%,66% 40%,79% 61%,90% 46%,100% 62%,100% 100%,0 100%);
+  opacity: .26;
+}
+.main--home::before { z-index: 1; pointer-events: none; opacity: .42; }
+.main--home::after { opacity: .48; }
+.main--history::after,.main--chat::after { opacity: .26; }
+.main--home .home-hero,.main--history .history-hero,.main--author .treehole-hero { isolation: isolate; }
+.main--home .home-hero::before {
+  top: -12px; right: 0; width: 160px; height: 110px; z-index: 1;
+  background: url('/assets/plum-branch.svg') right top / contain no-repeat;
+  opacity: .65; pointer-events: none;
+  transform-origin: top right;
+  animation: xw41-branch 14s ease-in-out infinite;
+}
+.main--home .home-hero::after { content: none; }
+.main--home .home-hero-copy,.main--home .home-hero-buddy,
+.main--history .history-hero-copy,.main--history .history-hero-buddy,
+.main--author .treehole-hero > * { position: relative; z-index: 2; }
+.main--home .home-hero-buddy { isolation: isolate; }
+.main--home .home-buddy--resting { position: relative; z-index: 2; filter: drop-shadow(0 10px 14px rgba(173,138,87,.16)); }
+.main--home .home-hero-buddy::before {
+  content: ''; position: absolute; inset: 5px; z-index: 1; pointer-events: none;
+  border-radius: 50%; background: radial-gradient(circle,rgba(236,196,122,.4),rgba(246,221,173,.12) 60%,transparent 73%);
+  animation: xw41-halo 6s ease-in-out infinite;
+}
+.main--home .home-deco { z-index: 1; pointer-events: none; }
+.main--home .home-spark,.main--home .home-heart { pointer-events: none; }
+.main--home .mood-petal { z-index: 1; pointer-events: none; width: 5px; height: 5px; opacity: .35; animation-duration: 12s; }
+.main--home .mood-petal--c { display: none; }
+.main--home .home-hero-buddy > .home-buddy--resting,
+.main--history .history-hero-buddy > svg { animation: xw41-float 7s ease-in-out infinite; }
+.main--home .home-card,
+.main--history :is(.history-overview-card,.history-calendar,.history-entry,.history-day-peek),
+.main--author :is(.drift-card,.treehole-hero),
+.main--chat .companion-chat .message.assistant .message-body {
+  background: var(--xw-final-glass); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+  border: 1px solid rgba(255,255,255,.9); box-shadow: var(--xw-final-shadow);
+}
+.main--author .treehole-view .treehole-hero,
+.main--author .treehole-view .drift-card {
+  background: var(--xw-final-glass); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+  border: 1px solid rgba(255,255,255,.9); box-shadow: var(--xw-final-shadow);
+}
+.main--author .treehole-view .treehole-hero-icon { z-index: 2; }
+.main--author .treehole-view,.main--chat .chat-immersive { background: transparent; }
+.main--author .treehole-view .treehole-hero::after {
+  content: ''; position: absolute; inset: 0; z-index: 1; pointer-events: none;
+  clip-path: none; width: auto; height: auto; transform: none;
+  background: url('/assets/plum-branch.svg') right top / 100px auto no-repeat;
+  opacity: .19;
+}
+.main--author .treehole-view .treehole-hero::before { z-index: 1; pointer-events: none; opacity: .2; }
+.main--home .home-save-btn,.main--author .treehole-cta,
+.main--chat .primary-btn { border-radius: 999px; min-height: 44px; }
+.main--home .pick-face { border-radius: 50%; background: radial-gradient(circle at 35% 25%,#fff9e9,#f2ddbc); }
+.main--home .pick-option:nth-child(2) .pick-face { background: radial-gradient(circle at 35% 25%,#f3f7ed,#d4e2d6); }
+.main--home .pick-option:nth-child(3) .pick-face { background: radial-gradient(circle at 35% 25%,#f6f3ee,#e1ded5); }
+.main--home .pick-option:nth-child(4) .pick-face { background: radial-gradient(circle at 35% 25%,#f1f4f4,#d8e0e2); }
+.main--home .pick-option:nth-child(5) .pick-face { background: radial-gradient(circle at 35% 25%,#fcf2ee,#ead6cf); }
+.main--home .pick-option.is-selected .pick-face { transform: scale(1.05); }
+.main--chat .message.assistant .message-body { animation: none; }
+.phone-frame:has(> .main:is(.main--home,.main--history,.main--chat,.main--author)) .bottom-nav {
+  background: rgba(253,246,238,.84) !important; backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+  border-top: 1px solid rgba(255,255,255,.85); box-shadow: 0 -6px 24px rgba(116,88,65,.04);
+}
+.phone-frame:has(> .main:is(.main--home,.main--history,.main--chat,.main--author)) .nav-item.is-active { color: #2B4C59 !important; }
+.phone-frame:has(> .main:is(.main--home,.main--history,.main--chat,.main--author)) .nav-icon svg path { stroke-width: 1.6; }
+@keyframes xw41-branch { 0%,100% { rotate: -.35deg; } 50% { rotate: .35deg; } }
+@keyframes xw41-halo { 0%,100% { opacity: .6; transform: scale(.97); } 50% { opacity: .9; transform: scale(1.04); } }
+@keyframes xw41-float { 0%,100% { translate: 0 0; } 50% { translate: 0 -3px; } }
+@media (max-width: 420px) { .main--home .home-hero::before { width: 132px; height: 96px; } }
+@media (prefers-reduced-motion: reduce) {
+  .main--home .home-hero::before,
+  .main--home .home-hero-buddy::before,
+  .main--home .home-hero-buddy > .home-buddy--resting,
+  .main--history .history-hero-buddy > svg,
+  .main--home .mood-petal { animation: none !important; translate: none; }
+}
+
