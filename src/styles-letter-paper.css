@@ -1,0 +1,491 @@
+/* ============================================================================
+   Step 39 · 现代新中式 / 雅致信笺风 —— 三核心页面视觉对齐（纯样式，零业务改动）
+   ----------------------------------------------------------------------------
+   作用域严格隔离（每个区块仅以自己的 main 修饰类为祖先前缀）：
+     · 今日心情  → .main--home / .mood-home / .mood-view
+     · 历史记录  → .main--history / .history-view
+     · AI 陪伴   → .main--chat / .companion-view
+     · 底部导航  → 四个 route 各自的修饰类（不触碰 .bottom-nav 基础布局）
+   令牌复用 styles-tokens.css 的 --xw-paper / --xw-letter / --xw-ink-blue /
+   --xw-cinnabar / --xw-amber / --xw-font-serif 等，统一「树洞信箱」视觉语言。
+   禁止：不改任何 JSX / 事件绑定 / API / 状态；不覆盖 styles.css 的 :root；
+         不触碰 .main--author 与 .main--voice / .main--privacy。
+   回滚：删除 src/main.tsx 中本文件 import 一行即可，零副作用。
+   ========================================================================== */
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   第一部分 · 顶部栏英文态安全间距修复（仅树洞信箱，EN 模式）
+   问题：EN 标题 "Tree Hole Mailbox" 过长，与右上角语言胶囊贴近/遮挡。
+   方案：限制标题最大宽度并预留胶囊安全区，同时略降字号。
+   ═══════════════════════════════════════════════════════════════════════════ */
+html[data-lang="en"] .phone-frame--author .chat-app-bar {
+  /* 右侧语言胶囊固定占用约 76px，标题区需为其让位 */
+  padding-right: 88px;
+}
+html[data-lang="en"] .phone-frame--author .chat-top-title {
+  max-width: 148px;
+  font-size: 14px;
+  line-height: 1.3;
+  letter-spacing: 0.01em;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+/* 桌面视口下标题空间充足，恢复单行更舒展 */
+@media (min-width: 900px) {
+  html[data-lang="en"] .phone-frame--author .chat-top-title {
+    max-width: 220px;
+    font-size: 15px;
+    white-space: nowrap;
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   第二部分 · 「今日心情」—— 宣纸信笺
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+/* 页面底：宣纸米白，覆盖首页原有淡紫渐变与远山剪影 */
+.main--home {
+  background: var(--xw-paper);
+}
+/* 远山剪影：改为极淡墨色，保持「纸上有远山」的意境但不喧宾夺主 */
+.main--home::before {
+  background: linear-gradient(180deg, transparent 0%, rgba(43, 76, 89, 0.07) 58%, rgba(43, 76, 89, 0.12) 100%);
+  opacity: 0.7;
+  filter: none;
+}
+.main--home::after {
+  background: linear-gradient(180deg, transparent 0%, rgba(43, 76, 89, 0.05) 62%, rgba(43, 76, 89, 0.09) 100%);
+  opacity: 0.6;
+  filter: none;
+}
+.mood-home .mood-petal { background: #F3D7DC; opacity: 0.6; }
+
+/* 主标题：宋体 */
+.main--home .home-heading {
+  font-family: var(--xw-font-serif);
+  color: var(--xw-ink-blue);
+  letter-spacing: 0.02em;
+}
+.main--home .home-date { color: var(--xw-ink-faint2); }
+
+/* 信笺卡片：绢白 + 1px 细边框 + 柔和浅阴影 */
+.main--home .home-card {
+  background: var(--xw-letter);
+  border: 1px solid var(--xw-letter-line);
+  border-radius: 16px;
+  box-shadow: var(--xw-letter-shadow);
+  padding: 18px 16px;
+}
+.main--home .home-card-head h2 {
+  font-family: var(--xw-font-serif);
+  color: var(--xw-ink-blue);
+  font-size: 15px;
+  letter-spacing: 0.02em;
+}
+.main--home .home-card-head p { color: var(--xw-ink-faint2); font-size: 11.5px; line-height: 1.7; }
+.main--home .head-icon { color: var(--xw-cinnabar); }
+
+/* 心情选择：国风柔色块 + 选中黛蓝细框 & 朱砂小印 */
+.main--home .pick-option {
+  border-radius: 14px;
+  border: 1px solid transparent;
+  background: transparent;
+  padding: 9px 2px 8px;
+  transition: background-color 200ms ease, border-color 200ms ease, transform 200ms ease;
+}
+.main--home .pick-option:hover { transform: translateY(-2px); background: var(--xw-paper-soft); }
+/* 各表情的柔和国风底色（按 pick-face 内的 gradient id 区分，纯视觉） */
+.main--home .pick-option.is-selected {
+  background: var(--xw-paper-soft);
+  border-color: var(--xw-ink-blue-line);
+  box-shadow: inset 0 0 0 1px rgba(43, 76, 89, 0.06);
+}
+.main--home .pick-option.is-selected .pick-label { color: var(--xw-ink-blue); }
+.main--home .pick-label { color: var(--xw-ink-body); font-weight: 600; }
+/* 选中态右上角朱砂小印（印章点缀，纯装饰） */
+.main--home .pick-option.is-selected::after {
+  content: "";
+  position: absolute;
+  top: 4px;
+  right: 6px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--xw-cinnabar);
+  opacity: 0.85;
+}
+.main--home .pick-option { position: relative; }
+.main--home .yellow-face { filter: drop-shadow(0 3px 5px rgba(43, 76, 89, 0.12)); }
+
+/* 书写区：纸笺质感 textarea */
+.main--home .mood-write textarea {
+  border: 1px solid var(--xw-letter-line);
+  border-radius: 12px;
+  background: var(--xw-letter);
+  color: var(--xw-ink-deep);
+  font-size: 13.5px;
+  line-height: var(--xw-leading-body);
+  box-shadow: none;
+  min-height: 108px;
+  padding: 13px 14px;
+}
+.main--home .mood-write textarea::placeholder { color: var(--xw-ink-ghost); }
+.main--home .mood-write textarea:focus {
+  outline: none;
+  border-color: var(--xw-ink-blue-line);
+  box-shadow: 0 0 0 3px rgba(43, 76, 89, 0.10);
+}
+.main--home .mood-write-foot { color: var(--xw-ink-ghost); }
+
+/* 主按钮：暖琥珀 → 朱砂 通栏渐变（与「+ 投递心事」一致） */
+.main--home .home-save-btn {
+  width: 100%;
+  border: 1px solid var(--xw-cinnabar-line);
+  border-radius: 12px;
+  padding: 13px 18px;
+  background: var(--xw-gradient-cta);
+  color: #FFFDF8;
+  font-size: 14.5px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  box-shadow: 0 8px 20px rgba(200, 75, 49, 0.22);
+}
+.main--home .home-save-btn:hover { transform: translateY(-1px); box-shadow: 0 10px 24px rgba(200, 75, 49, 0.28); }
+.main--home .home-save-btn:active { transform: translateY(0); }
+
+/* 漂流次级入口：黛蓝细字 */
+.main--home .home-drift-hint { color: var(--xw-ink-faint2); }
+.main--home .home-drift-hint:hover { color: var(--xw-ink-blue); }
+
+/* 署名分隔线：墨色淡线 */
+.main--home .home-signature { color: var(--xw-ink-ghost); }
+.main--home .home-signature-dash { background: linear-gradient(90deg, transparent, rgba(43, 76, 89, 0.22), transparent); }
+
+/* 近 7 天历史入口：信笺小条 */
+.main--home .mood-history-inline {
+  background: var(--xw-letter);
+  border: 1px solid var(--xw-letter-line);
+  border-radius: 12px;
+  color: var(--xw-ink-body);
+}
+.main--home .mood-history-inline:hover { background: var(--xw-paper-soft); }
+.main--home .mood-history-inline-icon { color: var(--xw-ink-blue); }
+.main--home .mood-history-inline strong { color: var(--xw-cinnabar); }
+.main--home .mood-history-inline-arrow { color: var(--xw-ink-blue); }
+
+/* 反馈文案 */
+.main--home .feedback.ok { color: #5E8570; }
+.main--home .feedback.error { color: var(--xw-cinnabar); }
+
+/* 英文态字号收敛（防溢出） */
+html[data-lang="en"] .main--home .home-card-head p { font-size: 10.5px; }
+html[data-lang="en"] .main--home .pick-label { font-size: 10px; }
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   第三部分 · 「历史记录」—— 信笺日历与手账
+   ═══════════════════════════════════════════════════════════════════════════ */
+.main--history {
+  background: var(--xw-paper);
+}
+.main--history .history-view { color: var(--xw-ink-deep); }
+
+/* Hero 标题：宋体 */
+.main--history .history-hero-copy h1 {
+  font-family: var(--xw-font-serif);
+  color: var(--xw-ink-blue);
+  letter-spacing: 0.03em;
+}
+.main--history .history-hero-copy p { color: var(--xw-ink-faint2); line-height: 1.7; }
+
+/* 概览卡：绢白信笺 */
+.main--history .history-overview-card {
+  background: var(--xw-letter);
+  border: 1px solid var(--xw-letter-line);
+  border-radius: 16px;
+  box-shadow: var(--xw-letter-shadow);
+}
+.main--history .history-week-title { font-family: var(--xw-font-serif); color: var(--xw-ink-blue); }
+.main--history .history-week-badge {
+  background: var(--xw-ink-blue-soft);
+  color: var(--xw-ink-blue);
+  border-radius: 999px;
+}
+.main--history .history-week-cheer,
+.main--history .history-week-empty { color: var(--xw-ink-body); line-height: var(--xw-leading-body); }
+.main--history .history-pattern-note { color: var(--xw-ink-faint2); }
+.main--history .history-pattern-note span[aria-hidden="true"] { color: var(--xw-amber); }
+.main--history .history-stat strong { color: var(--xw-ink-blue); }
+.main--history .history-stat small { color: var(--xw-ink-faint2); }
+.main--history .history-stat-icon { color: var(--xw-cinnabar); opacity: 0.75; }
+.main--history .history-receipt-btn {
+  border: 1px solid var(--xw-letter-line);
+  background: var(--xw-paper-soft);
+  color: var(--xw-ink-body);
+  border-radius: 999px;
+}
+
+/* 日历：信笺卡片 */
+.main--history .history-calendar {
+  background: var(--xw-letter);
+  border: 1px solid var(--xw-letter-line);
+  border-radius: 16px;
+  box-shadow: var(--xw-letter-shadow);
+}
+.main--history .history-calendar-head strong {
+  font-family: var(--xw-font-serif);
+  color: var(--xw-ink-blue);
+}
+.main--history .history-month-btn { color: var(--xw-ink-blue); }
+.main--history .history-weekday { color: var(--xw-ink-faint2); }
+.main--history .history-cell:hover:not(.is-blank) { background: var(--xw-paper-soft); }
+.main--history .history-cell.is-today {
+  background: transparent;
+  border: 1px dashed var(--xw-ink-blue-line);
+}
+.main--history .history-cell.is-today .history-cell-day { color: var(--xw-ink-blue); font-weight: 700; }
+/* 选中日期：朱砂印章圆圈 */
+.main--history .history-cell.is-focused {
+  background: var(--xw-cinnabar-soft);
+  box-shadow: inset 0 0 0 1.5px var(--xw-cinnabar);
+}
+.main--history .history-cell.is-focused .history-cell-day { color: var(--xw-cinnabar); font-weight: 700; }
+.main--history .history-cell-day { color: var(--xw-ink-body); }
+.main--history .history-palette-legend { color: var(--xw-ink-ghost); }
+.main--history .history-back-today,
+.main--history .history-clear-focus {
+  border: 1px solid var(--xw-letter-line);
+  background: var(--xw-paper-soft);
+  color: var(--xw-ink-blue);
+  border-radius: 999px;
+}
+
+/* 日期分组标题：宋体 + 行高 */
+.main--history .history-day-group > h2 {
+  font-family: var(--xw-font-serif);
+  color: var(--xw-ink-blue);
+  font-size: 14px;
+  letter-spacing: 0.02em;
+}
+.main--history .history-today-badge {
+  background: var(--xw-cinnabar-soft);
+  color: var(--xw-cinnabar);
+  border: 1px solid var(--xw-cinnabar-line);
+  border-radius: 4px;
+}
+.main--history .history-focus-title {
+  font-family: var(--xw-font-serif);
+  color: var(--xw-ink-blue);
+}
+.main--history .history-summary { color: var(--xw-ink-ghost); }
+
+/* 记录卡片：信笺 */
+.main--history .history-entry {
+  background: var(--xw-letter);
+  border: 1px solid var(--xw-letter-line);
+  border-radius: 14px;
+  box-shadow: var(--xw-letter-shadow);
+  transition: box-shadow 200ms ease, transform 200ms ease;
+}
+.main--history .history-entry:hover { box-shadow: var(--xw-letter-shadow-lift); transform: translateY(-1px); }
+.main--history .history-entry-title {
+  font-family: var(--xw-font-serif);
+  color: var(--xw-ink-blue);
+}
+.main--history .history-entry-summary {
+  color: var(--xw-ink-body);
+  line-height: var(--xw-leading-body);
+}
+.main--history .history-entry-meta { color: var(--xw-ink-ghost); }
+.main--history .history-entry-tag {
+  background: var(--xw-ink-blue-soft);
+  color: var(--xw-ink-blue);
+  border-radius: 4px;
+}
+.main--history .history-entry-arrow { color: var(--xw-ink-ghost); }
+.main--history .history-talk-btn {
+  border: 1px solid var(--xw-letter-line);
+  background: var(--xw-paper-soft);
+  color: var(--xw-ink-blue);
+}
+.main--history .history-closing { color: var(--xw-ink-ghost); }
+.main--history .history-closing span[aria-hidden="true"] { color: var(--xw-amber); }
+
+/* 当天手账 peek 卡 */
+.main--history .history-day-peek {
+  background: var(--xw-letter);
+  border: 1px solid var(--xw-letter-line);
+  border-radius: 14px;
+  box-shadow: var(--xw-letter-shadow);
+}
+.main--history .history-day-peek-title {
+  font-family: var(--xw-font-serif);
+  color: var(--xw-ink-blue);
+}
+.main--history .history-day-peek-text { color: var(--xw-ink-body); line-height: var(--xw-leading-body); }
+
+/* 空态 & 悬浮新增按钮 */
+.main--history .history-empty p { color: var(--xw-ink-faint2); line-height: var(--xw-leading-body); }
+.main--history .history-empty-btn {
+  background: var(--xw-gradient-cta);
+  color: #FFFDF8;
+  border-radius: 12px;
+  border: 1px solid var(--xw-cinnabar-line);
+}
+.main--history .fab-add {
+  background: var(--xw-gradient-cta-blue);
+  box-shadow: 0 12px 24px -12px rgba(43, 76, 89, 0.6);
+}
+
+/* 详情弹窗：信笺 */
+.main--history .history-detail {
+  background: var(--xw-letter);
+  border: 1px solid var(--xw-letter-line);
+  box-shadow: 0 18px 46px rgba(43, 76, 89, 0.16);
+}
+.main--history .history-detail-content {
+  color: var(--xw-ink-deep);
+  line-height: var(--xw-leading-body);
+  font-size: 13px;
+}
+.main--history .history-detail h3 { font-family: var(--xw-font-serif); color: var(--xw-ink-blue); }
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   第四部分 · 「AI 陪伴」—— 宣纸对话
+   ═══════════════════════════════════════════════════════════════════════════ */
+.main--chat {
+  background: var(--xw-paper);
+}
+.main--chat .companion-view { color: var(--xw-ink-deep); }
+
+/* 顶部对话栏：淡宣纸 + 细线（chat-app-bar 为 main 的兄弟元素，故用通用选择器；
+   树洞信箱页由 styles-treehole-redesign.css 的 .phone-frame--author 规则覆盖） */
+.chat-app-bar {
+  background: var(--xw-paper-soft);
+  border-bottom: 1px solid var(--xw-letter-line);
+}
+.chat-top-title {
+  font-family: var(--xw-font-serif);
+  color: var(--xw-ink-blue);
+  font-size: 15px;
+  letter-spacing: 0.06em;
+}
+.chat-top-icon--message { color: var(--xw-ink-blue); }
+.chat-top-icon--grid {
+  background: var(--xw-letter);
+  color: var(--xw-ink-blue);
+  border: 1px solid var(--xw-letter-line);
+  box-shadow: none;
+}
+
+/* 时段氛围提示：墨灰细字 */
+.main--chat .time-ambience { color: var(--xw-ink-ghost); }
+.main--chat .time-ambience__glyph { color: var(--xw-amber); }
+
+/* 用户气泡：黛蓝底 + 浅白字（4 类特异性，覆盖 .companion-chat 既有白底规则） */
+.main--chat .companion-chat .message.user .message-body {
+  background: var(--xw-ink-blue);
+  border: 1px solid rgba(43, 76, 89, 0.3);
+  border-radius: 14px 4px 14px 14px;
+  box-shadow: 0 4px 12px rgba(43, 76, 89, 0.16);
+}
+.main--chat .companion-chat .message.user .message-role { color: rgba(255, 255, 255, 0.7); }
+.main--chat .companion-chat .message.user p { color: #FBF8F2; line-height: var(--xw-leading-body); }
+.main--chat .companion-chat .message.user .message-link { color: #FBF8F2; }
+
+/* AI 气泡：绢白信笺 + 极细边框 */
+.main--chat .companion-chat .message.assistant .message-body,
+.main--chat .companion-chat .message.assistant.bubble--soothing .message-body,
+.main--chat .companion-chat .message.assistant.bubble--daily .message-body {
+  background: var(--xw-letter);
+  border: 1px solid var(--xw-letter-line);
+  border-radius: 4px 14px 14px 14px;
+  box-shadow: var(--xw-letter-shadow);
+}
+.main--chat .companion-chat .message.assistant .message-role { color: var(--xw-ink-blue); }
+.main--chat .companion-chat .message.assistant p { color: var(--xw-ink-deep); line-height: var(--xw-leading-body); }
+
+/* 系统提示（免责导语）：墨灰细字 */
+.main--chat .chat-disclaimer { color: var(--xw-ink-ghost); }
+
+/* 输入区：简约纸笺输入栏 */
+.main--chat .chat-form {
+  background: var(--xw-paper-soft);
+  border-top: 1px solid var(--xw-letter-line);
+}
+.main--chat .chat-controls input {
+  border: 1px solid var(--xw-letter-line);
+  border-radius: 12px;
+  background: var(--xw-letter);
+  color: var(--xw-ink-deep);
+}
+.main--chat .chat-controls input::placeholder { color: var(--xw-ink-ghost); }
+.main--chat .chat-controls input:focus {
+  outline: none;
+  border-color: var(--xw-ink-blue-line);
+  box-shadow: 0 0 0 3px rgba(43, 76, 89, 0.10);
+}
+/* 发送按钮：黛蓝质感 */
+.main--chat .primary-btn {
+  background: var(--xw-gradient-cta-blue);
+  border: 1px solid rgba(43, 76, 89, 0.3);
+  color: #FFFDF8;
+  border-radius: 12px;
+  box-shadow: 0 6px 14px -6px rgba(43, 76, 89, 0.5);
+}
+/* 语音按钮：朱砂点缀（特异性对齐 .companion-chat .chat-controls .voice-call-btn） */
+.main--chat .companion-chat .chat-controls .voice-call-btn {
+  background: var(--xw-cinnabar-soft);
+  border: 1px solid var(--xw-cinnabar-line);
+  color: var(--xw-cinnabar);
+}
+
+/* 工具行胶囊：素雅 */
+.main--chat .sticker-send-toggle,
+.main--chat .breath-toggle {
+  border: 1px solid var(--xw-letter-line);
+  background: var(--xw-letter);
+  color: var(--xw-ink-body);
+}
+
+/* 收藏 / 存档小胶囊（特异性对齐 .companion-chat .xxx） */
+.main--chat .companion-chat .warm-toggle,
+.main--chat .companion-chat .mood-save-chip {
+  border: 1px solid var(--xw-letter-line);
+  background: var(--xw-letter);
+  color: var(--xw-ink-body);
+}
+.main--chat .companion-chat .warm-panel-toggle { color: var(--xw-ink-faint2); }
+
+/* 打字中提示 */
+.main--chat .typing-caption { color: var(--xw-ink-ghost); }
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   第五部分 · 底部导航全站统一（宣纸浅底 + 黛蓝激活）
+   仅作用于四个主页面（mood / history / companion / author），
+   不触碰 .main--voice / .main--privacy，也不改 .bottom-nav 基础布局。
+   ═══════════════════════════════════════════════════════════════════════════ */
+.phone-frame .bottom-nav {
+  background: rgba(250, 247, 240, 0.97);
+  border-top: 1px solid var(--xw-letter-line);
+  backdrop-filter: blur(10px);
+}
+.phone-frame .bottom-nav .nav-item { color: var(--xw-ink-faint2); }
+.phone-frame .bottom-nav .nav-item.is-active {
+  color: var(--xw-ink-blue);
+  background: linear-gradient(135deg, rgba(43, 76, 89, 0.10) 0%, rgba(43, 76, 89, 0.04) 100%);
+}
+.phone-frame .bottom-nav .nav-item.is-active .nav-label { font-weight: 700; }
+.phone-frame .bottom-nav .nav-icon svg {
+  width: 21px;
+  height: 21px;
+  stroke-width: 1.6;
+}
+
+/* 首页底部导航的紫色覆盖需让位于统一黛蓝 */
+.bottom-nav--home { background: rgba(250, 247, 240, 0.97) !important; }
+.bottom-nav--home .nav-item { color: var(--xw-ink-faint2) !important; }
+.bottom-nav--home .nav-item.is-active {
+  color: var(--xw-ink-blue) !important;
+  background: linear-gradient(135deg, rgba(43, 76, 89, 0.10) 0%, rgba(43, 76, 89, 0.04) 100%) !important;
+}

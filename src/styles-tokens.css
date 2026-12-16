@@ -56,3 +56,51 @@
   /* ── 缓动（复用既有 calm 缓动曲线命名，保持统一节奏） ── */
   --xw-ease: cubic-bezier(0.22, 0.61, 0.36, 1);
 }
+
+/* ==========================================================================
+   Step 39 · 现代新中式 / 雅致信笺风 令牌（纯追加，供三核心页面皮肤层引用）
+   --------------------------------------------------------------------------
+   来源：「树洞信箱」(Step 38) 已确立的视觉规范，抽离为共享令牌。
+   颜色：宣纸米白 #F7F4ED / 绢白 #FCFBF8 / 细框 #E5DFD3 /
+         远山黛蓝 #2B4C59 / 印章朱砂 #C84B31 / 暖琥珀金 #D98A4E。
+   禁止：不覆盖上方 Step 37 既有 --xw-* 变量，不触碰 styles.css :root。
+   ========================================================================== */
+:root {
+  /* ── 纸与墨 ─────────────────────────────────────────────── */
+  --xw-paper: #F7F4ED;           /* 宣纸米白 · 页面底 */
+  --xw-paper-soft: #FAF7F0;      /* 宣纸淡 · 次级底 */
+  --xw-letter: #FCFBF8;          /* 绢白 · 信笺卡片 */
+  --xw-letter-line: #E5DFD3;     /* 1px 细边框 */
+  --xw-letter-shadow: 0 4px 14px rgba(43, 76, 89, 0.05);
+  --xw-letter-shadow-lift: 0 8px 22px rgba(43, 76, 89, 0.09);
+
+  /* ── 主题色：远山黛蓝 / 印章朱砂 / 暖琥珀金 ────────────── */
+  --xw-ink-blue: #2B4C59;
+  --xw-ink-blue-soft: rgba(43, 76, 89, 0.08);
+  --xw-ink-blue-line: rgba(43, 76, 89, 0.26);
+  --xw-cinnabar: #C84B31;
+  --xw-cinnabar-soft: rgba(200, 75, 49, 0.06);
+  --xw-cinnabar-line: rgba(200, 75, 49, 0.28);
+  --xw-amber: #D98A4E;
+
+  /* ── 国风情绪色块（柔和） ───────────────────────────────── */
+  --xw-mood-sunny: #FBF0DC;      /* 晴朗 · 暖琥珀浅 */
+  --xw-mood-calm: #E7EEE9;       /* 平静 · 远山青 */
+  --xw-mood-plain: #EDF0F3;      /* 普通 · 素灰 */
+  --xw-mood-low: #EFEBE6;        /* 低落 · 雾霭灰 */
+  --xw-mood-anxious: #F6EDE6;    /* 焦虑 · 暖赭浅 */
+
+  /* ── 文字层级（墨色，纸面上柔和） ───────────────────────── */
+  --xw-ink-deep: #4E4A40;
+  --xw-ink-body: #6E6A5F;
+  --xw-ink-faint2: #8A8578;
+  --xw-ink-ghost: #B4ADA0;
+
+  /* ── 渐变：主行动按钮（暖琥珀 → 朱砂） ──────────────────── */
+  --xw-gradient-cta: linear-gradient(115deg, #D98A4E 0%, #C84B31 100%);
+  --xw-gradient-cta-blue: linear-gradient(115deg, #35596A 0%, #2B4C59 100%);
+
+  /* ── 字体与排版 ─────────────────────────────────────────── */
+  --xw-font-serif: "Noto Serif SC", "Songti SC", "STSong", "SimSun", serif;
+  --xw-leading-body: 1.7;
+}
