@@ -1019,7 +1019,8 @@ html[data-lang="en"] .main--chat .chat-system-note { font-size: 9.5px; }
 .phone-frame--author .chat-app-bar { justify-content: flex-start; gap: 9px; background: #F6F3E9; }
 .phone-frame--author .chat-top-title { margin-right: auto; font-size: 20px; color: #30392F; }
 .phone-frame--author .chat-top-icon--message { background: transparent; color: #596156; box-shadow: none; border: 0; }
-.phone-frame--author .chat-top-icon--grid { margin-left: auto; }
+.phone-frame--author .chat-top-icon--grid { position: absolute; right: 14px; top: 14px; margin: 0; z-index: 61; }
+.phone-frame--author .chat-app-bar { position: relative; padding-right: 145px; }
 .phone-frame--author .treehole-view .drift-card-foot .drift-hug-btn { border-color: #DDD8CE !important; color: #55534B !important; }
 .phone-frame--author .treehole-view .drift-card-foot .drift-hug-btn.is-session-warm { background: #C84B31 !important; color: #fff !important; border-color: #C84B31; }
 .phone-frame--author .mailbox-atmosphere {
