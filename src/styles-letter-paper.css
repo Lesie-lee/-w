@@ -1014,3 +1014,93 @@ html[data-lang="en"] .main--chat .chat-system-note { font-size: 9.5px; }
   .main--home .mood-petal { animation: none !important; translate: none; }
 }
 
+/* Step 42: concept-reference mailbox only. No shared or other-page overrides. */
+.phone-frame--author .main--author { background: #F6F3E9; }
+.phone-frame--author .chat-app-bar { justify-content: flex-start; gap: 9px; background: #F6F3E9; }
+.phone-frame--author .chat-top-title { margin-right: auto; font-size: 20px; color: #30392F; }
+.phone-frame--author .chat-top-icon--message { background: transparent; color: #596156; box-shadow: none; border: 0; }
+.phone-frame--author .chat-top-icon--grid { margin-left: auto; }
+.phone-frame--author .treehole-view .drift-card-foot .drift-hug-btn { border-color: #DDD8CE !important; color: #55534B !important; }
+.phone-frame--author .treehole-view .drift-card-foot .drift-hug-btn.is-session-warm { background: #C84B31 !important; color: #fff !important; border-color: #C84B31; }
+.phone-frame--author .mailbox-atmosphere {
+  position: relative; overflow: hidden; isolation: isolate; flex: 0 0 104px;
+  height: 104px; margin: 0 -14px; pointer-events: none; z-index: 1;
+}
+.phone-frame--author .mailbox-atmosphere img { position: absolute; pointer-events: none; user-select: none; }
+.phone-frame--author .mailbox-landscape { left: 0; bottom: -4px; width: 79%; height: 118px; object-fit: contain; object-position: left bottom; z-index: 2; }
+.phone-frame--author .mailbox-plum { right: -2px; top: -5px; width: 43%; height: 111px; object-fit: contain; object-position: right top; z-index: 1; }
+.phone-frame--author .mailbox-top-nav {
+  display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 0;
+  margin: 0 14px; padding: 0; border-bottom: 1px solid #D8D3C7;
+  flex: 0 0 42px; min-height: 42px; background: transparent;
+}
+.phone-frame--author .mailbox-top-nav .mailbox-tab {
+  position: relative; border: 0; border-radius: 0; box-shadow: none;
+  background: transparent; color: #77766D; padding: 8px 2px 13px; font-size: 14px;
+}
+.phone-frame--author .mailbox-top-nav .mailbox-tab.is-active { color: #2B4C59; font-weight: 700; background: transparent; }
+.phone-frame--author .mailbox-tab.is-active::after {
+  content: ''; position: absolute; width: 64px; height: 3px; bottom: -1px; left: 50%;
+  transform: translateX(-50%); border-radius: 50% 30% 45% 15%; background: #2B4C59;
+}
+.phone-frame--author .treehole-view { padding: 14px 14px 18px; }
+.phone-frame--author .main--author .treehole-view .treehole-hero {
+  position: relative; isolation: isolate; display: flex; min-height: 84px; box-sizing: border-box;
+  padding: 15px 13px; margin: 0; border: 1px solid #E5DFD3; border-radius: 16px;
+  background: linear-gradient(90deg,#FCFBF8 48%,rgba(226,236,236,.5));
+  box-shadow: 0 4px 8px rgba(80,78,54,.08); overflow: hidden; backdrop-filter: none;
+}
+.phone-frame--author .treehole-view .treehole-hero-icon { display: none; }
+.phone-frame--author .main--author .treehole-view .treehole-hero::before { content: none; }
+.phone-frame--author .main--author .treehole-view .treehole-hero::after {
+  content: ''; position: absolute; inset: auto 0 0 auto; width: 145px; height: 94px;
+  background: url('/assets/mailbox-celadon.svg') right bottom / contain no-repeat;
+  border-radius: 0; opacity: 1; z-index: 1; pointer-events: none;
+}
+.phone-frame--author .treehole-view .treehole-hero > div { position: relative; z-index: 2; min-width: 0; max-width: 82%; }
+.phone-frame--author .treehole-view .treehole-hero h2 { font-family: "Noto Serif SC","Songti SC","STSong",serif; font-size: 18px; color: #353E38; margin: 0 0 6px; }
+.phone-frame--author .treehole-view .treehole-hero p { color: #62645A; font-size: 11px; line-height: 1.6; max-width: 28em; }
+.phone-frame--author .treehole-view .treehole-cta {
+  position: relative; display: flex; justify-content: center; align-items: center; gap: 7px;
+  width: 100%; min-height: 48px; height: 48px; margin: 15px 0 17px; padding: 0 18px;
+  border: 0; border-radius: 24px; background: linear-gradient(90deg,#E29552,#C84B31);
+  color: #fff; font-size: 17px; font-weight: 700; box-shadow: 0 6px 14px rgba(198,93,43,.24);
+}
+.phone-frame--author .treehole-cta .cta-icon { order: -1; display: inline-flex; color: #fff; pointer-events: none; }
+.phone-frame--author .treehole-cta .cta-icon svg { width: 20px; height: 20px; }
+.phone-frame--author .treehole-cta .cta-arrow { display: none; }
+.phone-frame--author .treehole-view .treehole-toolbar { margin: 0 0 13px; }
+.phone-frame--author .treehole-filters { display: flex; gap: 8px; flex-wrap: wrap; }
+.phone-frame--author .treehole-view .treehole-filters .treehole-filter { padding: 7px 11px; border: 0; border-radius: 22px; background: #EFECE4; color: #5C5752; font-size: 12px; }
+.phone-frame--author .treehole-view .treehole-filters .treehole-filter.is-active { background: #2B4C59; color: #fff; }
+.phone-frame--author .treehole-view .drift-list { gap: 10px; }
+.phone-frame--author .main--author .treehole-view .drift-card {
+  padding: 12px 13px; border: 1px solid #E5DFD3; border-radius: 16px;
+  background: #FCFBF8; box-shadow: 0 3px 7px rgba(80,78,54,.07); backdrop-filter: none;
+}
+.phone-frame--author .drift-card-head { gap: 6px; padding-right: 0; }
+.phone-frame--author .drift-card-mark { color: #344F53; width: 17px; }
+.phone-frame--author .drift-card-nick { color: #323D36; font-size: 12px; font-weight: 700; }
+.phone-frame--author .drift-card-head time { font-size: 10px; color: #8A8B7F; }
+.phone-frame--author .drift-card-content { margin: 8px 0 10px; color: #30362F; line-height: 1.65; font-size: 13px; }
+.phone-frame--author .drift-card .drift-mine-tag {
+  width: 30px; min-width: 30px; height: 30px; box-sizing: border-box; margin-left: auto;
+  padding: 2px; white-space: normal; word-break: break-all; text-align: center; line-height: 12px;
+  font-size: 11px; border: 1.5px solid #C84B31; outline: 1px solid rgba(200,75,49,.16); outline-offset: 2px;
+  border-radius: 2px; color: #C84B31; background: transparent; box-shadow: inset 0 0 0 1px rgba(200,75,49,.1);
+}
+.phone-frame--author .drift-card .drift-echo { background: #F4E8CD; color: #5A4A36; border: 0; border-radius: 6px; padding: 3px 7px; font-size: 11px; }
+.phone-frame--author .drift-card-foot { gap: 7px; }
+.phone-frame--author .drift-card-foot :is(.drift-hug-btn,.drift-warm-btn) { border: 1px solid #DDD8CE; background: #fff !important; color: #55534B !important; border-radius: 999px; padding: 5px 9px; font-size: 11px; }
+.phone-frame--author .drift-card-foot .drift-hug-btn.is-session-warm { background: #C84B31 !important; color: #fff !important; border-color: #C84B31; }
+.phone-frame--author .drift-card-foot .drift-recall-btn { margin-left: auto; padding: 5px 0; background: transparent; border: 0; color: #929185 !important; font-size: 10px; }
+html[data-lang="en"] .phone-frame--author .mailbox-top-nav .mailbox-tab { font-size: 12px; }
+html[data-lang="en"] .phone-frame--author .drift-card .drift-mine-tag { width: auto; min-width: 45px; height: auto; min-height: 23px; word-break: normal; line-height: 1.25; font-size: 9px; }
+html[data-lang="en"] .phone-frame--author .treehole-view .treehole-hero > div { max-width: 76%; }
+html[data-lang="en"] .phone-frame--author .treehole-view .treehole-hero p { font-size: 10px; }
+@media (min-width: 900px) {
+ .phone-frame--author .mailbox-atmosphere { flex-basis: 120px; height: 120px; }
+ .phone-frame--author .mailbox-landscape { width: 74%; height: 138px; }
+ .phone-frame--author .mailbox-plum { height: 128px; }
+}
+

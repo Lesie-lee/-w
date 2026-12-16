@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 170" fill="none" pointer-events="none"><defs>
+<radialGradient id="bloom" cx=".35" cy=".25" r=".85"><stop stop-color="#FAE1DD"/><stop offset=".55" stop-color="#EABAB8"/><stop offset="1" stop-color="#D48D97"/></radialGradient>
+<radialGradient id="bud"><stop stop-color="#F7D2CE"/><stop offset="1" stop-color="#CE8A94"/></radialGradient>
+<filter id="bloomglow" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="1.1"/></filter>
+<g id="f"><circle r="12" fill="#F1C4C0" opacity=".2" filter="url(#bloomglow)"/><g fill="url(#bloom)"><ellipse cy="-5" rx="4.7" ry="6.3"/><ellipse cy="-5" rx="4.7" ry="6.3" transform="rotate(72)"/><ellipse cy="-5" rx="4.7" ry="6.3" transform="rotate(144)"/><ellipse cy="-5" rx="4.7" ry="6.3" transform="rotate(216)"/><ellipse cy="-5" rx="4.7" ry="6.3" transform="rotate(288)"/></g><circle r="3.1" fill="#BC7881"/><g stroke="#A86672" stroke-width=".55"><path d="M0 0L-3-5M0 0L2-5M0 0L5-1M0 0L4 4M0 0L-2 5M0 0L-5 1"/></g><g fill="#EAC998"><circle cy="-5" cx="-3" r=".8"/><circle cy="-5" cx="2" r=".8"/><circle cy="-1" cx="5" r=".8"/><circle cy="4" cx="4" r=".8"/><circle cy="5" cx="-2" r=".8"/></g></g>
+</defs><style>.petal{animation:fall 13s ease-in-out infinite;transform-box:fill-box;transform-origin:center}.p2{animation-delay:-5s}.p3{animation-delay:-9s}@keyframes fall{0%,100%{transform:translate(0,0) rotate(-6deg);opacity:.25}50%{transform:translate(-5px,8px) rotate(13deg);opacity:.55}}@media(prefers-reduced-motion:reduce){.petal{animation:none}}</style>
+<path d="M245 4 C218 20 211 34 184 39 C157 48 146 67 123 69 C99 73 73 69 43 51 C70 76 99 78 124 73 C152 71 160 54 188 45 C216 40 224 25 245 17Z" fill="#665D52" opacity=".82"/>
+<path d="M187 41 Q197 68 175 94 Q166 105 146 115 Q168 111 180 97 Q201 71 193 40Z" fill="#74665A" opacity=".78"/>
+<path d="M150 60 Q132 47 112 38 Q131 52 144 66Z M94 73 Q86 96 63 100 Q87 101 100 73Z" fill="#857265"/>
+<path d="M213 29 Q219 15 213 2 M174 48 Q168 29 152 24 M174 97 Q197 92 206 77 M60 63 Q55 48 39 42" stroke="#88796A" stroke-width="1.5" stroke-linecap="round"/>
+<use href="#f" transform="translate(177 47) rotate(12) scale(1.14)"/><use href="#f" transform="translate(134 68) rotate(-16) scale(.88)"/><use href="#f" transform="translate(88 75) scale(.8)"/><use href="#f" transform="translate(174 96) scale(.76)"/><use href="#f" transform="translate(151 25) scale(.65)"/>
+<ellipse cx="111" cy="38" rx="3.2" ry="4.7" fill="url(#bud)" transform="rotate(-40 111 38)"/><ellipse cx="39" cy="42" rx="2.7" ry="4.2" fill="url(#bud)"/><ellipse cx="208" cy="76" rx="3" ry="4.4" fill="url(#bud)"/>
+<path class="petal" d="M100 126 Q104 117 108 122 Q109 129 100 126Z" fill="url(#bloom)"/><path class="petal p2" d="M177 143 Q174 135 180 136 Q187 143 177 143Z" fill="url(#bloom)"/><path class="petal p3" d="M52 117 Q58 110 60 116 Q58 124 52 117Z" fill="url(#bloom)"/>
+</svg>

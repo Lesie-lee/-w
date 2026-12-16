@@ -53,13 +53,9 @@ function MarkIcon({ seed, size = 15 }: { seed: number; size?: number }) {
 /** 飞鸽线稿：通栏主按钮右侧点缀（纯装饰）。 */
 function DoveIcon({ size = 16 }: { size?: number }) {
   return (
-    <svg width={size} height={size} viewBox="0 0 18 18" aria-hidden="true" focusable="false">
-      <path
-        d="M2.5 11.2c3.2-1.4 4.6-3.6 5.2-7.2.6 1.6 2 2.8 4.8 3.4-1 1.8-1.4 3.6-1.2 5.8-2.6.4-5-.4-6.4-2Z"
-        fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinejoin="round"
-      />
-      <path d="M11.6 7.4l3.6-1.2-1 3.2" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" />
-      <path d="M1.2 15.6h4M11.8 15.6h5" fill="none" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" />
+    <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+      <path d="M3 10.5 21 3l-5.5 18-4-7-8.5-3.5Z" fill="currentColor" fillOpacity=".94" />
+      <path d="m11.5 14 9-10-12 8M11.5 14l-1 5 3-3" fill="none" stroke="white" strokeWidth="1" strokeLinejoin="round" />
     </svg>
   )
 }
@@ -245,7 +241,7 @@ export function TreeHoleView({ entries }: { entries: MoodEntry[] }) {
                   </div>
                 )}
                 <div className="drift-card-foot">
-                  <button type="button" className="drift-hug-btn" onClick={() => doHug(bottle)}>
+                  <button type="button" className={`drift-hug-btn${(hugDelta[bottle.id] ?? 0) > 0 ? ' is-session-warm' : ''}`} onClick={() => doHug(bottle)}>
                     🫂 {t('抱抱')} · {hugs}
                   </button>
                   <button type="button" className="drift-warm-btn" onClick={() => setWarmFor(bottle.id)}>

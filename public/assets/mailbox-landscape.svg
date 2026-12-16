@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 160" fill="none" pointer-events="none">
+<defs>
+ <radialGradient id="sun"><stop stop-color="#F4D498" stop-opacity=".95"/><stop offset=".6" stop-color="#F7DFAF" stop-opacity=".65"/><stop offset="1" stop-color="#F7E7C7" stop-opacity="0"/></radialGradient>
+ <linearGradient id="far" x2="0" y2="1"><stop stop-color="#9AAEAC" stop-opacity=".7"/><stop offset="1" stop-color="#DDDCD0" stop-opacity="0"/></linearGradient>
+ <linearGradient id="middle" x2=".3" y2="1"><stop stop-color="#7F9997"/><stop offset=".5" stop-color="#B5BFAD" stop-opacity=".65"/><stop offset="1" stop-color="#E6E3D4" stop-opacity="0"/></linearGradient>
+ <linearGradient id="near" x2=".7" y2="1"><stop stop-color="#6A8584" stop-opacity=".8"/><stop offset=".55" stop-color="#99AAA0" stop-opacity=".58"/><stop offset="1" stop-color="#E8E5DA" stop-opacity="0"/></linearGradient>
+ <radialGradient id="cloud" cx=".38" cy=".2" r=".9"><stop stop-color="#FFFFFF"/><stop offset=".65" stop-color="#FEFCF7"/><stop offset="1" stop-color="#E0E8E4"/></radialGradient>
+ <radialGradient id="cheek"><stop stop-color="#EAB7B6" stop-opacity=".8"/><stop offset="1" stop-color="#EAB7B6" stop-opacity="0"/></radialGradient>
+ <filter id="wash" x="-20%" y="-40%" width="140%" height="180%"><feGaussianBlur stdDeviation="2.2"/></filter>
+ <filter id="haze" x="-20%" y="-50%" width="140%" height="200%"><feGaussianBlur stdDeviation="5"/></filter>
+ <filter id="glow" x="-35%" y="-50%" width="170%" height="210%"><feGaussianBlur in="SourceAlpha" stdDeviation="3" result="blur"/><feFlood flood-color="#F7E1AE" flood-opacity=".7" result="color"/><feComposite in="color" in2="blur" operator="in"/><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+</defs>
+<style>.cloud{animation:float 7s ease-in-out infinite;transform-origin:220px 80px}.sun{animation:breathe 8s ease-in-out infinite}@keyframes float{50%{transform:translateY(-3px)}}@keyframes breathe{50%{opacity:.7}}@media(prefers-reduced-motion:reduce){.cloud,.sun{animation:none}}</style>
+<g class="sun"><circle cx="160" cy="64" r="57" fill="url(#sun)"/><circle cx="160" cy="62" r="27" fill="#F3D398" opacity=".4" filter="url(#wash)"/></g>
+<path d="M-15 103 Q10 80 27 89 Q48 54 64 74 Q82 95 95 83 Q114 59 130 79 Q152 106 170 90 Q187 66 206 85 Q230 114 255 98 Q278 81 303 100 L375 133 H-15Z" fill="url(#far)" filter="url(#wash)" opacity=".63"/>
+<path d="M-10 130 Q15 107 37 114 Q59 82 78 67 Q88 50 100 63 Q109 69 117 80 Q131 87 145 108 Q160 112 175 101 Q193 79 208 94 Q224 102 248 123 L310 150 H-10Z" fill="url(#middle)" filter="url(#wash)"/>
+<path d="M0 145 Q21 129 35 130 Q48 120 61 102 Q69 88 76 99 Q91 91 99 107 Q111 103 127 128 Q139 138 154 134 Q173 121 185 134 L229 157 H0Z" fill="url(#near)"/>
+<path d="M78 70 Q89 80 87 98 M96 77 Q102 85 108 102 M66 107 Q76 110 83 125" stroke="#607F7E" stroke-opacity=".17" stroke-width="3" filter="url(#wash)"/>
+<ellipse cx="148" cy="144" rx="145" ry="18" fill="#F6F2E7" opacity=".88" filter="url(#haze)"/>
+<g class="cloud" filter="url(#glow)">
+ <path d="M190 94 C174 94 171 80 180 74 C178 62 190 57 199 62 C202 48 221 47 227 60 C240 53 250 62 249 72 C262 76 260 91 249 94 C236 99 205 98 190 94Z" fill="url(#cloud)" stroke="#A7BDB7" stroke-width="1.1"/>
+ <ellipse cx="197" cy="82" rx="8" ry="5" fill="url(#cheek)"/><ellipse cx="237" cy="82" rx="8" ry="5" fill="url(#cheek)"/>
+ <path d="M201 75 Q204 79 207 75 M225 75 Q228 79 231 75" stroke="#6E807C" stroke-width="1.5" stroke-linecap="round"/>
+ <path d="M213 82 Q217 86 221 82" stroke="#A08073" stroke-width="1.4" stroke-linecap="round"/>
+ <ellipse cx="208" cy="60" rx="5" ry="2.5" fill="#FFFFFF" opacity=".7"/>
+</g>
+</svg>

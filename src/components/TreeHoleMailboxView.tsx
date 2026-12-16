@@ -12,6 +12,10 @@ export function TreeHoleMailboxView({ entries }: { entries: MoodEntry[] }) {
   const [tab, setTab] = useState<MailboxTab>('drift')
   return (
     <>
+      <div className="mailbox-atmosphere" aria-hidden="true">
+        <img className="mailbox-landscape" src="./assets/mailbox-landscape.svg" alt="" />
+        <img className="mailbox-plum" src="./assets/mailbox-plum.svg" alt="" />
+      </div>
       <nav className="mailbox-top-nav" aria-label={t('树洞信箱导航')}>
         <button
           type="button"
