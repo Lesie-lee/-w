@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 260" fill="none" pointer-events="none"><defs>
+<linearGradient id="far" x2="0" y2="1"><stop stop-color="#A8BCB6" stop-opacity=".65"/><stop offset="1" stop-color="#F7EFE6" stop-opacity="0"/></linearGradient>
+<linearGradient id="near" x2=".3" y2="1"><stop stop-color="#73918C" stop-opacity=".7"/><stop offset=".6" stop-color="#B0C1B4" stop-opacity=".5"/><stop offset="1" stop-color="#F7EFE6" stop-opacity="0"/></linearGradient>
+<filter id="ink" x="-10%" y="-20%" width="120%" height="140%"><feGaussianBlur stdDeviation="2.2"/></filter>
+<filter id="fog" x="-10%" y="-40%" width="120%" height="180%"><feGaussianBlur stdDeviation="10"/></filter></defs>
+<path d="M-20 130 Q30 97 65 119 Q106 85 131 94 Q158 58 187 88 Q219 113 248 108 Q279 128 310 116 Q342 91 367 107 Q411 133 444 121 Q474 96 505 108 Q544 77 571 87 Q614 108 647 91 Q679 61 706 82 Q736 42 765 65 Q803 92 833 74 Q870 54 920 85 L920 258 H-20Z" fill="url(#far)" filter="url(#ink)"/>
+<path d="M-20 197 Q12 161 43 164 Q76 123 97 134 Q123 110 149 137 Q179 155 205 148 Q240 177 270 180 Q310 155 346 166 Q389 192 436 182 Q473 162 509 165 Q554 146 581 153 Q619 116 643 127 Q677 88 706 104 Q731 113 749 99 Q782 65 806 94 Q830 117 861 110 Q890 121 920 108 L920 270 H-20Z" fill="url(#near)"/>
+<path d="M60 168 Q87 148 102 141 M117 139 Q135 155 158 159 M690 111 Q718 131 740 140 M781 104 Q802 123 825 122" stroke="#6F8E87" stroke-opacity=".2" stroke-width="4" filter="url(#ink)"/>
+<ellipse cx="440" cy="225" rx="510" ry="40" fill="#F9F2E8" opacity=".75" filter="url(#fog)"/></svg>

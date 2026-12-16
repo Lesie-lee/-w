@@ -1,4 +1,5 @@
 /* ── 小W启动欢迎页 · 独立样式，仅作用于 .welcome-gate ── */
+/* Existing behavior remains in WelcomeGate.tsx; final paper skin is at file end. */
 
 .welcome-gate {
   position: fixed;
@@ -220,3 +221,73 @@
     animation: none !important;
   }
 }
+
+/* Step 43: dawn-paper welcome, CSS layout + independent SVG decoration. */
+.welcome-gate {
+  isolation: isolate; box-sizing: border-box; overflow-x: hidden; overflow-y: auto;
+  background: linear-gradient(180deg,#FDF6EE 0%,#F7EFE6 100%);
+  color: #2C2623; padding: 32px 24px; min-height: 100dvh;
+}
+.welcome-gate::before {
+  content: ''; position: absolute; inset: 0; z-index: 1; pointer-events: none;
+  background: radial-gradient(ellipse at 23% 5%,rgba(239,199,137,.26),transparent 48%);
+}
+.welcome-gate::after {
+  content: ''; position: absolute; left: 0; right: 0; top: auto; bottom: 0;
+  height: 29%; z-index: 1; pointer-events: none;
+  background: url('/assets/paper-mountains.svg') center bottom / cover no-repeat; opacity: .72;
+}
+.welcome-gate .welcome-gate__stars {
+  inset: 0 0 auto auto; width: min(42vw,240px); height: min(34vh,230px);
+  background: url('/assets/mailbox-plum.svg') right top / contain no-repeat;
+  transform: none; animation: none; z-index: 1; opacity: .8; pointer-events: none;
+}
+.welcome-gate .welcome-gate__stars--drift,.welcome-gate .welcome-gate__meteor { display: none; }
+.welcome-gate__content { width: 100%; max-width: 480px; z-index: 2; padding-top: 20px; }
+.welcome-gate__halo {
+  top: 5px; width: 245px; height: 245px; z-index: 1; pointer-events: none;
+  background: radial-gradient(circle,rgba(246,210,138,.58),rgba(247,222,166,.2) 48%,transparent 72%);
+  filter: blur(5px);
+}
+.welcome-gate__mascot { z-index: 2; filter: drop-shadow(0 12px 12px rgba(191,152,89,.17)); }
+.welcome-gate__mascot svg { width: 200px; height: 200px; }
+.welcome-gate__mascot::after {
+  content: '小W'; position: absolute; right: -15px; top: 37px;
+  border: 1px solid #C84B31; outline: 1px solid rgba(200,75,49,.25); outline-offset: 2px;
+  border-radius: 2px; width: 31px; height: 29px; white-space: nowrap; color: #B74D39; background: transparent;
+  font: 18px/29px 'Noto Serif SC','STSong',serif; pointer-events: none;
+}
+.welcome-gate__title {
+  position: relative; z-index: 2; max-width: 11em; margin-top: 18px;
+  font-family: 'Noto Serif SC','Songti SC','STSong',serif;
+  font-size: clamp(26px,4vw,35px); line-height: 1.4; color: #2C2623; text-shadow: none;
+}
+.welcome-gate__subtitle { position: relative; z-index: 2; max-width: 27em; font-size: 15px; line-height: 1.7; color: #686258; text-shadow: none; margin-top: 18px; }
+.welcome-gate__enter {
+  position: relative; z-index: 2; min-height: 48px; margin-top: 28px;
+  color: #fff; background: linear-gradient(90deg,#E29552 0%,#C84B31 100%);
+  box-shadow: 0 8px 22px rgba(198,93,43,.23); border-radius: 999px;
+  font-family: 'Noto Serif SC','Songti SC','STSong',serif; font-size: 20px;
+}
+.welcome-gate__enter:hover { box-shadow: 0 10px 25px rgba(198,93,43,.26); }
+.welcome-gate__enter:focus-visible { outline: 3px solid #2B4C59; outline-offset: 4px; }
+.welcome-gate__footer { position: relative; z-index: 2; margin-top: 56px; color: #857C6B; line-height: 1.7; letter-spacing: .03em; font-size: 12px; }
+html[data-lang='en'] .welcome-gate__title { max-width: 15em; font-size: 29px; }
+@media (max-width: 420px) {
+  .welcome-gate { padding: 44px 26px 32px; }
+  .welcome-gate__content { max-width: 340px; }
+  .welcome-gate__title { font-size: 29px; max-width: 11em; }
+  .welcome-gate__subtitle { font-size: 14px; }
+  .welcome-gate__mascot svg { width: 190px; height: 190px; }
+  .welcome-gate__footer { margin-top: 52px; }
+  html[data-lang='en'] .welcome-gate__title { font-size: 26px; }
+}
+@media (max-height: 650px) {
+  .welcome-gate { align-items: flex-start; }
+  .welcome-gate__mascot svg { width: 135px; height: 135px; }
+  .welcome-gate__footer { margin-top: 24px; }
+}
+@media (prefers-reduced-motion: reduce) {
+ .welcome-gate .welcome-gate__halo,.welcome-gate .welcome-gate__mascot { animation: none !important; }
+}
+

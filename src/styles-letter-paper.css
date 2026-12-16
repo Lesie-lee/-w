@@ -1014,6 +1014,48 @@ html[data-lang="en"] .main--chat .chat-system-note { font-size: 9.5px; }
   .main--home .mood-petal { animation: none !important; translate: none; }
 }
 
+/* Step 43: global paper alignment without changing component behavior. */
+.phone-frame:has(> .main:is(.main--home,.main--history,.main--chat,.main--author)) {
+  --xw-final-paper: linear-gradient(180deg,#FDF6EE 0%,#F7EFE6 100%);
+}
+.phone-frame--author .main--author { background: linear-gradient(180deg,#FDF6EE,#F7EFE6) !important; }
+.main--home .home-heading,.main--history .history-hero-copy h1,
+.phone-frame .chat-top-title,.main--author .treehole-view .treehole-hero h2 {
+  font-family: 'Noto Serif SC','Songti SC','STSong',serif; color: #2C2623;
+}
+.main:is(.main--home,.main--history,.main--chat,.main--author) { line-height: 1.7; }
+.main--home .home-save-btn,.main--author .treehole-view .treehole-cta {
+  background: linear-gradient(90deg,#E29552 0%,#C84B31 100%); border-radius: 999px;
+  box-shadow: 0 7px 20px rgba(198,93,43,.22);
+}
+.main:is(.main--home,.main--history,.main--chat)::after {
+  clip-path: none; background: url('/assets/paper-mountains.svg') center bottom / cover no-repeat;
+  height: 160px; opacity: .26; z-index: 1; pointer-events: none;
+}
+.main--home::after { opacity: .43; }
+.phone-frame:has(> .main:is(.main--chat,.main--author)) > .chat-app-bar {
+  background: rgba(255,255,255,.86); backdrop-filter: blur(8px); border-bottom: 1px solid #E5DFD3;
+}
+.main--chat .companion-chat .message.assistant .message-body,
+.main--history .history-entry,.main--history .history-calendar {
+  background: #FCFBF8; backdrop-filter: none; color: #39352F; border-color: #E5DFD3;
+}
+.app-shell:has(.main:is(.main--home,.main--history,.main--chat,.main--author)) :is(.soft-dialog,.history-detail,.mood-support-card,.receipt-card) {
+  background: linear-gradient(180deg,#FCFBF8,#F9F3E9); color: #39352F; border: 1px solid #E5DFD3;
+  box-shadow: 0 18px 48px rgba(88,70,48,.16); line-height: 1.7;
+}
+.app-shell:has(.main:is(.main--home,.main--history,.main--chat,.main--author)) :is(.soft-dialog-title,.history-detail h3) {
+  color: #2C2623; font-family: 'Noto Serif SC','Songti SC','STSong',serif;
+}
+.app-shell:has(.main:is(.main--home,.main--history,.main--chat,.main--author)) .soft-dialog-backdrop { background: rgba(76,66,51,.24); backdrop-filter: blur(3px); }
+.app-shell:has(.main:is(.main--home,.main--history,.main--chat,.main--author)) .soft-btn--primary { background: linear-gradient(90deg,#E29552,#C84B31); color: #fff; box-shadow: 0 5px 14px rgba(198,93,43,.18); }
+.app-shell:has(.main:is(.main--home,.main--history,.main--chat,.main--author)) .soft-btn--ghost { background: #FCFBF8; color: #5C5752; border-color: #E5DFD3; }
+@media (prefers-reduced-motion: reduce) {
+ .main:is(.main--home,.main--history,.main--chat,.main--author) *,
+ .main:is(.main--home,.main--history,.main--chat,.main--author) *::before,
+ .main:is(.main--home,.main--history,.main--chat,.main--author) *::after { animation: none !important; transition: none !important; }
+}
+
 /* Step 42: concept-reference mailbox only. No shared or other-page overrides. */
 .phone-frame--author .main--author { background: #F6F3E9; }
 .phone-frame--author .chat-app-bar { justify-content: flex-start; gap: 9px; background: #F6F3E9; }
@@ -1104,4 +1146,16 @@ html[data-lang="en"] .phone-frame--author .treehole-view .treehole-hero p { font
  .phone-frame--author .mailbox-landscape { width: 74%; height: 138px; }
  .phone-frame--author .mailbox-plum { height: 128px; }
 }
+/* Step 43 safe content bounds: preserve the mascot, remove negative header bleed. */
+.main--home .home-hero { padding-right: 10px; }
+.main--home .home-buddy--resting { transform: rotate(-4deg); }
+.main--history .history-hero { margin-left: 0; margin-right: 0; overflow: visible; }
+.main--history .history-hero-glow { right: 0; pointer-events: none; }
+.main--history .history-lock-toggle { top: 44px; right: 4px; z-index: 4; }
+
+/* Final priority for common palette over the older mailbox-specific layer. */
+.phone-frame--author .chat-app-bar { background: rgba(255,255,255,.86); backdrop-filter: blur(8px); }
+.phone-frame--author .treehole-view .treehole-hero h2 { color: #2C2623; }
+.phone-frame:has(> .main:is(.main--home,.main--history,.main--chat,.main--author)) .bottom-nav { border-top-color: #E5DFD3; }
+
 
