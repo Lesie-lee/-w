@@ -644,6 +644,33 @@ const EN: Record<string, string> = {
   '有什么想说的？把你的心情告诉小W吧～': 'What would you like to say? Tell XiaoW how you feel ~',
   '普通': 'Neutral',
   '小W · 一直在你身边': 'XiaoW · always by your side',
+
+  /* ── P1 情绪急救工具（append-only，中文原文为 key，t(zh) 恒等） ── */
+  '情绪急救': 'Mood First Aid',
+  '现在做点什么让自己舒服一点': 'Do something small to feel a little better',
+  '先陪自己待一小会儿': 'Stay with yourself for a little while',
+  '选一个此刻舒服的方式': 'Pick what feels right right now',
+  '蝴蝶拍安抚': 'Butterfly Hug',
+  '跟着小W左右轻拍，让身体先松下来': 'Tap side to side with XiaoW, let your body soften',
+  '节奏呼吸': 'Rhythmic Breathing',
+  '和小W一起，把呼吸慢慢找回来': 'Find your breath again, slowly, with XiaoW',
+  '思维刹车': 'Thought Brake',
+  '用一个小练习，把念头轻轻拉回来': 'A small exercise to gently bring your focus back',
+  '什么时候停都可以，这里没有对错': 'You can stop anytime — there is no right or wrong here',
+  '如果此刻很难撑住，点这里找人聊聊': 'If it feels hard to carry right now, tap here to reach someone',
+  '关闭情绪急救': 'Close mood first aid',
+  '把手臂交叉抱在胸前，跟着小W轻轻拍': 'Cross your arms and tap gently along with XiaoW',
+  '轻轻拍左边': 'Tap left',
+  '轻轻拍右边': 'Tap right',
+  '慢慢交替轻拍两侧手臂': 'Tap both sides slowly, alternating',
+  '第': 'Round',
+  '组': '',
+  '先停在这里': 'Stop here for now',
+  '在心里慢慢数，把注意力带回此刻': 'Count slowly, bring your focus back to now',
+  '每次减 3': 'Subtract 3 each time',
+  '做完了，辛苦你啦': 'All done — well done, and thank you for showing up',
+  '愿意的话，可以跟小W说说此刻的感觉': 'If you like, tell XiaoW how you feel right now',
+  '好，先陪我坐一会儿': 'Okay, just sit with me a while',
 }
 
 /* ── 英文态的动态文案（只新增，不改动原函数） ───────────── */

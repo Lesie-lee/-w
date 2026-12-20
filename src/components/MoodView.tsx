@@ -13,6 +13,7 @@ import {
   publishDriftBottle, validateDriftContent, type DriftBottle,
 } from '../lib/driftBottle'
 import { BottleIcon, DriftConfirmDialog, ToastNotice } from './DriftUI'
+import { EmergencyKit } from './EmergencyKit'
 
 /** 命中拦截时的温柔提示：不公开、仅留在本地历史记录。 */
 const DRIFT_BLOCK_HIGH_RISK = '这段文字可能让你此刻很难受，已为你仅保存在本地历史记录中，先陪你安静待一会儿。'
@@ -148,6 +149,7 @@ export function MoodView({ entries, onSave, onNavigate }: MoodViewProps) {
   const [supportLine, setSupportLine] = useState('')
   const [celebrating, setCelebrating] = useState(false)
   const [driftOpen, setDriftOpen] = useState(false)
+  const [emergencyOpen, setEmergencyOpen] = useState(false)
   const [toast, setToast] = useState<{ text: string; action?: () => void } | null>(null)
   const [deviceUid] = useState(loadOrCreateDeviceUid)
   const celebrateTimer = useRef<number | null>(null)
@@ -362,6 +364,28 @@ export function MoodView({ entries, onSave, onNavigate }: MoodViewProps) {
         />
       )}
 
+      {(() => {
+        const latest = entries.length > 0 ? entries[entries.length - 1] : null
+        const latestMoodNegative = Boolean(
+          latest && isNegativeMood(latest.sticker, latest.blocks),
+        )
+        if (!latestMoodNegative) return null
+        return (
+          <button
+            type="button"
+            className="e-kit-entry"
+            onClick={() => setEmergencyOpen(true)}
+          >
+            <span className="e-kit-entry-orb" aria-hidden="true" />
+            <span className="e-kit-entry-copy">
+              <strong>{t('情绪急救')}</strong>
+              <span>{t('现在做点什么让自己舒服一点')}</span>
+            </span>
+            <span className="e-kit-entry-arrow" aria-hidden="true">›</span>
+          </button>
+        )
+      })()}
+
       <a
         href="#/history"
         className="mood-history-inline"
@@ -379,6 +403,12 @@ export function MoodView({ entries, onSave, onNavigate }: MoodViewProps) {
       </a>
 
       {driftOpen && <DriftConfirmDialog onCancel={() => setDriftOpen(false)} onConfirm={confirmDrift} />}
+      {emergencyOpen && (
+        <EmergencyKit
+          onClose={() => setEmergencyOpen(false)}
+          moodType={entries.length > 0 ? (entries[entries.length - 1].sticker ?? 'unknown') : 'unknown'}
+        />
+      )}
       {toast && <ToastNotice text={toast.text} onClick={toast.action} />}
     </div>
   )
